@@ -170,6 +170,8 @@ public sealed class AgentConfig
     public MailConfig Mail { get; set; } = new();
     /// <summary>The Jellyfin server of the Jellyfin widget (off by default). The phone gets titles and posters, never the address, the API key or a user's id.</summary>
     public JellyfinConfig Jellyfin { get; set; } = new();
+    /// <summary>Cloudflare and Netlify tokens for the Cloud usage widget (hasan6961239 fork; see CloudUsage).</summary>
+    public CloudUsageConfig Cloud { get; set; } = new();
     /// <summary>Time per app, recorded on this computer for the Computer time widget (Windows; off by default). The phone cannot change it and gets only the totals its widget shows.</summary>
     public ComputerTimeConfig ComputerTime { get; set; } = new();
     /// <summary>The phone's microphone, played into a virtual audio cable (Windows; off by default).</summary>
@@ -295,6 +297,9 @@ public sealed class AgentConfig
         .Any(w => w.Type == "processes" && w.Bool("allowKill") != false);
 
     /// <summary>True when an enabled page (including enabled Smart Stack children) shows the quota cost overview card.</summary>
+    /// <summary>The Cloud usage widget is on an enabled page: only then are Cloudflare and Netlify asked.</summary>
+    public bool ShowCloudUsage() => Widgets(enabledPagesOnly: true).Any(w => w.Type == "cloud-usage");
+
     public bool ShowQuotaOverview() => Widgets(enabledPagesOnly: true)
         .Any(w => w.Type is "codexbar" or "quotas" && w.Bool("showOverview") == true);
 
@@ -1561,6 +1566,7 @@ public sealed partial class ConfigStore(string path)
         kept |= GiteaConfig.KeepSecrets(proposed, current.Gitea);
         kept |= MailConfig.KeepPasswords(proposed, current.Mail);
         kept |= JellyfinConfig.KeepApiKey(proposed, current.Jellyfin);
+        kept |= CloudUsageConfig.KeepTokens(proposed, current.Cloud);
         return kept;
     }
 
@@ -2080,6 +2086,7 @@ public sealed partial class ConfigStore(string path)
         c.Gitea = GiteaConfig.Normalized(c.Gitea);
         c.Mail = MailConfig.Normalized(c.Mail);
         c.Jellyfin = JellyfinConfig.Normalized(c.Jellyfin);
+        c.Cloud = CloudUsageConfig.Normalized(c.Cloud);
         c.ComputerTime = ComputerTimeConfig.Normalized(c.ComputerTime);
         c.PhoneMic ??= new();
         var mic = c.PhoneMic;
@@ -3092,5 +3099,54 @@ internal sealed class OptionalTrueJsonConverter : JsonConverter<bool?>
     {
         if (value == true) writer.WriteBooleanValue(true);
         else writer.WriteNullValue();
+    }
+}
+
+/// <summary>Tokens for the Cloud usage widget. Settings may write them but never read them back.</summary>
+public sealed class CloudUsageConfig
+{
+    /// <summary>A Cloudflare API token with Account Analytics: Read.</summary>
+    public string? CloudflareToken { get; set; }
+    /// <summary>The Cloudflare account to read; empty: the first account the token reaches.</summary>
+    public string? CloudflareAccountId { get; set; }
+    /// <summary>Workers requests allowed a day (100,000 on the Workers Free plan).</summary>
+    public int CloudflareDailyRequests { get; set; } = 100_000;
+    /// <summary>A Netlify personal access token.</summary>
+    public string? NetlifyToken { get; set; }
+    /// <summary>The Netlify team (slug, name or id); empty: the first team.</summary>
+    public string? NetlifyAccount { get; set; }
+
+    internal static CloudUsageConfig Normalized(CloudUsageConfig? c)
+    {
+        c ??= new();
+        static string? Clean(string? v) => string.IsNullOrWhiteSpace(v) ? null : v.Trim();
+        c.CloudflareToken = Clean(c.CloudflareToken);
+        c.CloudflareAccountId = Clean(c.CloudflareAccountId);
+        c.NetlifyToken = Clean(c.NetlifyToken);
+        c.NetlifyAccount = Clean(c.NetlifyAccount);
+        c.CloudflareDailyRequests = Math.Clamp(c.CloudflareDailyRequests <= 0 ? 100_000 : c.CloudflareDailyRequests, 1, 1_000_000_000);
+        return c;
+    }
+
+    /// <summary>The settings page's copy: "cloudflareTokenSet" / "netlifyTokenSet" instead of the tokens.</summary>
+    internal static void Redact(System.Text.Json.Nodes.JsonObject config)
+    {
+        if (config["cloud"] is not System.Text.Json.Nodes.JsonObject cloud) return;
+        foreach (var name in new[] { "cloudflareToken", "netlifyToken" })
+        {
+            var set = cloud[name] is System.Text.Json.Nodes.JsonValue v && v.TryGetValue<string>(out var k) && k.Length > 0;
+            cloud.Remove(name);
+            cloud[name + "Set"] = set;
+        }
+    }
+
+    /// <summary>A save without a token (the page never had it) keeps the stored one; "" clears it.</summary>
+    internal static bool KeepTokens(AgentConfig? proposed, CloudUsageConfig stored)
+    {
+        if (proposed?.Cloud is not { } p) return false;
+        var kept = false;
+        if (p.CloudflareToken is null && stored.CloudflareToken is not null) { p.CloudflareToken = stored.CloudflareToken; kept = true; }
+        if (p.NetlifyToken is null && stored.NetlifyToken is not null) { p.NetlifyToken = stored.NetlifyToken; kept = true; }
+        return kept;
     }
 }

@@ -194,6 +194,7 @@ AddMonitor<BambuMonitor>(builder.Services);
 builder.Services.AddSingleton<BambuCamera>();
 AddMonitor<OctoPrintMonitor>(builder.Services);
 AddMonitor<WebsiteMonitor>(builder.Services);
+AddMonitor<CloudUsage>(builder.Services);
 AddMonitor<TrelloMonitor>(builder.Services);
 AddMonitor<GiteaMonitor>(builder.Services);
 AddMonitor<MailMonitor>(builder.Services);
@@ -580,6 +581,7 @@ app.MapGet("/api/settings", (HttpRequest req, ConfigStore cfg, HttpResponse res)
     GiteaConfig.Redact(settings); // and the Gitea access token: "tokenSet" instead
     MailConfig.Redact(settings); // and each mail account's password: "passwordSet" instead
     JellyfinConfig.Redact(settings); // and the Jellyfin API key: "apiKeySet" instead
+    CloudUsageConfig.Redact(settings); // and the Cloudflare and Netlify tokens: "…TokenSet" instead
     res.Headers["X-Config-Version"] = version.ToString(CultureInfo.InvariantCulture);
     return Results.Text(settings.ToJsonString(ConfigStore.WriteOpts), "application/json; charset=utf-8");
 });
@@ -1048,6 +1050,18 @@ app.MapPost("/api/octoprint/test", async (OctoPrintPrinter body, ConfigStore cfg
     Results.Json(await OctoPrintMonitor.TestTypedAsync(body, cfg.Get().OctoPrint, ct)));
 // Website status: each site's id, name and last result, for the Website status widget (never the address, which can carry
 // a token). The test, which checks the address typed in Settings, stays local.
+// Cloud usage widget (fork): the last Cloudflare / Netlify readings. The tokens stay on the computer.
+app.MapGet("/api/cloud-usage", (CloudUsage cloud, ConfigStore cfg, HttpResponse res) =>
+{
+    res.Headers.CacheControl = "no-store";
+    var c = cfg.Get().Cloud;
+    return Results.Json(new
+    {
+        cloudflare = !string.IsNullOrWhiteSpace(c.CloudflareToken),
+        netlify = !string.IsNullOrWhiteSpace(c.NetlifyToken),
+        services = cloud.Snapshot(),
+    });
+});
 app.MapGet("/api/websites", (WebsiteMonitor sites, ConfigStore cfg) =>
 {
     var w = cfg.Get().Websites; // one read: the switch and the sites come from the same save

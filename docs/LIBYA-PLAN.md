@@ -26,8 +26,8 @@ Laptop: HP Victus 15, Windows 11. Builds run on GitHub Actions in this fork (bra
 
 ## To build
 - [ ] Fan speed on the panel, if LibreHardwareMonitor exposes the Victus fans (test first). Fan control: not possible.
-- [ ] Cloudflare and Netlify usage page: percent of the limit and credits used / left (needs an API token for each;
-      Netlify has no documented credits API: show what its API allows).
+- [x] Cloud usage widget: Cloudflare Workers requests today (of 100,000/day) and Netlify build minutes and sites, with
+      percent and used / limit. Tokens in Settings › General › Cloud usage. Netlify has no credits API, so no credits.
 - [ ] Full-screen permission card over any page, big Allow / Deny, Arabic + English (extend the current card).
 - [ ] Assistant on the phone:
   - [ ] Chat mode like Claude Code, with a microphone button.

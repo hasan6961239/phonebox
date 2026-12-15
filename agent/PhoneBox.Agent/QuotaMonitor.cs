@@ -951,7 +951,7 @@ public sealed partial class QuotaMonitor(ConfigStore config, ILogger<QuotaMonito
         return false;
     }
 
-    private static string Fingerprint(string token) =>
+    internal static string Fingerprint(string token) =>
         Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(token)))[..16];
 
     private ClaudeSchedule? ReadClaudeSchedule()

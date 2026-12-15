@@ -3178,3 +3178,18 @@ body[data-theme="white"] :is(.hm-chip.done b, .hm-column.hm-done .hm-column-name
 html[dir="rtl"] .ap-tool-en { text-align: right; }
 #approval.two-lang .ap-btn[data-en]::after { content: attr(data-en); display: block; font-size: 10px; font-weight: 500; opacity: .75; margin-top: 1px; direction: ltr; }
 #approval.two-lang #apProject[data-label]::before { content: attr(data-label) "  "; font-weight: 400; color: var(--muted); font-size: .9em; }
+
+/* Cloud usage widget (fork, widgets/cloud-usage.js): one block per service, a bar per limit */
+.w-cloud-usage { padding: 10px 13px; display: flex; flex-direction: column; gap: 6px; }
+.cu-body { display: flex; flex-direction: column; gap: 10px; overflow: hidden; min-height: 0; }
+.cu-name { font-weight: 600; font-size: 13px; display: flex; gap: 6px; align-items: baseline; }
+.cu-acct { color: var(--muted); font-weight: 400; font-size: 11px; }
+.cu-meter { margin-top: 4px; }
+.cu-line { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; color: var(--muted); }
+.cu-pct { color: var(--text); font-size: 15px; }
+.cu-bar { height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; margin: 3px 0; }
+.cu-bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 3px; }
+.cu-warn .cu-bar i { background: var(--warn); }
+.cu-crit .cu-bar i { background: var(--err); }
+.cu-sub { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--dim); }
+.cu-err { font-size: 12px; color: var(--err); }

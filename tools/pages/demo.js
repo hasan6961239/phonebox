@@ -1220,6 +1220,16 @@
         return { name, state: folders.length || !errorKind ? 'ok' : 'error', errorKind, unread: folders.reduce((n, f) => n + f.unread, 0), folders, checked: now() - 30000 };
       }) });
     }
+    // Cloud usage widget (fork): made-up Cloudflare and Netlify readings
+    if (path === '/api/cloud-usage') {
+      const day = new Date(); day.setUTCHours(24, 0, 0, 0);
+      return json({ cloudflare: true, netlify: true, services: [
+        { id: 'cloudflare', name: 'Cloudflare', account: 'Hasan', error: null, updatedAt: now(), meters: [{ kind: 'workers-requests', used: 41250, limit: 100000, resetsAt: day.getTime() }] },
+        { id: 'netlify', name: 'Netlify', account: 'Hasan', error: null, updatedAt: now(), meters: [
+          { kind: 'build-minutes', used: 246, limit: 300, resetsAt: Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() + 1, 1) },
+          { kind: 'sites', used: 7, limit: 500, resetsAt: null }] },
+      ] });
+    }
     if (path === '/api/websites') {
       const c = (await config()).websites || { enabled: true, sites: [{ name: 'Home Assistant' }, { name: 'Jellyfin' }, { name: 'Blog' }] };
       const made = [{ state: 'up', code: 200, ms: 84, errorKind: null }, { state: 'up', code: 200, ms: 142, errorKind: null },

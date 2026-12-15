@@ -1123,6 +1123,18 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
         <button class="btn sm" id="octoprintAdd" data-i18n="s.klipper.add">＋ Add a printer</button>
       </div>
 
+      <div class="card" data-area="connections" id="cloudCard">
+        <h3 data-i18n="s.cloud.title">Cloud usage (Cloudflare and Netlify)</h3>
+        <p class="hint" style="margin:0 0 12px" data-i18n="s.cloud.hint">Read every 10 minutes while a Cloud usage widget is on a page. The tokens stay on this computer: they go only to Cloudflare and Netlify, never to the phone. Netlify has no API for its credits, so build minutes and sites are shown.</p>
+        <div class="field"><label for="cloudCfToken" data-i18n="s.cloud.cfToken">Cloudflare API token (permission: Account Analytics: Read)</label><input id="cloudCfToken" type="password" autocomplete="new-password" spellcheck="false">
+          <button class="btn sm" id="cloudCfTokenRemove" data-i18n="s.cloud.remove" hidden>Remove the saved token</button></div>
+        <div class="field"><label for="cloudCfAccount" data-i18n="s.cloud.cfAccount">Cloudflare account ID (empty: the first account)</label><input id="cloudCfAccount" type="text" spellcheck="false" data-bind="cloud.cloudflareAccountId"></div>
+        <div class="field" style="max-width:260px"><label for="cloudCfLimit" data-i18n="s.cloud.cfLimit">Workers requests a day (100,000 on the free plan)</label><input id="cloudCfLimit" type="number" min="1" data-bind="cloud.cloudflareDailyRequests" data-type="int"></div>
+        <div class="field"><label for="cloudNfToken" data-i18n="s.cloud.nfToken">Netlify personal access token</label><input id="cloudNfToken" type="password" autocomplete="new-password" spellcheck="false">
+          <button class="btn sm" id="cloudNfTokenRemove" data-i18n="s.cloud.remove" hidden>Remove the saved token</button></div>
+        <div class="field"><label for="cloudNfAccount" data-i18n="s.cloud.nfAccount">Netlify team (empty: the first team)</label><input id="cloudNfAccount" type="text" spellcheck="false" data-bind="cloud.netlifyAccount"></div>
+      </div>
+
       <div class="card" data-status="websites.enabled" data-area="connections" id="websitesCard">
         <h3 data-i18n="s.websites.title">Website status</h3>
         <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="websites.enabled" aria-labelledby="websitesEnabledLabel"><span></span></label> <span id="websitesEnabledLabel" data-i18n="s.websites.enable">Check websites (for the Website status widget and the "a website is down" rule)</span></div>
@@ -1794,6 +1806,7 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
 <script src="../panel/locale-zz-klipper.js"></script>
 <script src="../panel/locale-zz-octoprint.js"></script>
 <script src="../panel/locale-zz-websites.js"></script>
+<script src="../panel/locale-zz-cloud-usage.js"></script>
 <script src="../panel/locale-zz-trello.js"></script>
 <script src="../panel/locale-zz-gitea.js"></script>
 <script src="../panel/locale-zz-mail.js"></script>
@@ -5095,6 +5108,27 @@ $('ollamaKey').oninput = () => {
   changed();
 };
 $('ollamaKeyRemove').onclick = () => { markRemoving(cfg.ollama); cfg.ollama.apiKey = ''; $('ollamaKey').value = ''; renderOllamaKey(); changed(); };
+// Cloud usage (fork): the Cloudflare and Netlify tokens are write-only like the Ollama key ("…TokenSet" instead)
+function renderCloudTokens() {
+  for (const [field, key] of [['cloudCfToken', 'cloudflareToken'], ['cloudNfToken', 'netlifyToken']]) {
+    const saved = !!cfg.cloud[key + 'Set'] && cfg.cloud[key] !== '';
+    $(field).value = typeof cfg.cloud[key] === 'string' ? cfg.cloud[key] : '';
+    $(field).placeholder = saved ? '••••••••' : '';
+    $(field + 'Remove').hidden = !saved;
+  }
+}
+for (const [field, key] of [['cloudCfToken', 'cloudflareToken'], ['cloudNfToken', 'netlifyToken']]) {
+  $(field).oninput = () => {
+    if ($(field).value) cfg.cloud[key] = $(field).value;
+    else if (cfg.cloud[key + 'Set'] && cfg.cloud['removing_' + key]) cfg.cloud[key] = '';
+    else delete cfg.cloud[key];
+    changed();
+  };
+  $(field + 'Remove').onclick = () => {
+    Object.defineProperty(cfg.cloud, 'removing_' + key, { value: true, writable: true, configurable: true, enumerable: false });
+    cfg.cloud[key] = ''; $(field).value = ''; renderCloudTokens(); changed();
+  };
+}
 // Z.ai: the API key is write-only like the Ollama one ("apiKeySet" instead); "Remove" sends an empty one
 function renderZaiKey() {
   const saved = !!cfg.zai.apiKeySet && cfg.zai.apiKey !== '';
@@ -7608,6 +7642,7 @@ function bindForm() {
   renderTrello();
   renderGitea();
   renderOllamaKey();
+  renderCloudTokens();
   renderZaiKey();
   renderMinimaxKey();
   renderSlackScopes();
@@ -7838,6 +7873,7 @@ function fillDefaults() {
   cfg.trello ??= { enabled: false };
   cfg.gitea ??= { enabled: false };
   cfg.ollama ??= {};
+  cfg.cloud ??= {};
   cfg.zai ??= {};
   cfg.minimax ??= {};
   cfg.klipper ??= { enabled: false, printers: [] };
