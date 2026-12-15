@@ -3193,3 +3193,28 @@ html[dir="rtl"] .ap-tool-en { text-align: right; }
 .cu-crit .cu-bar i { background: var(--err); }
 .cu-sub { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--dim); }
 .cu-err { font-size: 12px; color: var(--err); }
+
+/* Assistant widget (fork, widgets/assistant.js): a chat with Claude, the back end switch on top */
+.w-assistant { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.as-head { display: flex; align-items: center; gap: 8px; }
+.as-head .w-title { margin: 0; }
+.as-switch { display: flex; background: var(--line); border-radius: 999px; padding: 2px; margin-inline-start: auto; }
+.as-pill { border: 0; background: transparent; color: var(--muted); font-weight: 600; font-size: 11px; line-height: 1; padding: 6px 10px; border-radius: 999px; transition: background .2s, color .2s; }
+.as-pill.on { background: var(--accent); color: var(--bg); }
+.as-clear { border: 0; background: transparent; color: var(--dim); font-size: 11px; }
+.as-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.as-msg { max-width: 85%; padding: 7px 11px; border-radius: 14px; font-size: 13px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; animation: as-in .26s cubic-bezier(.22, 1, .36, 1) both; }
+.as-me { align-self: flex-end; background: var(--accent); color: var(--bg); border-end-end-radius: 4px; }
+.as-ai { align-self: flex-start; background: rgba(var(--card-rgb), .1); border: 1px solid var(--line); border-end-start-radius: 4px; }
+.as-err { color: var(--err); }
+.as-wait { color: var(--muted); }
+.as-alarm { margin-top: 4px; font-size: 11px; color: var(--muted); }
+.as-bar { display: flex; gap: 6px; align-items: center; }
+.as-input { flex: 1; min-width: 0; background: transparent; color: var(--text); border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px; font: inherit; font-size: 13px; }
+.as-mic, .as-send { border: 0; border-radius: 999px; height: 34px; min-width: 34px; padding: 0 12px; background: var(--line); color: var(--text); font-weight: 600; font-size: 12px; line-height: 1; transition: transform .12s; }
+.as-send { background: var(--accent); color: var(--bg); }
+.as-mic.on { background: var(--err); color: #fff; }
+.as-mic:active, .as-send:active, .as-pill:active { transform: scale(.96); }
+.as-mic svg { width: 16px; height: 16px; }
+@keyframes as-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .as-msg { animation: none; } }

@@ -1220,6 +1220,13 @@
         return { name, state: folders.length || !errorKind ? 'ok' : 'error', errorKind, unread: folders.reduce((n, f) => n + f.unread, 0), folders, checked: now() - 30000 };
       }) });
     }
+    // Assistant widget (fork): a made-up conversation
+    if (path === '/api/assistant') return json({ backend: 'claude-code', apiKeySet: false, busy: false, messages: [
+      { id: 1, role: 'user', text: 'شن صار في البناء؟', at: now() - 60000 },
+      { id: 2, role: 'assistant', text: 'البناء نجح ✓ فيه تحذيرين في invoice.ts، تبيني نصلحهم؟', at: now() - 50000 },
+      { id: 3, role: 'user', text: 'ديرلي منبه الساعة 5', at: now() - 20000 },
+      { id: 4, role: 'assistant', text: 'تمام، حطيتلك منبه الساعة 5:00.', at: now() - 15000, alarm: { hour: 17, minute: 0, label: 'منبه' } }] });
+    if (path.startsWith('/api/assistant/')) return json({ ok: true });
     // Cloud usage widget (fork): made-up Cloudflare and Netlify readings
     if (path === '/api/cloud-usage') {
       const day = new Date(); day.setUTCHours(24, 0, 0, 0);

@@ -1123,6 +1123,16 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
         <button class="btn sm" id="octoprintAdd" data-i18n="s.klipper.add">＋ Add a printer</button>
       </div>
 
+      <div class="card" data-area="connections" id="assistantCard">
+        <h3 data-i18n="s.assist.title">Assistant</h3>
+        <p class="hint" style="margin:0 0 12px" data-i18n="s.assist.hint">The Assistant widget chats with Claude from the phone. Claude Code answers with your own plan (its tools ask for permission on the phone as usual); an API key is paid per use. The key stays on this computer and goes only to Anthropic.</p>
+        <div class="field" style="max-width:360px"><label for="assistBackend" data-i18n="s.assist.backend">Answers from</label><select id="assistBackend" data-bind="assistant.backend"><option value="claude-code" data-i18n="s.assist.code">Claude Code on this computer (your plan)</option><option value="api" data-i18n="s.assist.api">Anthropic API key (pay per use)</option></select></div>
+        <div class="field"><label for="assistKey" data-i18n="s.assist.key">Anthropic API key</label><input id="assistKey" type="password" autocomplete="new-password" spellcheck="false">
+          <button class="btn sm" id="assistKeyRemove" data-i18n="s.assist.remove" hidden>Remove the saved key</button></div>
+        <div class="field" style="max-width:360px"><label for="assistModel" data-i18n="s.assist.model">Model for the API key</label><input id="assistModel" type="text" spellcheck="false" data-bind="assistant.model"></div>
+        <div class="field"><label for="assistDir" data-i18n="s.assist.dir">Folder Claude Code works in (empty: your home folder)</label><input id="assistDir" type="text" spellcheck="false" data-bind="assistant.workingDirectory"></div>
+      </div>
+
       <div class="card" data-area="connections" id="cloudCard">
         <h3 data-i18n="s.cloud.title">Cloud usage (Cloudflare and Netlify)</h3>
         <p class="hint" style="margin:0 0 12px" data-i18n="s.cloud.hint">Read every 10 minutes while a Cloud usage widget is on a page. The tokens stay on this computer: they go only to Cloudflare and Netlify, never to the phone. Netlify has no API for its credits, so build minutes and sites are shown.</p>
@@ -1807,6 +1817,7 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
 <script src="../panel/locale-zz-octoprint.js"></script>
 <script src="../panel/locale-zz-websites.js"></script>
 <script src="../panel/locale-zz-cloud-usage.js"></script>
+<script src="../panel/locale-zz-assistant.js"></script>
 <script src="../panel/locale-zz-trello.js"></script>
 <script src="../panel/locale-zz-gitea.js"></script>
 <script src="../panel/locale-zz-mail.js"></script>
@@ -5108,6 +5119,20 @@ $('ollamaKey').oninput = () => {
   changed();
 };
 $('ollamaKeyRemove').onclick = () => { markRemoving(cfg.ollama); cfg.ollama.apiKey = ''; $('ollamaKey').value = ''; renderOllamaKey(); changed(); };
+// Assistant (fork): the Anthropic API key is write-only like the Ollama key ("apiKeySet" instead)
+function renderAssistKey() {
+  const saved = !!cfg.assistant.apiKeySet && cfg.assistant.apiKey !== '';
+  $('assistKey').value = typeof cfg.assistant.apiKey === 'string' ? cfg.assistant.apiKey : '';
+  $('assistKey').placeholder = saved ? '••••••••' : '';
+  $('assistKeyRemove').hidden = !saved;
+}
+$('assistKey').oninput = () => {
+  if ($('assistKey').value) cfg.assistant.apiKey = $('assistKey').value;
+  else if (cfg.assistant.apiKeySet && cfg.assistant.removing) cfg.assistant.apiKey = '';
+  else delete cfg.assistant.apiKey;
+  changed();
+};
+$('assistKeyRemove').onclick = () => { markRemoving(cfg.assistant); cfg.assistant.apiKey = ''; $('assistKey').value = ''; renderAssistKey(); changed(); };
 // Cloud usage (fork): the Cloudflare and Netlify tokens are write-only like the Ollama key ("…TokenSet" instead)
 function renderCloudTokens() {
   for (const [field, key] of [['cloudCfToken', 'cloudflareToken'], ['cloudNfToken', 'netlifyToken']]) {
@@ -7643,6 +7668,7 @@ function bindForm() {
   renderGitea();
   renderOllamaKey();
   renderCloudTokens();
+  renderAssistKey();
   renderZaiKey();
   renderMinimaxKey();
   renderSlackScopes();
@@ -7874,6 +7900,7 @@ function fillDefaults() {
   cfg.gitea ??= { enabled: false };
   cfg.ollama ??= {};
   cfg.cloud ??= {};
+  cfg.assistant ??= {};
   cfg.zai ??= {};
   cfg.minimax ??= {};
   cfg.klipper ??= { enabled: false, printers: [] };

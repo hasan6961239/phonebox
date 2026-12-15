@@ -195,6 +195,7 @@ builder.Services.AddSingleton<BambuCamera>();
 AddMonitor<OctoPrintMonitor>(builder.Services);
 AddMonitor<WebsiteMonitor>(builder.Services);
 AddMonitor<CloudUsage>(builder.Services);
+builder.Services.AddSingleton<Assistant>();
 AddMonitor<TrelloMonitor>(builder.Services);
 AddMonitor<GiteaMonitor>(builder.Services);
 AddMonitor<MailMonitor>(builder.Services);
@@ -582,6 +583,7 @@ app.MapGet("/api/settings", (HttpRequest req, ConfigStore cfg, HttpResponse res)
     MailConfig.Redact(settings); // and each mail account's password: "passwordSet" instead
     JellyfinConfig.Redact(settings); // and the Jellyfin API key: "apiKeySet" instead
     CloudUsageConfig.Redact(settings); // and the Cloudflare and Netlify tokens: "…TokenSet" instead
+    AssistantConfig.Redact(settings); // and the assistant's Anthropic API key: "apiKeySet" instead
     res.Headers["X-Config-Version"] = version.ToString(CultureInfo.InvariantCulture);
     return Results.Text(settings.ToJsonString(ConfigStore.WriteOpts), "application/json; charset=utf-8");
 });
@@ -1050,6 +1052,26 @@ app.MapPost("/api/octoprint/test", async (OctoPrintPrinter body, ConfigStore cfg
     Results.Json(await OctoPrintMonitor.TestTypedAsync(body, cfg.Get().OctoPrint, ct)));
 // Website status: each site's id, name and last result, for the Website status widget (never the address, which can carry
 // a token). The test, which checks the address typed in Settings, stays local.
+// Assistant widget (fork): the conversation, a question, the back end switch and Clear. Only while an assistant
+// widget is on an enabled page, so a phone cannot start Claude Code or spend API credit otherwise.
+app.MapGet("/api/assistant", (Assistant a, HttpResponse res) => { res.Headers.CacheControl = "no-store"; return Results.Json(a.State()); });
+// ?text=…: the question, typed or spoken (the panel's api() sends no body)
+app.MapPost("/api/assistant/ask", (string? text, Assistant a, ConfigStore cfg) =>
+{
+    if (!cfg.Get().ShowAssistant()) return Results.Json(new { error = "Put an Assistant widget on a page first" }, statusCode: 403);
+    return a.Ask(text ?? "") ? Results.Ok(new { ok = true }) : Results.Json(new { error = "busy" }, statusCode: 409);
+});
+app.MapPost("/api/assistant/clear", (Assistant a) => { a.Clear(); return Results.Ok(new { ok = true }); });
+app.MapPost("/api/assistant/backend", (string backend, ConfigStore cfg) =>
+{
+    if (!cfg.Get().ShowAssistant()) return Results.Json(new { error = "Put an Assistant widget on a page first" }, statusCode: 403);
+    // the whole stored config (secrets included, so nothing is lost) with only the back end changed
+    var node = JsonSerializer.SerializeToNode(cfg.Get(), ConfigStore.WriteOpts)!.AsObject();
+    if (node["assistant"] is not System.Text.Json.Nodes.JsonObject assistant) node["assistant"] = assistant = new System.Text.Json.Nodes.JsonObject();
+    assistant["backend"] = backend == "api" ? "api" : "claude-code";
+    var error = cfg.Save(node.ToJsonString());
+    return error is null ? Results.Ok(new { ok = true, backend = cfg.Get().Assistant.Backend }) : Results.Json(new { error }, statusCode: 500);
+});
 // Cloud usage widget (fork): the last Cloudflare / Netlify readings. The tokens stay on the computer.
 app.MapGet("/api/cloud-usage", (CloudUsage cloud, ConfigStore cfg, HttpResponse res) =>
 {

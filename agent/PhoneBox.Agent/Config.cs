@@ -172,6 +172,8 @@ public sealed class AgentConfig
     public JellyfinConfig Jellyfin { get; set; } = new();
     /// <summary>Cloudflare and Netlify tokens for the Cloud usage widget (hasan6961239 fork; see CloudUsage).</summary>
     public CloudUsageConfig Cloud { get; set; } = new();
+    /// <summary>The phone assistant (fork; see Assistant).</summary>
+    public AssistantConfig Assistant { get; set; } = new();
     /// <summary>Time per app, recorded on this computer for the Computer time widget (Windows; off by default). The phone cannot change it and gets only the totals its widget shows.</summary>
     public ComputerTimeConfig ComputerTime { get; set; } = new();
     /// <summary>The phone's microphone, played into a virtual audio cable (Windows; off by default).</summary>
@@ -298,6 +300,9 @@ public sealed class AgentConfig
 
     /// <summary>True when an enabled page (including enabled Smart Stack children) shows the quota cost overview card.</summary>
     /// <summary>The Cloud usage widget is on an enabled page: only then are Cloudflare and Netlify asked.</summary>
+    /// <summary>The Assistant widget is on an enabled page: only then may a phone ask it anything.</summary>
+    public bool ShowAssistant() => Widgets(enabledPagesOnly: true).Any(w => w.Type == "assistant");
+
     public bool ShowCloudUsage() => Widgets(enabledPagesOnly: true).Any(w => w.Type == "cloud-usage");
 
     public bool ShowQuotaOverview() => Widgets(enabledPagesOnly: true)
@@ -1567,6 +1572,7 @@ public sealed partial class ConfigStore(string path)
         kept |= MailConfig.KeepPasswords(proposed, current.Mail);
         kept |= JellyfinConfig.KeepApiKey(proposed, current.Jellyfin);
         kept |= CloudUsageConfig.KeepTokens(proposed, current.Cloud);
+        kept |= AssistantConfig.KeepKey(proposed, current.Assistant);
         return kept;
     }
 
@@ -2087,6 +2093,7 @@ public sealed partial class ConfigStore(string path)
         c.Mail = MailConfig.Normalized(c.Mail);
         c.Jellyfin = JellyfinConfig.Normalized(c.Jellyfin);
         c.Cloud = CloudUsageConfig.Normalized(c.Cloud);
+        c.Assistant = AssistantConfig.Normalized(c.Assistant);
         c.ComputerTime = ComputerTimeConfig.Normalized(c.ComputerTime);
         c.PhoneMic ??= new();
         var mic = c.PhoneMic;
@@ -3148,5 +3155,44 @@ public sealed class CloudUsageConfig
         if (p.CloudflareToken is null && stored.CloudflareToken is not null) { p.CloudflareToken = stored.CloudflareToken; kept = true; }
         if (p.NetlifyToken is null && stored.NetlifyToken is not null) { p.NetlifyToken = stored.NetlifyToken; kept = true; }
         return kept;
+    }
+}
+
+/// <summary>The phone assistant: which back end answers, and the API key for the "api" one (write-only).</summary>
+public sealed class AssistantConfig
+{
+    /// <summary>"claude-code" (Claude Code on this computer, the user's plan) or "api" (Anthropic API key, pay per use).</summary>
+    public string Backend { get; set; } = "claude-code";
+    public string? ApiKey { get; set; }
+    /// <summary>The model the API back end asks for.</summary>
+    public string Model { get; set; } = "claude-sonnet-5-5";
+    /// <summary>The folder Claude Code works in (empty: the user's home folder).</summary>
+    public string? WorkingDirectory { get; set; }
+
+    internal static AssistantConfig Normalized(AssistantConfig? c)
+    {
+        c ??= new();
+        c.Backend = c.Backend == "api" ? "api" : "claude-code";
+        c.ApiKey = string.IsNullOrWhiteSpace(c.ApiKey) ? null : c.ApiKey.Trim();
+        c.Model = string.IsNullOrWhiteSpace(c.Model) ? "claude-sonnet-5-5" : c.Model.Trim();
+        c.WorkingDirectory = string.IsNullOrWhiteSpace(c.WorkingDirectory) ? null : c.WorkingDirectory.Trim();
+        return c;
+    }
+
+    /// <summary>The settings page's copy: "apiKeySet" instead of the key.</summary>
+    internal static void Redact(System.Text.Json.Nodes.JsonObject config)
+    {
+        if (config["assistant"] is not System.Text.Json.Nodes.JsonObject a) return;
+        var set = a["apiKey"] is System.Text.Json.Nodes.JsonValue v && v.TryGetValue<string>(out var k) && k.Length > 0;
+        a.Remove("apiKey");
+        a["apiKeySet"] = set;
+    }
+
+    /// <summary>A save without a key keeps the stored one; "" clears it.</summary>
+    internal static bool KeepKey(AgentConfig? proposed, AssistantConfig stored)
+    {
+        if (proposed?.Assistant is not { ApiKey: null } a || stored.ApiKey is null) return false;
+        a.ApiKey = stored.ApiKey;
+        return true;
     }
 }

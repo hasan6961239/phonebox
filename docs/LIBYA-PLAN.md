@@ -30,13 +30,13 @@ Laptop: HP Victus 15, Windows 11. Builds run on GitHub Actions in this fork (bra
       percent and used / limit. Tokens in Settings › General › Cloud usage. Netlify has no credits API, so no credits.
 - [ ] Full-screen permission card over any page, big Allow / Deny, Arabic + English (extend the current card).
 - [ ] Assistant on the phone:
-  - [ ] Chat mode like Claude Code, with a microphone button.
+  - [x] Chat mode like Claude Code, with a microphone button (Assistant widget).
   - [ ] Voice call mode always on, answering only after the wake word "يا كلود" (local wake-word detection, no tokens
         before it), pausing by itself while the microphone is used by a call; replies by voice and as text.
-  - [ ] Two back ends with a switch on the phone's home screen and in the settings: Claude Code on the laptop
-        (Hasan's Pro plan) or an Anthropic API key (pay per use, kept on the laptop only).
-  - [ ] Alarms set by voice ("set an alarm at 5") that ring on the phone.
-  - [ ] Session-finished announcements read aloud, with the text on screen.
+  - [x] Two back ends with a switch on the widget (put it on the home page) and in the settings: Claude Code on the
+        laptop (Hasan's Pro plan) or an Anthropic API key (pay per use, kept on the laptop only).
+  - [x] Alarms set by voice ("set an alarm at 5"): the reply carries the time and the phone puts it in its Clock app.
+  - [x] Answers read aloud (and shown as text); "<session> finished" said aloud when a Claude Code session ends.
 - [x] More themes up to ~20 for phone and settings page (20 new + 9 built-in = 29).
 - [ ] A new look for the settings page layout and tabs (beyond colours).
 - [ ] A design in the spirit of the dashboard / SaaS templates Hasan likes (codeandchill.store/templates): an original

@@ -1554,6 +1554,27 @@ class MainActivity : Activity(), SensorEventListener {
         }
 
         /**
+         * Assistant widget (fork): puts an alarm the user asked the assistant for straight into the Clock app
+         * ([hour] 0–23, [minute] 0–59, [label] shown with it), without opening it. The alarm is the Clock app's, so it
+         * rings even while the panel is closed or the computer is off.
+         */
+        @JavascriptInterface
+        fun setClockAlarm(key: String, hour: Int, minute: Int, label: String): Boolean {
+            if (!ok(key) || hour !in 0..23 || minute !in 0..59) return false
+            val intent = Intent(AlarmClock.ACTION_SET_ALARM)
+                .putExtra(AlarmClock.EXTRA_HOUR, hour)
+                .putExtra(AlarmClock.EXTRA_MINUTES, minute)
+                .putExtra(AlarmClock.EXTRA_MESSAGE, label.take(60))
+                .putExtra(AlarmClock.EXTRA_SKIP_UI, true)
+            runOnUiThread {
+                try { startActivity(intent) }
+                catch (_: android.content.ActivityNotFoundException) { Toast.makeText(this@MainActivity, R.string.no_clock_app, Toast.LENGTH_SHORT).show() }
+                catch (_: SecurityException) { }
+            }
+            return true
+        }
+
+        /**
          * Screen pinning (lock task without a device owner): Home and Recents stay on the panel until it is unpinned
          * (Back + Overview held together, or turning the setting off). Android asks once to confirm.
          */
