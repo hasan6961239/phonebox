@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الجوال · الرئيسية (Teal studio)</title>
+<link rel="stylesheet" href="kit.css">
+<script src="icons.js"></script>
+<style>
+.screen { background: var(--shell); color: var(--ink); }
+.rail { position: absolute; top: 0; bottom: 0; right: 0; width: 60px; display: flex; flex-direction: column; align-items: center; padding: 12px 0; gap: 6px; }
+.rail .logo { width: 30px; height: 30px; border-radius: 10px; background: rgba(255,255,255,.14); display: grid; place-items: center; color: #fff; font-size: 17px; margin-bottom: 8px; }
+.rail a { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: rgba(255,255,255,.72); font-size: 18px; position: relative; }
+.rail a.on { background: #fff; color: var(--primary); }
+.rail a .badge { position: absolute; top: 5px; left: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 2px var(--shell); }
+.rail .sp { flex: 1; }
+.panel { position: absolute; top: 8px; bottom: 8px; left: 8px; right: 60px; background: var(--panel); border-radius: 24px; padding: 11px 12px 12px; }
+.top { display: flex; align-items: center; gap: 14px; height: 30px; }
+.top h1 { font: 600 15px var(--font); }
+.tabs { display: flex; gap: 14px; position: relative; height: 30px; align-items: center; }
+.tabs span { font: 500 11.5px var(--font); color: var(--muted); }
+.tabs span.on { color: var(--ink); }
+.tabs i.ul { position: absolute; bottom: 2px; height: 2px; border-radius: 2px; background: var(--primary); right: 0; width: 46px; animation: ul .56s var(--ease-out) .3s both; }
+@keyframes ul { from { width: 0; } }
+.top .sp { flex: 1; }
+.ask { display: flex; align-items: center; gap: 6px; background: var(--bg-2); border-radius: 99px; padding: 3px 3px 3px 10px; }
+.ask .mic { width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; font-size: 13px; }
+.ask { line-height: 1.2; }
+.ask b { font: 600 11px var(--font); }
+.ask small { font: 500 10px var(--font); color: var(--muted); }
+.grid { display: grid; grid-template-columns: 200px 146px minmax(0,1fr); gap: 9px; margin-top: 8px; height: 291px; }
+.hero { background: var(--hero); border-radius: 20px; padding: 13px 14px; color: #fff; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+.hero .wx { display: flex; align-items: center; gap: 6px; font: 500 11.5px var(--font); opacity: .95; }
+.hero .wx i { font-size: 15px; }
+.hero .time { font: 200 66px/1 var(--num); margin-top: 14px; letter-spacing: -.03em; direction: ltr; text-align: right; }
+.hero .time sup { font: 300 15px var(--num); vertical-align: top; margin-left: 3px; opacity: .8; }
+.hero .date { font: 500 12px var(--font); margin-top: 6px; }
+.hero .hij { font: 400 11px var(--font); opacity: .85; margin-top: 2px; }
+.hero .sp { flex: 1; }
+.hero .mini { display: flex; gap: 6px; }
+.hero .mini div { flex: 1; background: rgba(255,255,255,.2); border-radius: 12px; padding: 6px 8px; }
+.hero .mini small { display: flex; align-items: center; gap: 4px; font: 500 10px var(--font); opacity: .9; }
+.hero .mini b { font: 500 14px var(--num); color: #1D2A2F; }
+.col { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+.col > * { flex: 1; }
+.alert { flex: none !important; }
+.tile { background: var(--bg-2); border-radius: 18px; padding: 9px 11px; flex: 1; display: flex; flex-direction: column; }
+.tile .lb { display: flex; align-items: center; gap: 5px; font: 500 11px var(--font); color: var(--muted); }
+.tile .lb i { font-size: 13px; color: var(--primary); }
+.tile .v { display: flex; align-items: baseline; gap: 5px; margin-top: 2px; }
+.tile .v b { font: 400 24px var(--num); }
+.tile .v small { font: 400 11px var(--num); color: var(--muted); }
+.tile .sub { font: 400 10.5px var(--font); color: var(--muted); }
+.tile .spark { display: flex; align-items: flex-end; gap: 2px; height: 14px; margin-top: auto; }
+.tile .spark i { flex: 1; background: var(--primary); opacity: .35; border-radius: 2px; transform-origin: bottom; animation: bar .6s var(--ease-out) both; }
+.tile .spark i:last-child { opacity: 1; }
+@keyframes bar { from { transform: scaleY(0); } }
+.card { background: var(--bg-2); border-radius: 18px; padding: 10px 12px; }
+.quota { display: flex; gap: 11px; align-items: center; }
+.quota .ring { width: 54px; height: 54px; --p: 42; flex: none; }
+.quota h3, .cloud h3 { font: 600 12px var(--font); }
+.quota p { font: 400 10.5px/1.5 var(--font); color: var(--muted); }
+.cloud h3 { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.cloud h3 i { color: var(--primary); font-size: 14px; }
+.cloud .row { margin-top: 6px; }
+.cloud .row div:first-child { display: flex; justify-content: space-between; font: 500 10.5px var(--font); margin-bottom: 4px; }
+.cloud .row span { font: 400 10.5px var(--num); color: var(--muted); }
+.cloud .row.n .bar-track b { background: var(--orange); }
+.alert { background: var(--peach); border-radius: 18px; padding: 9px 11px; display: flex; align-items: center; gap: 9px; }
+.alert .ic { width: 28px; height: 28px; border-radius: 10px; background: #fff; color: #B86A2B; display: grid; place-items: center; font-size: 15px; flex: none; }
+.alert b { font: 600 11px var(--font); display: block; white-space: nowrap; }
+.alert small { white-space: nowrap; }
+.alert small { font: 400 10px var(--font); color: #7A6450; }
+.alert i.go { margin-right: auto; font-size: 14px; color: #7A6450; }
+</style>
+</head>
+<body>
+<div class="board">
+  <div class="device"><div class="screen t-studio">
+    <nav class="rail">
+      <div class="logo"><i data-i="phone"></i></div>
+      <a class="on"><i data-i="home"></i></a>
+      <a><i data-i="bed"></i></a>
+      <a><i data-i="mic"></i></a>
+      <a><i data-i="spark"></i><span class="badge"></span></a>
+      <a><i data-i="laptop"></i></a>
+      <span class="sp"></span>
+      <a><i data-i="moon"></i></a>
+    </nav>
+    <main class="panel">
+      <div class="top">
+        <h1 class="mask">الرئيسية</h1>
+        <div class="tabs"><span class="on">نظرة عامة</span><span>الكمبيوتر</span><span>السحابة</span><i class="ul"></i></div>
+        <span class="sp"></span>
+        <div class="ask rise" style="--d:1"><span class="mic"><i data-i="mic"></i></span><div><b>قول «يا كلود»</b><br><small>Claude Code · اللابتوب</small></div></div>
+      </div>
+      <div class="grid">
+        <section class="hero rise" style="--d:0">
+          <div class="wx"><i data-i="sun"></i>مصراتة · صافي · <span class="num">17°</span></div>
+          <div class="time countblur">19:33<sup>38</sup></div>
+          <div class="date">الثلاثاء 15 ديسمبر</div>
+          <div class="hij">6 رجب 1448</div>
+          <span class="sp"></span>
+          <div class="mini">
+            <div><small><i data-i="alarm"></i>المنبه</small><b>06:30</b></div>
+            <div><small><i data-i="moon"></i>الفجر</small><b>06:12</b></div>
+          </div>
+        </section>
+        <div class="col">
+          <div class="tile rise" style="--d:1"><div class="lb"><i data-i="cpu"></i>المعالج</div>
+            <div class="v"><b>30</b><small>%</small></div><div class="sub">الحرارة 62° · 84 واط</div></div>
+          <div class="tile rise" style="--d:2"><div class="lb"><i data-i="ram"></i>الذاكرة (الرام)</div>
+            <div class="v"><b>35</b><small>%</small></div><div class="sub">5.6 من 16 جيجا</div></div>
+          <div class="tile rise" style="--d:3"><div class="lb"><i data-i="net"></i>الإنترنت</div>
+            <div class="v"><b>6.4</b><small>ميجا/ث تنزيل</small></div><div class="sub">رفع 584 كيلو/ث</div></div>
+        </div>
+        <div class="col">
+          <div class="card quota rise" style="--d:2">
+            <div class="ring"><svg viewBox="0 0 36 36"><circle class="tr" cx="18" cy="18" r="15.9" pathLength="100"/><circle class="fg" cx="18" cy="18" r="15.9" pathLength="100"/></svg><span class="lbl num">42%</span></div>
+            <div><h3>استهلاك Claude</h3><p>من حد الخمس ساعات<br>يتجدد بعد <span class="num">3:10</span></p></div>
+          </div>
+          <div class="card cloud rise" style="--d:3">
+            <h3><i data-i="cloud"></i>استهلاك السحابة</h3>
+            <div class="row"><div>Cloudflare<span>12,400 / 100,000</span></div><div class="bar-track"><b style="width:12.4%"></b></div></div>
+            <div class="row n"><div>Netlify<span>87 / 300 دقيقة</span></div><div class="bar-track"><b style="width:29%"></b></div></div>
+          </div>
+          <div class="alert rise" style="--d:4"><span class="ic"><i data-i="shield"></i></span>
+            <div><b>Claude يستنى موافقتك</b><small>شركة المتوسط · أمر جديد</small></div><i data-i="chev" class="go"></i></div>
+        </div>
+      </div>
+    </main>
+  </div></div>
+  <div class="caption">
+    <h2>الشاشة الرئيسية الجديدة <em>Teal studio</em></h2>
+    <p>شريط جانبي ثابت فيه خمس وجهات بس: الرئيسية، جنب السرير، المساعد، الذكاء الاصطناعي، الكمبيوتر. كل رقم مكتوب بكلمته وبوحدته بالعربي. زر «يا كلود» فوق يبيّن وين يشتغل المساعد توا، وأي حاجة تستنى منك (موافقة) تطلع في البطاقة البرتقالية.</p>
+  </div>
+</div>
+</body>
+</html>

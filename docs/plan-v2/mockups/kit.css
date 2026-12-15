@@ -1,0 +1,114 @@
+/* PhoneBox plan-v2 mockup kit: three looks (Teal studio, Calm light/dark, Night glass) sharing one set of parts.
+   Not the app's code: a picture of what it should become. Open any mockup in a browser to see the motion;
+   add ?still to the address to see the final frame (that is how the PNGs are taken). */
+@import url(fonts/fonts.css);
+
+:root {
+  --font: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --num: 'Readex Pro', 'IBM Plex Sans Arabic', sans-serif;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-io: cubic-bezier(.65, 0, .35, 1);
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { font-family: var(--font); line-height: 1.4; -webkit-font-smoothing: antialiased; }
+i[data-i] { display: inline-flex; width: 1em; height: 1em; font-style: normal; flex: none; }
+i[data-i] svg { width: 100%; height: 100%; }
+.num { font-family: var(--num); font-feature-settings: 'tnum'; letter-spacing: -.01em; }
+
+/* ---------- the three looks ---------- */
+.t-studio {
+  --shell: #4F6C76; --shell-2: #46616A; --panel: #FFFFFF; --bg-2: #F3F5F5; --bg-3: #E9EEEF;
+  --ink: #1D2A2F; --muted: #8A979C; --line: #E6EBEC; --primary: #3B8396; --primary-ink: #fff;
+  --peach: #EDDBC6; --orange: #E9A063; --ok: #3E9B79; --warn: #E9A063; --bad: #D9604F;
+  --hero: linear-gradient(125deg, #3F8597 0%, #6E9EA8 38%, #C9C6B4 78%, #E8D6C2 100%);
+  --r-panel: 28px; --r-card: 22px; --r-in: 16px; --shadow: none;
+}
+.t-calm {
+  --shell: #ECEBE7; --panel: #F4F3F0; --card: #FFFFFF; --bg-2: #F1F0EC; --bg-3: #E7E5DF;
+  --ink: #1C1D1B; --muted: #85857F; --line: #E4E2DC; --primary: #1F2120; --primary-ink: #fff;
+  --green: #3E8B5A; --sand: #CDB47A; --bad: #E0574F; --ok: #3E8B5A; --warn: #C49A3A;
+  --r-card: 20px; --r-in: 14px;
+}
+.t-calm.dark {
+  --shell: #0E100F; --panel: #0E100F; --card: #171918; --bg-2: #1F2220; --bg-3: #272A28;
+  --ink: #EEF0EE; --muted: #8C918D; --line: #262927; --primary: #EEF0EE; --primary-ink: #0E100F;
+  --green: #6BCB8B; --ok: #6BCB8B; --sand: #D8C188;
+}
+.t-glass {
+  --ink: #EAF4F6; --muted: rgba(234, 244, 246, .62); --line: rgba(255, 255, 255, .12);
+  --glass: rgba(255, 255, 255, .065); --glass-2: rgba(255, 255, 255, .1);
+  --sky: #74CDEB; --mint: #38C6A6; --coral: #F17463; --paper: #EEF3F6; --navy: #0E2A36;
+  --ok: #38C6A6; --warn: #F2C46B; --bad: #F17463;
+  --r-card: 24px; --r-in: 18px;
+  --satin: radial-gradient(120% 90% at 85% 0%, #1F5F66 0%, rgba(31, 95, 102, 0) 60%),
+           radial-gradient(90% 80% at 0% 100%, #123F4F 0%, rgba(18, 63, 79, 0) 65%),
+           conic-gradient(from 200deg at 60% 40%, #0B2730, #0F3440, #0A222B, #0B2730);
+}
+.glass-card {
+  background: var(--glass); border: 1px solid var(--line); border-radius: var(--r-card);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 18px 40px -24px rgba(0, 0, 0, .6);
+  -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-card { background: rgba(13, 40, 48, .85); }
+}
+
+/* ---------- presentation board: a device (or a browser window) with a caption under it ---------- */
+.board { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 18px; padding: 28px; background: #E8E6E1; direction: rtl; }
+.board.dark { background: #0B0D0D; }
+.device { padding: 14px 26px; border-radius: 34px; background: #17191A;
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .55), inset 0 0 0 1.5px #2A2D2F; position: relative; }
+.device::before { content: ''; position: absolute; right: 9px; top: 50%; width: 8px; height: 8px; margin-top: -4px;
+  border-radius: 50%; background: #0c0d0e; box-shadow: inset 0 0 0 1.5px #26292b; }
+.screen { width: 640px; height: 360px; overflow: hidden; position: relative; border-radius: 4px; direction: rtl; }
+.browser { width: 1280px; border-radius: 14px; overflow: hidden; background: #fff;
+  box-shadow: 0 30px 70px -35px rgba(0, 0, 0, .45), 0 0 0 1px rgba(0, 0, 0, .08); }
+.browser .bar { height: 36px; background: #F1F1F0; display: flex; align-items: center; gap: 8px; padding: 0 14px; direction: ltr; }
+.browser .bar span { width: 11px; height: 11px; border-radius: 50%; background: #D9D8D4; }
+.browser .bar b { margin-left: 16px; font: 500 12px var(--font); color: #77756F; background: #fff; border-radius: 8px; padding: 4px 14px; }
+.browser .page { height: 800px; overflow: hidden; position: relative; direction: rtl; }
+.caption { width: 692px; color: #2A2C2B; direction: rtl; }
+.caption.wide { width: 1280px; }
+.board.dark .caption { color: #DADDDA; }
+.caption h2 { font: 600 17px var(--font); display: flex; align-items: center; gap: 10px; }
+.caption h2 em { font: 500 11.5px var(--font); font-style: normal; padding: 3px 10px; border-radius: 99px; background: rgba(0, 0, 0, .07); }
+.board.dark .caption h2 em { background: rgba(255, 255, 255, .1); }
+.caption p { font: 400 13px/1.75 var(--font); opacity: .78; margin-top: 4px; }
+
+/* ---------- shared parts ---------- */
+.toggle { width: 34px; height: 20px; border-radius: 99px; background: var(--bg-3); position: relative; flex: none; }
+.toggle::after { content: ''; position: absolute; top: 2px; right: 2px; width: 16px; height: 16px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); transition: right .32s var(--spring); }
+.toggle.on { background: var(--primary); }
+.toggle.on::after { right: 16px; }
+.seg { display: inline-flex; padding: 3px; border-radius: 99px; background: var(--bg-2); gap: 2px; }
+.seg span { padding: 5px 12px; border-radius: 99px; font: 500 11.5px var(--font); color: var(--muted); white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.seg span.on { background: var(--primary); color: var(--primary-ink); }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 99px; font: 500 11px var(--font); white-space: nowrap; }
+.dotlive { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); position: relative; flex: none; }
+.dotlive::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 1.5px solid var(--ok); opacity: 0; animation: ping 2.4s var(--ease-out) infinite; }
+@keyframes ping { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(1.8); opacity: 0; } }
+.bar-track { height: 6px; border-radius: 99px; background: var(--bg-3); overflow: hidden; }
+.bar-track > b { display: block; height: 100%; border-radius: 99px; background: var(--primary); transform-origin: right; animation: grow 1.2s var(--ease-out) both; }
+@keyframes grow { from { transform: scaleX(0); } }
+.ring { --p: 50; --c: var(--primary); --t: var(--bg-3); width: 64px; height: 64px; position: relative; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 4; stroke-linecap: round; }
+.ring .tr { stroke: var(--t); }
+.ring .fg { stroke: var(--c); stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--p)); animation: dash 1.2s var(--ease-out) both; }
+@keyframes dash { from { stroke-dashoffset: 100; } }
+.ring .lbl { position: absolute; inset: 0; display: grid; place-items: center; font: 500 14px var(--num); }
+
+/* ---------- motion: entry choreography (fades, rises, staggered) ---------- */
+.rise { animation: rise .56s var(--ease-out) both; animation-delay: calc(var(--d, 0) * 70ms + 80ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } }
+.glassin { animation: glassin .6s var(--ease-out) both; animation-delay: calc(var(--d, 0) * 70ms + 80ms); }
+@keyframes glassin { from { opacity: 0; transform: translateY(16px) scale(.985); filter: blur(10px); } }
+.mask { animation: mask .56s var(--ease-out) both; }
+@keyframes mask { from { clip-path: inset(0 0 100% 0); transform: translateY(10px); } to { clip-path: inset(0 0 0 0); } }
+.countblur { animation: countblur 1.4s var(--ease-out) both; }
+@keyframes countblur { from { filter: blur(2.5px); opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.still *, .still *::before, .still *::after { animation-delay: 0s !important; animation-duration: 0s !important; transition: none !important; }

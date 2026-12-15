@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الإعدادات · الأوضاع (Calm light)</title>
+<link rel="stylesheet" href="kit.css">
+<script src="icons.js"></script>
+<style>
+.page { background: var(--shell); color: var(--ink); padding: 16px 24px; }
+.top { display: flex; align-items: center; gap: 6px; height: 44px; }
+.logo { width: 40px; height: 40px; border-radius: 13px; background: var(--primary); color: #fff; display: grid; place-items: center; font-size: 19px; margin-left: 10px; }
+.pill { height: 40px; padding: 0 15px; border-radius: 99px; background: var(--card); display: inline-flex; align-items: center; gap: 7px; font: 500 12.5px var(--font); color: var(--muted); animation: rise .4s var(--ease-out) both; animation-delay: calc(var(--d) * 35ms); }
+.pill i { font-size: 16px; }
+.pill.on { background: var(--primary); color: #fff; }
+.top .sp { flex: 1; }
+.ibtn { width: 40px; height: 40px; border-radius: 50%; background: var(--card); display: grid; place-items: center; font-size: 17px; color: var(--ink); }
+.save { height: 40px; padding: 0 18px; border-radius: 99px; background: var(--green); color: #fff; display: inline-flex; align-items: center; gap: 7px; font: 500 12.5px var(--font); }
+.head { display: flex; align-items: flex-end; margin: 22px 4px 14px; }
+.head h1 { font: 600 26px var(--font); }
+.head p { font: 400 13px var(--font); color: var(--muted); margin-top: 2px; }
+.head .seg { margin-right: auto; background: var(--card); }
+.grid { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 14px; }
+.card { background: var(--card); border-radius: var(--r-card); padding: 18px 20px; animation: rise .5s var(--ease-out) both; animation-delay: calc(var(--d) * 70ms + 100ms); }
+.ch { display: flex; align-items: flex-start; gap: 12px; }
+.ch .ic { width: 38px; height: 38px; border-radius: 12px; background: var(--bg-2); display: grid; place-items: center; font-size: 18px; flex: none; }
+.ch b { font: 600 15px var(--font); display: block; }
+.ch small { font: 400 12px/1.6 var(--font); color: var(--muted); display: block; margin-top: 1px; }
+.ch .toggle { margin-right: auto; margin-top: 4px; }
+.toggle.on { background: var(--green); }
+.rows { margin-top: 14px; display: flex; flex-direction: column; }
+.r { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 12px; border-radius: 14px; }
+.r:hover, .r.hv { background: var(--bg-2); }
+.r .k { font: 500 12.5px var(--font); }
+.r .k small { display: block; font: 400 11px var(--font); color: var(--muted); }
+.r .v { margin-right: auto; display: flex; align-items: center; gap: 6px; font: 500 12px var(--font); }
+.field { height: 32px; padding: 0 12px; border-radius: 12px; background: var(--bg-2); display: inline-flex; align-items: center; font: 500 12.5px var(--num); }
+.views { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.view { display: flex; align-items: center; gap: 12px; background: var(--bg-2); border-radius: 16px; padding: 10px 12px; }
+.view .grip { color: var(--muted); font-size: 14px; letter-spacing: -2px; }
+.thumb { width: 74px; height: 42px; border-radius: 9px; flex: none; position: relative; overflow: hidden; }
+.thumb.a { background: linear-gradient(135deg, #0F3440, #1F5F66); }
+.thumb.a::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: 9px; height: 14px; border-bottom: 2px solid #38C6A6; border-radius: 0 0 40% 40%; }
+.thumb.b { background: #0B2730; color: #EAF4F6; display: grid; place-items: center; font: 200 16px var(--num); }
+.thumb.c { background: linear-gradient(135deg, #74CDEB, #9ADBF0); color: #0E2A36; display: grid; place-items: center; font: 400 15px var(--num); }
+.view b { font: 600 12.5px var(--font); display: block; }
+.view small { font: 400 11px var(--font); color: var(--muted); }
+.view .when { margin-right: auto; font: 500 11px var(--font); padding: 4px 10px; border-radius: 99px; background: var(--card); white-space: nowrap; }
+.view .when.g { color: var(--green); }
+.note { margin-top: 12px; display: flex; gap: 8px; align-items: center; background: rgba(205,180,122,.18); border-radius: 14px; padding: 10px 12px; font: 400 11.5px/1.6 var(--font); color: #6B5320; }
+.note i { font-size: 16px; flex: none; }
+.slider { width: 110px; height: 6px; border-radius: 99px; background: var(--bg-3); position: relative; }
+.slider b { position: absolute; inset: 0 auto 0 0; width: 30%; border-radius: 99px; background: var(--ink); right: auto; }
+.slider b { left: auto; right: 0; width: 22%; }
+.slider::after { content: ''; position: absolute; top: -5px; right: calc(22% - 8px); width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+.card.wide { grid-column: 1 / -1; }
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+.trio .r { background: var(--bg-2); }
+.stack { display: flex; flex-direction: column; gap: 14px; }
+.preview { margin-top: 12px; height: 74px; border-radius: 14px; background: #000; display: grid; place-items: center; color: #8A4A22; font: 200 34px var(--num); }
+</style>
+</head>
+<body>
+<div class="board">
+  <div class="browser"><div class="bar"><span></span><span></span><span></span><b>localhost:7655/settings#modes</b></div>
+  <div class="page t-calm">
+    <div class="top">
+      <span class="logo"><i data-i="phone"></i></span>
+      <span class="pill" style="--d:0"><i data-i="home"></i>نظرة عامة</span>
+      <span class="pill" style="--d:1"><i data-i="layers"></i>الشاشات</span>
+      <span class="pill on" style="--d:2"><i data-i="bed"></i>الأوضاع</span>
+      <span class="pill" style="--d:3"><i data-i="mic"></i>المساعد</span>
+      <span class="pill" style="--d:4"><i data-i="spark"></i>الذكاء الاصطناعي</span>
+      <span class="pill" style="--d:5"><i data-i="cloud"></i>الحسابات</span>
+      <span class="pill" style="--d:6"><i data-i="bolt"></i>التنبيهات</span>
+      <span class="pill" style="--d:7"><i data-i="palette"></i>الشكل</span>
+      <span class="sp"></span>
+      <span class="ibtn"><i data-i="search"></i></span>
+      <span class="ibtn"><i data-i="sliders"></i></span>
+      <span class="save"><i data-i="check"></i>احفظ</span>
+    </div>
+    <div class="head">
+      <div><h1 class="mask">الأوضاع</h1><p>كيف يتصرف الجوال حسب الوقت وحسب حالة اللابتوب. كل وضع تقدر تطفيه.</p></div>
+      <div class="seg"><span class="on">الكل</span><span>الليل</span><span>اللابتوب</span></div>
+    </div>
+    <div class="grid">
+      <section class="card" style="--d:0">
+        <div class="ch"><span class="ic"><i data-i="bed"></i></span><div><b>جنب السرير</b><small>الجوال على الستاند وشغال ديما. يختار العرض وحده حسب اللابتوب، وتسحب يمين ويسار تبدّل.</small></div><span class="toggle on"></span></div>
+        <div class="views">
+          <div class="view"><span class="grip">⋮⋮</span><span class="thumb a"></span><div><b>الكمبيوتر</b><small>الإنترنت، الرام، المعالج وحرارته</small></div><span class="when g">لما اللابتوب شغال</span></div>
+          <div class="view"><span class="grip">⋮⋮</span><span class="thumb b">02:14</span><div><b>الساعة</b><small>الوقت، التاريخ والهجري، المنبه</small></div><span class="when">لما اللابتوب مقفول</span></div>
+          <div class="view"><span class="grip">⋮⋮</span><span class="thumb c">11°</span><div><b>الطقس والصلاة</b><small>مصراتة، 3 أيام، المواقيت</small></div><span class="when">بالسحب بس</span></div>
+        </div>
+        <div class="note"><i data-i="info"></i>«اللابتوب شغال» يعني الجوال لقاه على نفس الواي فاي. لو ما لقاهش 30 ثانية يعتبره مقفول.</div>
+      </section>
+      <div class="stack">
+        <section class="card" style="--d:1">
+          <div class="ch"><span class="ic"><i data-i="moon"></i></span><div><b>الساعة الخافتة</b><small>شاشة سودا وساعة عنبرية خافتة وقت النوم.</small></div><span class="toggle on"></span></div>
+          <div class="rows">
+            <div class="r hv"><div class="k">من الساعة</div><div class="v"><span class="field">23:00</span>لين<span class="field">06:30</span></div></div>
+            <div class="r"><div class="k">السطوع</div><div class="v"><span class="slider"><b></b></span></div></div>
+          </div>
+          <div class="preview">02:14</div>
+        </section>
+        <section class="card" style="--d:3">
+          <div class="ch"><span class="ic"><i data-i="sun"></i></span><div><b>الوضع الليلي</b><small>الألوان تغمق وحدها في الليل وترجع الصبح.</small></div><span class="toggle on"></span></div>
+        </section>
+      </div>
+      <div class="stack">
+        <section class="card" style="--d:2">
+          <div class="ch"><span class="ic"><i data-i="shield"></i></span><div><b>حماية الشاشة من الاحتراق</b><small>كل شي على الشاشة يتزحزح شوية كل دقيقة، باش ما تنطبعش صورة ثابتة.</small></div><span class="toggle on"></span></div>
+          <div class="rows">
+            <div class="r"><div class="k">قداش يتحرك<small>بكسلات</small></div><div class="v"><span class="field">6</span></div></div>
+            <div class="r"><div class="k">يخفّت لو ما لمستهش<small>دقايق، 0 = أبدًا</small></div><div class="v"><span class="field">10</span></div></div>
+          </div>
+        </section>
+        <section class="card" style="--d:4">
+          <div class="ch"><span class="ic"><i data-i="lock"></i></span><div><b>لما يتقفل اللابتوب</b><small>العدادات توقف (وقت الشاشة والمؤقتات)، والجوال يمشي لعرض الساعة.</small></div><span class="toggle on"></span></div>
+          <div class="rows">
+            <div class="r"><div class="k">طفّي شاشة الجوال بدل الساعة</div><div class="v"><span class="toggle"></span></div></div>
+          </div>
+        </section>
+      </div>
+      <section class="card wide" style="--d:5">
+        <div class="ch"><span class="ic"><i data-i="plug"></i></span><div><b>تشغيل ديما (للستاند)</b><small>إعدادات تخلي الجوال يقعد شغال على الستاند بدون ما تلمسه.</small></div></div>
+        <div class="trio">
+          <div class="r"><div class="k">الشاشة ما تطفاش وهو يشحن<small>تطفى بس في الساعة الخافتة لو تبي</small></div><div class="v"><span class="toggle on"></span></div></div>
+          <div class="r"><div class="k">يفتح PhoneBox وحده لما يشتغل الجوال<small>بعد انقطاع الكهرباء مثلًا</small></div><div class="v"><span class="toggle on"></span></div></div>
+          <div class="r"><div class="k">تنبيه حرارة البطارية<small>لو سخنت فوق 42° وهو على الشاحن</small></div><div class="v"><span class="toggle"></span></div></div>
+        </div>
+      </section>
+    </div>
+  </div></div>
+  <div class="caption wide">
+    <h2>صفحة الإعدادات · الأوضاع <em>Calm light</em></h2>
+    <p>في Calm ما فيش شريط جانبي: الأقسام حبات (pills) فوق، والمختار غامق. كل وضع بطاقة فيها مفتاح وسطر يشرح بالعربي البسيط شنو يدير. عروض «جنب السرير» تسحبها وترتبها، وجنب كل عرض مكتوب امتى يطلع. الميزات اللي عجبتك (القفل، الساعة الخافتة، الليلي، الحماية) ملمومين هنا في مكان واحد بعد ما كانوا مفرقين على 4 أقسام.</p>
+  </div>
+</div>
+</body>
+</html>

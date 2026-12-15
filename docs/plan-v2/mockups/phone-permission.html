@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الجوال · طلب موافقة بملء الشاشة (Teal studio)</title>
+<link rel="stylesheet" href="kit.css">
+<script src="icons.js"></script>
+<style>
+.screen { background: var(--shell); color: var(--ink); }
+.behind { position: absolute; inset: 8px 60px 8px 8px; background: var(--panel); border-radius: 24px; opacity: .5; filter: blur(3px); }
+.scrim { position: absolute; inset: 0; background: rgba(29,42,47,.45); animation: fade .32s var(--ease-out) both; }
+@keyframes fade { from { opacity: 0; } }
+.sheet { position: absolute; inset: 16px 30px; background: var(--panel); border-radius: 26px; padding: 16px 20px; display: grid; grid-template-columns: minmax(0,1fr) 186px; gap: 18px; animation: up .56s var(--spring) both; }
+@keyframes up { from { transform: translateY(40px) scale(.97); opacity: 0; } }
+.who { display: flex; align-items: center; gap: 8px; }
+.who .logo { width: 34px; height: 34px; border-radius: 11px; background: #C96442; color: #fff; display: grid; place-items: center; font: 700 13px var(--num); }
+.who b { font: 600 13px var(--font); display: block; }
+.who small { font: 400 10.5px var(--font); color: var(--muted); }
+h1 { font: 600 19px/1.4 var(--font); margin-top: 12px; }
+h1 + p { font: 400 12px/1.7 var(--font); color: var(--muted); margin-top: 2px; }
+.cmd { margin-top: 10px; background: var(--bg-2); border-radius: 14px; padding: 9px 12px; direction: ltr; text-align: left; font: 500 12.5px 'JetBrains Mono', ui-monospace, monospace; color: var(--ink); }
+.cmd span { color: var(--primary); }
+.en { margin-top: 8px; direction: ltr; text-align: left; font: 400 10.5px var(--font); color: var(--muted); }
+.timer { margin-top: 10px; display: flex; align-items: center; gap: 8px; font: 500 11px var(--font); color: var(--muted); }
+.timer .bar-track { flex: 1; }
+.timer .bar-track b { background: var(--orange); width: 64%; animation: none; }
+.acts { display: flex; flex-direction: column; gap: 9px; justify-content: center; }
+.btn { height: 64px; border-radius: 20px; display: flex; align-items: center; justify-content: center; gap: 10px; font: 600 17px var(--font); }
+.btn i { font-size: 22px; }
+.btn small { display: block; font: 400 10px var(--font); opacity: .8; }
+.yes { background: var(--primary); color: #fff; }
+.no { background: var(--bg-2); color: var(--ink); }
+.always { height: 38px; border-radius: 14px; border: 1px dashed var(--line); display: flex; align-items: center; justify-content: center; font: 500 11px var(--font); color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="board">
+  <div class="device"><div class="screen t-studio">
+    <div class="behind"></div>
+    <div class="scrim"></div>
+    <div class="sheet">
+      <div>
+        <div class="who"><span class="logo">C</span><div><b>Claude Code يطلب موافقتك</b><small>جلسة «شركة المتوسط» · على اللابتوب</small></div></div>
+        <h1>يبي يشغّل أمر على اللابتوب</h1>
+        <p>في مجلد المشروع phonebox. اقرا الأمر قبل ما توافق.</p>
+        <div class="cmd"><span>$</span> npm run build</div>
+        <div class="en">Claude Code wants to run a command: npm run build</div>
+        <div class="timer"><i data-i="clock"></i>لو ما رديتش خلال 38 ثانية، يسألك على اللابتوب<div class="bar-track"><b></b></div></div>
+      </div>
+      <div class="acts">
+        <div class="btn yes"><i data-i="check"></i><div>اسمح<small>Allow</small></div></div>
+        <div class="btn no"><i data-i="x"></i><div>ارفض<small>Deny</small></div></div>
+        <div class="always">اسمح ديما بالأمر هذا في المشروع</div>
+      </div>
+    </div>
+  </div></div>
+  <div class="caption">
+    <h2>طلب الموافقة يغطي الشاشة <em>Teal studio</em></h2>
+    <p>لما Claude Code يحتاج إذن، يطلع الطلب فوق أي صفحة، بزرين كبار «اسمح» و«ارفض» بالعربي والإنجليزي، مع الأمر كامل واسم الجلسة. لو الجوال بعيد أو ما رديتش، Claude يسألك على اللابتوب كيف العادة.</p>
+  </div>
+</div>
+</body>
+</html>

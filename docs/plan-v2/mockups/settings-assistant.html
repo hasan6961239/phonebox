@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الإعدادات · المساعد الصوتي (Night glass)</title>
+<link rel="stylesheet" href="kit.css">
+<script src="icons.js"></script>
+<style>
+.page { background: var(--satin); color: var(--ink); display: flex; gap: 16px; padding: 16px; }
+.side { width: 236px; padding: 16px 12px; display: flex; flex-direction: column; gap: 2px; flex: none; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 2px 8px 14px; font: 600 15px var(--font); }
+.brand span { width: 36px; height: 36px; border-radius: 12px; background: var(--paper); color: var(--navy); display: grid; place-items: center; font-size: 18px; }
+.side a { display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 12px; border-radius: 14px; font: 500 13px var(--font); color: var(--muted); }
+.side a i { font-size: 17px; }
+.side a.on { background: var(--glass-2); color: var(--ink); box-shadow: inset 0 1px 0 rgba(255,255,255,.1); }
+.side a.on i { color: var(--sky); }
+.side a .n { margin-right: auto; font: 500 10.5px var(--num); padding: 1px 8px; border-radius: 99px; background: var(--coral); color: var(--navy); }
+.side .sp { flex: 1; }
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.top { display: flex; align-items: center; gap: 12px; height: 52px; }
+.top h1 { font: 600 24px var(--font); }
+.top p { font: 400 12.5px var(--font); color: var(--muted); }
+.top .sp { flex: 1; }
+.gbtn { height: 40px; padding: 0 16px; border-radius: 99px; display: inline-flex; align-items: center; gap: 7px; font: 500 12.5px var(--font); background: var(--glass-2); border: 1px solid var(--line); }
+.gbtn.p { background: var(--paper); color: var(--navy); border: 0; }
+.grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; margin-top: 14px; }
+.card { padding: 18px 20px; }
+.card h3 { font: 600 15px var(--font); display: flex; align-items: center; gap: 8px; }
+.card h3 i { color: var(--sky); font-size: 17px; }
+.card > p { font: 400 12px/1.65 var(--font); color: var(--muted); margin-top: 3px; }
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.mode { border-radius: 18px; padding: 14px 15px; border: 1px solid var(--line); background: rgba(255,255,255,.03); }
+.mode.on { background: var(--paper); color: var(--navy); border-color: transparent; }
+.mode .hd { display: flex; align-items: center; gap: 8px; font: 600 13.5px var(--font); }
+.mode .hd i { font-size: 18px; }
+.mode .hd .ck { margin-right: auto; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid currentColor; display: grid; place-items: center; font-size: 12px; opacity: .5; }
+.mode.on .hd .ck { background: var(--navy); color: var(--paper); opacity: 1; border-color: var(--navy); }
+.mode ul { list-style: none; margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+.mode li { font: 400 11.5px/1.5 var(--font); display: flex; gap: 6px; opacity: .85; }
+.mode li::before { content: '•'; opacity: .6; }
+.key { margin-top: 12px; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border-radius: 14px; background: rgba(0,0,0,.18); border: 1px solid var(--line); font: 500 12.5px var(--num); direction: ltr; }
+.key i { font-size: 16px; color: var(--muted); }
+.key span { margin-left: auto; direction: rtl; font: 500 11px var(--font); color: var(--mint); }
+.wake { display: flex; align-items: center; gap: 16px; margin-top: 14px; }
+.meter { flex: 1; height: 54px; border-radius: 16px; background: rgba(0,0,0,.18); border: 1px solid var(--line); display: flex; align-items: center; gap: 3px; padding: 0 14px; }
+.meter i { width: 4px; border-radius: 3px; background: var(--mint); opacity: .85; transform-origin: center; animation: eq 1.1s var(--ease-io) infinite alternate; }
+@keyframes eq { from { transform: scaleY(.4); } }
+.meter i.th { background: var(--warn); }
+.rec { height: 54px; padding: 0 16px; border-radius: 16px; background: var(--mint); color: var(--navy); display: flex; align-items: center; gap: 8px; font: 600 12.5px var(--font); }
+.rec i { font-size: 18px; }
+.sens { margin-top: 14px; }
+.sens .lb { display: flex; justify-content: space-between; font: 500 12px var(--font); }
+.sens .lb span { color: var(--muted); font-weight: 400; }
+.track { height: 6px; border-radius: 99px; background: rgba(255,255,255,.12); margin-top: 10px; position: relative; }
+.track b { position: absolute; top: 0; bottom: 0; right: 0; width: 60%; border-radius: 99px; background: var(--sky); }
+.track::after { content: ''; position: absolute; top: -6px; right: calc(60% - 9px); width: 18px; height: 18px; border-radius: 50%; background: var(--paper); box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+.sens .ends { display: flex; justify-content: space-between; font: 400 10.5px var(--font); color: var(--muted); margin-top: 6px; }
+.can { margin-top: 10px; display: flex; flex-direction: column; }
+.can .r { display: flex; align-items: center; gap: 12px; min-height: 54px; border-bottom: 1px solid var(--line); }
+.can .r:last-child { border: 0; }
+.can .r > i { width: 34px; height: 34px; border-radius: 11px; background: var(--glass-2); display: grid; place-items: center; font-size: 17px; padding: 8px; }
+.can .r b { font: 500 13px var(--font); display: block; }
+.can .r small { font: 400 11px var(--font); color: var(--muted); }
+.can .toggle { margin-right: auto; background: rgba(255,255,255,.16); }
+.can .toggle.on { background: var(--mint); }
+.risk { display: inline-block; font: 600 10px var(--font); padding: 1px 8px; border-radius: 99px; background: rgba(241,116,99,.2); color: var(--coral); margin-right: 6px; vertical-align: 1px; }
+.priv { margin-top: 14px; padding: 12px 14px; border-radius: 16px; background: rgba(116,205,235,.1); border: 1px solid rgba(116,205,235,.25); font: 400 11.5px/1.7 var(--font); color: #CFE9F2; display: flex; gap: 10px; }
+.priv i { font-size: 18px; color: var(--sky); flex: none; margin-top: 2px; }
+</style>
+</head>
+<body>
+<div class="board dark">
+  <div class="browser" style="background:#0B2730"><div class="bar"><span></span><span></span><span></span><b>localhost:7655/settings#assistant</b></div>
+  <div class="page t-glass">
+    <nav class="side glass-card glassin">
+      <div class="brand"><span><i data-i="phone"></i></span>PhoneBox</div>
+      <a><i data-i="home"></i>نظرة عامة</a>
+      <a><i data-i="layers"></i>الشاشات</a>
+      <a><i data-i="bed"></i>الأوضاع</a>
+      <a class="on"><i data-i="mic"></i>المساعد الصوتي</a>
+      <a><i data-i="spark"></i>الذكاء الاصطناعي<span class="n">1</span></a>
+      <a><i data-i="cloud"></i>الحسابات والخدمات</a>
+      <a><i data-i="bolt"></i>التنبيهات والقواعد</a>
+      <a><i data-i="palette"></i>الشكل</a>
+      <span class="sp"></span>
+      <a><i data-i="phone"></i>الجوال والاتصال</a>
+      <a><i data-i="sliders"></i>مفاتيح الميزات</a>
+    </nav>
+    <div class="main">
+      <div class="top">
+        <div><h1 class="mask">المساعد الصوتي</h1><p>تكلم مع Claude من الجوال بكلمة «يا كلود»، حتى من بعيد.</p></div>
+        <span class="sp"></span>
+        <span class="gbtn"><i data-i="play"></i>جرّبه توا</span>
+        <span class="gbtn p"><i data-i="check"></i>احفظ</span>
+      </div>
+      <div class="grid">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <section class="card glass-card glassin" style="--d:1">
+            <h3><i data-i="sliders"></i>وين يخدم المساعد؟</h3>
+            <p>تبدّل بيناتهم من هنا أو من زر صغير في الشاشة الرئيسية للجوال.</p>
+            <div class="modes">
+              <div class="mode on"><div class="hd"><i data-i="laptop"></i>Claude Code على اللابتوب<span class="ck"><i data-i="check"></i></span></div>
+                <ul><li>من اشتراكك Pro، بلاش زيادة</li><li>يقرا جلساتك ويرد فيها</li><li>لازم اللابتوب شغال</li></ul></div>
+              <div class="mode"><div class="hd"><i data-i="key"></i>مفتاح API<span class="ck"></span></div>
+                <ul><li>يخدم حتى لو اللابتوب مقفول</li><li>تدفع على قد ما تستعمل</li><li>المفتاح يتخزن على الجوال</li></ul></div>
+            </div>
+            <div class="key"><i data-i="key"></i>sk-ant-•••••••••••••••• 4F2a<span>محفوظ · ما يطلعش لحد</span></div>
+          </section>
+          <section class="card glass-card glassin" style="--d:3">
+            <h3><i data-i="mic"></i>كلمة التنبيه «يا كلود»</h3>
+            <p>الجوال يسمع على الكلمة هادي بس، على الجوال نفسه وبدون إنترنت. ما يبعت حتى صوت قبلها.</p>
+            <div class="wake">
+              <div class="meter"><i style="height:10px"></i><i style="height:18px;animation-delay:.1s"></i><i style="height:28px;animation-delay:.2s"></i><i style="height:22px;animation-delay:.05s"></i><i style="height:34px;animation-delay:.3s" class="th"></i><i style="height:26px;animation-delay:.15s"></i><i style="height:14px;animation-delay:.25s"></i><i style="height:20px;animation-delay:.35s"></i><i style="height:9px;animation-delay:.1s"></i><i style="height:16px;animation-delay:.2s"></i><i style="height:24px;animation-delay:.05s"></i><i style="height:12px;animation-delay:.3s"></i></div>
+              <div class="rec"><i data-i="mic"></i>سجّل صوتي (3 من 5)</div>
+            </div>
+            <div class="sens"><div class="lb">الحساسية<span>متوسطة</span></div><div class="track"><b></b></div><div class="ends"><span>يسمعك من بعيد (يغلط أكثر)</span><span>لازم تقرّب (يغلط أقل)</span></div></div>
+          </section>
+        </div>
+        <section class="card glass-card glassin" style="--d:2">
+          <h3><i data-i="shield"></i>شنو مسموح للمساعد يدير؟</h3>
+          <p>كل حاجة عندها مفتاح. اللي مطفي، المساعد يقولك «مش مسموحلي».</p>
+          <div class="can">
+            <div class="r"><i data-i="clock"></i><div><b>يقولك الساعة والتاريخ</b><small>على الجوال، ما يحتاجش إنترنت</small></div><span class="toggle on"></span></div>
+            <div class="r"><i data-i="alarm"></i><div><b>يحطلك منبه</b><small>«حطلي منبه الساعة 6 ونص» يتحط في تطبيق الساعة</small></div><span class="toggle on"></span></div>
+            <div class="r"><i data-i="terminal"></i><div><b>يدخل جلسات Claude Code</b><small>«شنو صار في شركة المتوسط؟» ويرد فيها بصوتك</small></div><span class="toggle on"></span></div>
+            <div class="r"><i data-i="wa"></i><div><b>يقرالك رسايل الواتساب <span class="risk">اقرا التنبيه</span></b><small>من إشعارات الجوال بس، ويرد من الإشعار</small></div><span class="toggle"></span></div>
+            <div class="r"><i data-i="sun"></i><div><b>الطقس والصلاة</b><small>«شن الجو بكرة؟» «امتى المغرب؟»</small></div><span class="toggle on"></span></div>
+            <div class="r"><i data-i="laptop"></i><div><b>يتحكم في اللابتوب</b><small>«قفّل اللابتوب»، «طلّع الصوت» (لما يكون شغال)</small></div><span class="toggle"></span></div>
+          </div>
+          <div class="priv"><i data-i="info"></i>بعد «يا كلود» بس، الصوت يتحول لكلام مكتوب بخدمة Google اللي في الجوال، والكلام المكتوب يمشي لـ Claude. الرسايل والمحادثات ما تتخزنش، تنمسح من الذاكرة بعد ما يرد.</div>
+        </section>
+      </div>
+    </div>
+  </div></div>
+  <div class="caption wide">
+    <h2>صفحة الإعدادات · المساعد الصوتي <em>Night glass</em></h2>
+    <p>في Night glass القائمة لوح زجاجي عائم، والبطاقة المختارة لونها فاتح (paper) بكتابة كحلي. الطريقتين معروضات جنب بعض بالفرق بيناتهم بالعربي البسيط. تسجّل صوتك 5 مرات باش كلمة التنبيه تتعلم صوتك، وكل قدرة للمساعد عندها مفتاح، والواتساب مطفي من الأول وعليه تنبيه.</p>
+  </div>
+</div>
+</body>
+</html>

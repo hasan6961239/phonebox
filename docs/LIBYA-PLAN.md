@@ -44,3 +44,5 @@ Laptop: HP Victus 15, Windows 11. Builds run on GitHub Actions in this fork (bra
       screens first, then the panel and the settings page.
 
 Hasan wants an email when a stage is finished or when something is needed from him.
+
+Plan v2 (full redesign, bedside mode, voice assistant), with mockups, waiting for Hasan's approval: [docs/plan-v2/](plan-v2/README.md).

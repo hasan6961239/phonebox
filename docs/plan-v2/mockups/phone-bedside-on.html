@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الجوال · جنب السرير، اللابتوب شغال (Night glass)</title>
+<link rel="stylesheet" href="kit.css">
+<script src="icons.js"></script>
+<style>
+.screen { background: var(--satin); color: var(--ink); padding: 12px 14px; }
+.top { display: flex; align-items: center; gap: 10px; height: 26px; }
+.chip.g { background: var(--glass-2); border: 1px solid var(--line); color: var(--ink); }
+.chip i { font-size: 13px; }
+.top .clock { margin: 0 auto; font: 300 17px var(--num); letter-spacing: .02em; }
+.grid { display: grid; grid-template-columns: minmax(0,1fr) 196px; gap: 10px; margin-top: 10px; height: 270px; }
+.net { padding: 13px 15px; display: flex; flex-direction: column; }
+.net h3 { font: 500 12px var(--font); color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.net h3 i { font-size: 14px; color: var(--mint); }
+.vals { display: flex; gap: 22px; margin-top: 6px; }
+.vals b { font: 300 34px/1 var(--num); }
+.vals small { font: 400 12px var(--font); color: var(--muted); margin-right: 4px; }
+.vals .k { display: flex; align-items: center; gap: 5px; font: 500 11px var(--font); color: var(--muted); margin-bottom: 3px; }
+.vals .k::before { content: ''; width: 8px; height: 8px; border-radius: 3px; background: var(--c); }
+.chart { flex: 1; margin-top: 8px; position: relative; }
+.chart svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.chart .grid-l { stroke: rgba(255,255,255,.07); stroke-width: 1; }
+.chart .dl { fill: url(#gd); }
+.chart .dll { fill: none; stroke: var(--mint); stroke-width: 2; stroke-dasharray: 1200; animation: draw 1.2s var(--ease-out) both; }
+.chart .ul { fill: none; stroke: var(--sky); stroke-width: 1.6; stroke-dasharray: 1200; animation: draw 1.2s var(--ease-out) .15s both; }
+@keyframes draw { from { stroke-dashoffset: 1200; } }
+.foot { display: flex; justify-content: space-between; font: 400 10.5px var(--font); color: var(--muted); margin-top: 6px; }
+.side { display: flex; flex-direction: column; gap: 10px; }
+.candy { border-radius: var(--r-card); padding: 12px 14px; color: var(--navy); display: flex; align-items: center; gap: 12px; flex: 1.25; background: var(--mint); }
+.candy .ring { width: 70px; height: 70px; --p: 35; --c: var(--navy); --t: rgba(14,42,54,.15); flex: none; }
+.candy .ring .lbl { font: 500 16px var(--num); }
+.candy h3 { font: 600 13px var(--font); }
+.candy p { font: 400 11px/1.5 var(--font); opacity: .8; }
+.mini { padding: 10px 13px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.mini .lb { display: flex; align-items: center; gap: 6px; font: 500 11px var(--font); color: var(--muted); }
+.mini .lb i { font-size: 13px; color: var(--sky); }
+.mini .row { display: flex; align-items: baseline; justify-content: space-between; margin-top: 2px; }
+.mini b { font: 300 24px var(--num); }
+.mini span { font: 400 11px var(--font); color: var(--muted); }
+.mini.w b { color: var(--warn); }
+.pager { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 10px; height: 16px; font: 500 10.5px var(--font); color: var(--muted); }
+.pager span { display: flex; align-items: center; gap: 6px; }
+.pager span::before { content: ''; width: 6px; height: 6px; border-radius: 99px; background: rgba(255,255,255,.3); }
+.pager span.on { color: var(--ink); }
+.pager span.on::before { width: 18px; background: var(--ink); }
+.pager i { font-size: 14px; opacity: .6; }
+</style>
+</head>
+<body>
+<div class="board dark">
+  <div class="device"><div class="screen t-glass">
+    <div class="top">
+      <span class="chip g rise"><i data-i="bed"></i>جنب السرير</span>
+      <span class="clock num rise" style="--d:1">23:48</span>
+      <span class="chip g rise" style="--d:2"><span class="dotlive"></span>اللابتوب شغال · نفس الواي فاي</span>
+    </div>
+    <div class="grid">
+      <section class="net glass-card glassin" style="--d:1">
+        <h3><i data-i="net"></i>الإنترنت على اللابتوب · آخر 5 دقايق</h3>
+        <div class="vals">
+          <div style="--c:var(--mint)"><div class="k">تنزيل</div><b class="countblur">6.4</b><small>ميجا/ث</small></div>
+          <div style="--c:var(--sky)"><div class="k">رفع</div><b class="countblur">0.6</b><small>ميجا/ث</small></div>
+        </div>
+        <div class="chart">
+          <svg viewBox="0 0 400 110" preserveAspectRatio="none">
+            <defs><linearGradient id="gd" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#38C6A6" stop-opacity=".35"/><stop offset="1" stop-color="#38C6A6" stop-opacity="0"/></linearGradient></defs>
+            <path class="grid-l" d="M0 28H400M0 56H400M0 84H400"/>
+            <path class="dl" d="M0 90 C30 84 40 60 70 66 S110 88 140 70 180 30 210 40 250 72 280 58 330 20 360 30 390 46 400 44 V110 H0Z"/>
+            <path class="dll" d="M0 90 C30 84 40 60 70 66 S110 88 140 70 180 30 210 40 250 72 280 58 330 20 360 30 390 46 400 44"/>
+            <path class="ul" d="M0 102 C40 100 60 96 90 98 S150 92 180 96 240 90 270 94 330 88 360 92 L400 95"/>
+          </svg>
+        </div>
+        <div class="foot"><span>شغال عليه: Steam يحمّل · 2.1 جيجا باقية</span><span>بنق 16 مل/ث</span></div>
+      </section>
+      <div class="side">
+        <section class="candy glassin" style="--d:2">
+          <div class="ring"><svg viewBox="0 0 36 36"><circle class="tr" cx="18" cy="18" r="15.9" pathLength="100"/><circle class="fg" cx="18" cy="18" r="15.9" pathLength="100"/></svg><span class="lbl num">35%</span></div>
+          <div><h3>الرام</h3><p>5.6 من 16 جيجا<br>أكثر برنامج: Chrome</p></div>
+        </section>
+        <section class="mini glass-card glassin" style="--d:3"><div class="lb"><i data-i="cpu"></i>المعالج</div><div class="row"><b class="num">30%</b><span>هادي</span></div></section>
+        <section class="mini glass-card w glassin" style="--d:4"><div class="lb"><i data-i="flame"></i>حرارة المعالج</div><div class="row"><b class="num">62°</b><span>عادية</span></div></section>
+      </div>
+    </div>
+    <div class="pager"><i data-i="swipe"></i><span class="on">الكمبيوتر</span><span>الساعة</span><span>الطقس والصلاة</span></div>
+  </div></div>
+  <div class="caption">
+    <h2>وضع «جنب السرير» · اللابتوب شغال <em>Night glass</em></h2>
+    <p>الجوال على الستاند وشغال ديما. لما يلقى اللابتوب على نفس الواي فاي يفتح عرض «الكمبيوتر»: الإنترنت بالرسم، والرام، والمعالج وحرارته. اسحب يمين أو يسار تمشي للساعة أو الطقس. السطوع ينزل وحده في الليل، والبطاقات تتحرك شوية كل دقيقة باش الشاشة ما تحترقش.</p>
+  </div>
+</div>
+</body>
+</html>

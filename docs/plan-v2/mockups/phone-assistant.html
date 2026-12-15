@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الجوال · المساعد الصوتي «يا كلود» (Calm dark)</title>
+<link rel="stylesheet" href="kit.css">
+<script src="icons.js"></script>
+<style>
+.screen { background: var(--shell); color: var(--ink); padding: 10px 12px; }
+.top { display: flex; align-items: center; gap: 5px; height: 30px; }
+.pill { height: 28px; padding: 0 11px; border-radius: 99px; background: var(--card); display: inline-flex; align-items: center; gap: 6px; font: 500 11px var(--font); color: var(--muted); animation: rise .4s var(--ease-out) both; animation-delay: calc(var(--d) * 35ms); }
+.pill i { font-size: 14px; }
+.pill.on { background: var(--primary); color: var(--primary-ink); }
+.top .sp { flex: 1; }
+.seg { background: var(--card); }
+.seg span.on { background: var(--green); color: #0E100F; }
+.grid { display: grid; grid-template-columns: 236px minmax(0,1fr); gap: 9px; margin-top: 9px; height: 302px; }
+.card { background: var(--card); border-radius: var(--r-card); padding: 13px 14px; }
+.listen { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.orb { width: 118px; height: 118px; position: relative; display: grid; place-items: center; margin-top: 6px; }
+.orb span { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid var(--green); opacity: 0; animation: wave 2.6s var(--ease-out) infinite; }
+.orb span:nth-child(2) { animation-delay: .85s; } .orb span:nth-child(3) { animation-delay: 1.7s; }
+.still .orb span { opacity: .25; } .still .orb span:nth-child(2) { inset: 12px; opacity: .45; } .still .orb span:nth-child(3) { inset: 24px; opacity: .7; }
+@keyframes wave { 0% { transform: scale(.55); opacity: .9; } 100% { transform: scale(1); opacity: 0; } }
+.orb .core { width: 58px; height: 58px; border-radius: 50%; background: var(--green); color: #0E100F; display: grid; place-items: center; font-size: 24px; position: relative; z-index: 1; }
+.bars { display: flex; align-items: center; gap: 3px; height: 22px; margin-top: 10px; }
+.bars i { width: 3px; border-radius: 3px; background: var(--green); animation: eq 1s var(--ease-io) infinite alternate; }
+@keyframes eq { from { transform: scaleY(.35); } }
+.listen h3 { font: 600 13px var(--font); margin-top: 8px; }
+.listen .said { margin-top: 8px; background: var(--bg-2); border-radius: 14px; padding: 8px 10px; font: 500 12px/1.5 var(--font); }
+.listen .said small { display: block; font: 400 10px var(--font); color: var(--muted); }
+.ans { display: flex; flex-direction: column; }
+.src { display: flex; align-items: center; gap: 6px; font: 500 10.5px var(--font); color: var(--muted); }
+.src .chip { background: var(--bg-2); color: var(--ink); }
+.src .chip i { font-size: 12px; color: var(--green); }
+.ans h2 { font: 600 14px var(--font); margin-top: 8px; }
+.ans p { font: 400 12px/1.75 var(--font); margin-top: 4px; color: #CFD3D0; }
+.ans p b { color: var(--ink); font-weight: 600; }
+.wait { margin-top: 8px; display: flex; align-items: center; gap: 8px; background: rgba(216,193,136,.12); border-radius: 12px; padding: 7px 10px; font: 500 11px var(--font); color: var(--sand); }
+.wait i { font-size: 14px; }
+.acts { display: flex; gap: 6px; margin-top: auto; }
+.btn { height: 30px; padding: 0 12px; border-radius: 99px; display: inline-flex; align-items: center; gap: 6px; font: 500 11.5px var(--font); background: var(--bg-2); color: var(--ink); }
+.btn i { font-size: 14px; }
+.btn.p { background: var(--primary); color: var(--primary-ink); }
+.sugg { display: flex; gap: 5px; margin-top: 8px; }
+.sugg span { font: 400 10.5px var(--font); color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 3px 9px; }
+</style>
+</head>
+<body>
+<div class="board dark">
+  <div class="device"><div class="screen t-calm dark">
+    <div class="top">
+      <span class="pill" style="--d:0"><i data-i="home"></i></span>
+      <span class="pill" style="--d:1"><i data-i="bed"></i></span>
+      <span class="pill on" style="--d:2"><i data-i="mic"></i>المساعد</span>
+      <span class="pill" style="--d:3"><i data-i="spark"></i></span>
+      <span class="pill" style="--d:4"><i data-i="laptop"></i></span>
+      <span class="sp"></span>
+      <div class="seg rise" style="--d:2"><span class="on"><i data-i="laptop"></i>Claude Code على اللابتوب</span><span><i data-i="key"></i>مفتاح API</span></div>
+    </div>
+    <div class="grid">
+      <section class="card listen rise" style="--d:1">
+        <div class="orb"><span></span><span></span><span></span><div class="core"><i data-i="mic"></i></div></div>
+        <div class="bars"><i style="height:8px"></i><i style="height:16px;animation-delay:.1s"></i><i style="height:22px;animation-delay:.25s"></i><i style="height:12px;animation-delay:.05s"></i><i style="height:18px;animation-delay:.3s"></i><i style="height:9px;animation-delay:.15s"></i><i style="height:14px;animation-delay:.2s"></i></div>
+        <h3>سامعك…</h3>
+        <div class="said"><small>قلت</small>«يا كلود، شنو صار في محادثة شركة المتوسط؟»</div>
+      </section>
+      <section class="card ans rise" style="--d:2">
+        <div class="src"><span class="chip"><i data-i="terminal"></i>جلسة Claude Code</span>شركة المتوسط · عرض الأسعار · من 12 دقيقة</div>
+        <h2>آخر حاجة صارت في «شركة المتوسط»</h2>
+        <p>Claude <b>كمّل جدول الأسعار</b> وزاد عمود الضريبة، و<b>جهّز الفاتورة PDF</b>. توا واقف يستنى موافقتك باش يبعت الإيميل للزبون.</p>
+        <div class="wait"><i data-i="shield"></i>يستنى موافقتك: يبعت الإيميل للزبون</div>
+        <div class="sugg"><span>«وافق»</span><span>«قوله يستنى لبكرة»</span><span>«اقرالي آخر 3 رسايل»</span></div>
+        <div class="acts" style="margin-top:10px"><span class="btn p"><i data-i="mic"></i>ردّ بالصوت</span><span class="btn"><i data-i="chat"></i>افتح المحادثة</span><span class="btn"><i data-i="x"></i>سكّر</span></div>
+      </section>
+    </div>
+  </div></div>
+  <div class="caption">
+    <h2>المساعد الصوتي «يا كلود» <em>Calm dark</em></h2>
+    <p>تقول «يا كلود» من بعيد والجوال يسمع. فوق تختار وين يخدم: «Claude Code على اللابتوب» (بلاش، من اشتراكك، لازم اللابتوب شغال) أو «مفتاح API» (يخدم حتى لو اللابتوب مقفول، وتدفع على قد استعمالك). الرد يطلع مكتوب ويتقرا بالصوت، وتقدر ترد على Claude في نفس المحادثة بصوتك.</p>
+  </div>
+</div>
+</body>
+</html>

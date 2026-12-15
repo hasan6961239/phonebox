@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الجوال · الساعة الخافتة (كل الثيمات)</title>
+<link rel="stylesheet" href="kit.css">
+<script src="icons.js"></script>
+<style>
+.screen { background: #000; color: #8A4A22; }
+.dim { position: absolute; top: 92px; right: 168px; text-align: center; animation: drift 60s steps(1) infinite; }
+@keyframes drift { 25% { transform: translate(-6px, 4px); } 50% { transform: translate(5px, -3px); } 75% { transform: translate(-3px, -5px); } }
+.dim .t { font: 200 118px/1 var(--num); letter-spacing: -.04em; opacity: .9; }
+.dim .m { font: 400 13px var(--font); opacity: .7; margin-top: 10px; display: flex; gap: 8px; align-items: center; justify-content: center; }
+.dim .m i { font-size: 14px; }
+.ghost { position: absolute; inset: 0; pointer-events: none; }
+.ghost span { position: absolute; border: 1px dashed rgba(255,255,255,.18); border-radius: 10px; font: 400 9.5px var(--font); color: rgba(255,255,255,.35); padding: 2px 6px; }
+.notes { width: 692px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.notes div { background: #161818; border: 1px solid #252828; border-radius: 16px; padding: 10px 12px; color: #D7DAD7; }
+.notes b { display: flex; align-items: center; gap: 6px; font: 600 12.5px var(--font); }
+.notes b i { font-size: 15px; color: #E9A063; }
+.notes p { font: 400 11.5px/1.6 var(--font); opacity: .75; margin-top: 3px; }
+</style>
+</head>
+<body>
+<div class="board dark">
+  <div class="device"><div class="screen">
+    <div class="dim">
+      <div class="t">02:14</div>
+      <div class="m"><i data-i="alarm"></i>06:30</div>
+    </div>
+  </div></div>
+  <div class="notes">
+    <div><b><i data-i="moon"></i>الساعة الخافتة</b><p>شاشة سودا والساعة بلون عنبري خافت ما يزعجش في الظلام. تطلع وحدها في وقت النوم أو بعد دقايق بدون لمس.</p></div>
+    <div><b><i data-i="shield"></i>حماية من الاحتراق</b><p>الساعة تتزحزح بكم بكسل كل دقيقة، والأسود الكامل يطفي البكسلات، فما تنطبعش صورة على الشاشة مع الوقت.</p></div>
+    <div><b><i data-i="lock"></i>مع قفل اللابتوب</b><p>لما يتقفل اللابتوب العدادات توقف (وقت الشاشة، المؤقت) وما تنحسبش، وترجع تكمل لما تفتحه.</p></div>
+  </div>
+  <div class="caption">
+    <h2>الساعة الخافتة والوضع الليلي <em>تقعد زي ما هي في كل الثيمات</em></h2>
+    <p>هادي من الميزات اللي عجبتك وتقعد كيف ما هي، بس تاخذ أسامي واضحة وشرح صغير في الإعدادات. لمسة وحدة على الشاشة ترجّع العرض العادي، ووقت الليل تحدده من الإعدادات (مثلًا من 23:00 لين 06:30).</p>
+  </div>
+</div>
+</body>
+</html>

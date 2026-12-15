@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الإعدادات · مفاتيح الميزات (Calm dark)</title>
+<link rel="stylesheet" href="kit.css">
+<script src="icons.js"></script>
+<style>
+.page { background: var(--shell); color: var(--ink); padding: 16px 24px; }
+.top { display: flex; align-items: center; gap: 6px; height: 44px; }
+.logo { width: 40px; height: 40px; border-radius: 13px; background: var(--green); color: #0E100F; display: grid; place-items: center; font-size: 19px; margin-left: 10px; }
+.pill { height: 40px; padding: 0 15px; border-radius: 99px; background: var(--card); display: inline-flex; align-items: center; gap: 7px; font: 500 12.5px var(--font); color: var(--muted); animation: rise .4s var(--ease-out) both; animation-delay: calc(var(--d) * 35ms); }
+.pill i { font-size: 16px; }
+.pill.on { background: var(--primary); color: var(--primary-ink); }
+.top .sp { flex: 1; }
+.search { width: 260px; height: 40px; border-radius: 99px; background: var(--card); display: flex; align-items: center; gap: 8px; padding: 0 14px; color: var(--muted); font: 400 12.5px var(--font); }
+.search i { font-size: 16px; }
+.head { display: flex; align-items: flex-end; margin: 22px 4px 14px; gap: 16px; }
+.head h1 { font: 600 26px var(--font); }
+.head p { font: 400 13px var(--font); color: var(--muted); margin-top: 2px; }
+.head .sum { margin-right: auto; display: flex; gap: 10px; }
+.head .sum div { background: var(--card); border-radius: 16px; padding: 8px 16px; text-align: center; }
+.head .sum b { display: block; font: 400 22px var(--num); }
+.head .sum span { font: 500 11px var(--font); color: var(--muted); }
+.head .sum .g b { color: var(--green); }
+.cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.grp { background: var(--card); border-radius: var(--r-card); padding: 14px 10px 8px; animation: rise .5s var(--ease-out) both; animation-delay: calc(var(--d) * 70ms + 100ms); }
+.grp h3 { font: 600 13.5px var(--font); display: flex; align-items: center; gap: 8px; padding: 0 10px 6px; }
+.grp h3 i { font-size: 16px; color: var(--green); }
+.grp h3 small { margin-right: auto; font: 400 11px var(--num); color: var(--muted); }
+.r { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 6px 10px; border-radius: 14px; }
+.r.hv { background: var(--bg-2); }
+.r .k { min-width: 0; }
+.r b { font: 500 12.5px var(--font); display: flex; align-items: center; gap: 6px; }
+.r small { font: 400 11px/1.5 var(--font); color: var(--muted); display: block; }
+.new { font: 600 9.5px var(--font); padding: 1px 7px; border-radius: 99px; background: var(--green); color: #0E100F; }
+.soon { font: 600 9.5px var(--font); padding: 1px 7px; border-radius: 99px; background: var(--bg-3); color: var(--sand); }
+.risk { font: 600 9.5px var(--font); padding: 1px 7px; border-radius: 99px; background: rgba(224,87,79,.18); color: #F08A82; }
+.r .toggle { margin-right: auto; background: var(--bg-3); }
+.r .toggle.on { background: var(--green); }
+.r .toggle.dis { opacity: .35; }
+</style>
+</head>
+<body>
+<div class="board dark">
+  <div class="browser" style="background:#0E100F"><div class="bar" style="background:#1A1C1B"><span style="background:#333"></span><span style="background:#333"></span><span style="background:#333"></span><b style="background:#0E100F;color:#8C918D">localhost:7655/settings#features</b></div>
+  <div class="page t-calm dark" style="height:700px">
+    <div class="top">
+      <span class="logo"><i data-i="phone"></i></span>
+      <span class="pill" style="--d:0"><i data-i="home"></i>نظرة عامة</span>
+      <span class="pill" style="--d:1"><i data-i="layers"></i>الشاشات</span>
+      <span class="pill" style="--d:2"><i data-i="bed"></i>الأوضاع</span>
+      <span class="pill" style="--d:3"><i data-i="mic"></i>المساعد</span>
+      <span class="pill" style="--d:4"><i data-i="spark"></i>الذكاء الاصطناعي</span>
+      <span class="pill" style="--d:5"><i data-i="cloud"></i>الحسابات</span>
+      <span class="pill on" style="--d:6"><i data-i="sliders"></i>مفاتيح الميزات</span>
+      <span class="sp"></span>
+      <div class="search"><i data-i="search"></i>دوّر على ميزة…</div>
+    </div>
+    <div class="head">
+      <div><h1 class="mask">مفاتيح الميزات</h1><p>كل ميزة في البرنامج عندها مفتاح هنا. اللي تطفيها تختفي من الجوال ومن الإعدادات، وترجع كيف كانت لما تشغلها.</p></div>
+      <div class="sum"><div class="g"><b class="countblur">14</b><span>شغالة</span></div><div><b class="countblur">8</b><span>مطفية</span></div><div><b class="countblur">5</b><span>جديدة</span></div></div>
+    </div>
+    <div class="cols">
+      <section class="grp" style="--d:0"><h3><i data-i="bed"></i>الأوضاع<small>5 من 5 شغالة</small></h3>
+        <div class="r"><div class="k"><b>جنب السرير <span class="new">جديد</span></b><small>يبدّل العرض حسب اللابتوب، وتسحب بين العروض</small></div><span class="toggle on"></span></div>
+        <div class="r"><div class="k"><b>الساعة الخافتة</b><small>ساعة عنبرية على أسود وقت النوم</small></div><span class="toggle on"></span></div>
+        <div class="r"><div class="k"><b>الوضع الليلي</b><small>الألوان تغمق وحدها في الليل</small></div><span class="toggle on"></span></div>
+        <div class="r"><div class="k"><b>حماية الشاشة من الاحتراق</b><small>كل شي يتزحزح شوية كل دقيقة</small></div><span class="toggle on"></span></div>
+        <div class="r"><div class="k"><b>اتبع قفل اللابتوب</b><small>العدادات توقف والجوال يمشي للساعة</small></div><span class="toggle on"></span></div>
+      </section>
+      <section class="grp" style="--d:1"><h3><i data-i="mic"></i>المساعد الصوتي<small>4 من 7 شغالة</small></h3>
+        <div class="r hv"><div class="k"><b>المساعد «يا كلود» <span class="new">جديد</span></b><small>يسمع كلمة التنبيه على الجوال بدون إنترنت</small></div><span class="toggle on"></span></div>
+        <div class="r"><div class="k"><b>طريقة مفتاح API <span class="new">جديد</span></b><small>يخدم واللابتوب مقفول، تدفع على قد استعمالك</small></div><span class="toggle on"></span></div>
+        <div class="r"><div class="k"><b>المنبه بالصوت</b><small>«حطلي منبه» يتحط في تطبيق الساعة</small></div><span class="toggle on"></span></div>
+        <div class="r"><div class="k"><b>الرد في جلسات Claude Code</b><small>تسمع آخر حاجة وترد بصوتك</small></div><span class="toggle on"></span></div>
+        <div class="r"><div class="k"><b>قراية الواتساب <span class="risk">مخاطرة</span></b><small>من الإشعارات بس، اقرا التنبيه قبل</small></div><span class="toggle"></span></div>
+        <div class="r"><div class="k"><b>التحكم في اللابتوب بالصوت</b><small>قفّل، طلّع الصوت، افتح برنامج</small></div><span class="toggle"></span></div>
+        <div class="r"><div class="k"><b>ملخص الصباح <span class="soon">اقتراح</span></b><small>أول ما تقول «صباح الخير»</small></div><span class="toggle dis"></span></div>
+      </section>
+      <section class="grp" style="--d:2"><h3><i data-i="spark"></i>الذكاء الاصطناعي والسحابة<small>5 من 7 شغالة</small></h3>
+        <div class="r"><div class="k"><b>جلسات Claude Code</b><small>تشوف حالة كل جلسة على الجوال</small></div><span class="toggle on"></span></div>
+        <div class="r"><div class="k"><b>طلب الموافقة بملء الشاشة <span class="new">جديد</span></b><small>«اسمح / ارفض» كبار فوق أي صفحة</small></div><span class="toggle on"></span></div>
+        <div class="r"><div class="k"><b>استهلاك Claude</b><small>نسبة الخمس ساعات والأسبوع</small></div><span class="toggle on"></span></div>
+        <div class="r"><div class="k"><b>استهلاك Cloudflare وNetlify</b><small>الطلبات اليوم ودقايق البناء</small></div><span class="toggle on"></span></div>
+        <div class="r"><div class="k"><b>جلسات Codex وCursor وVibe</b><small>برامج ذكاء اصطناعي تانية لو تستعملها</small></div><span class="toggle"></span></div>
+        <div class="r"><div class="k"><b>تنبيه الاستهلاك 80% و95%</b><small>يرن الجوال قبل ما يخلص الحد</small></div><span class="toggle on"></span></div>
+        <div class="r"><div class="k"><b>الأدوات القديمة (165 أداة)</b><small>Discord، Steam، الطابعات… مخفية</small></div><span class="toggle"></span></div>
+      </section>
+    </div>
+  </div></div>
+  <div class="caption wide">
+    <h2>صفحة الإعدادات · مفاتيح الميزات <em>Calm dark</em></h2>
+    <p>مكان واحد فيه كل الميزات مقسمة على مجموعات، وكل ميزة سطر يشرحها ومفتاح. الجديد عليه علامة «جديد»، واللي فيه مخاطرة عليه علامة حمرا ويبدا مطفي. الأدوات اللي ما تستعملهاش (165 أداة في البرنامج الأصلي) تتخبى بمفتاح واحد باش البرنامج يبان بسيط.</p>
+  </div>
+</div>
+</body>
+</html>

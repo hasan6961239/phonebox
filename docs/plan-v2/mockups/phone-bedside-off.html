@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الجوال · جنب السرير، اللابتوب مقفول (Night glass)</title>
+<link rel="stylesheet" href="kit.css">
+<script src="icons.js"></script>
+<style>
+.screen { background: var(--satin); color: var(--ink); padding: 12px 14px; }
+.top { display: flex; align-items: center; gap: 10px; height: 26px; }
+.chip.g { background: var(--glass-2); border: 1px solid var(--line); color: var(--ink); }
+.chip.off { background: transparent; border: 1px solid var(--line); color: var(--muted); }
+.chip i { font-size: 13px; }
+.top .sp { flex: 1; }
+.grid { display: grid; grid-template-columns: minmax(0,1fr) 206px; gap: 10px; margin-top: 10px; height: 270px; }
+.clockc { padding: 14px 18px; display: flex; flex-direction: column; justify-content: center; position: relative; overflow: hidden; }
+.clockc .t { font: 200 104px/1 var(--num); letter-spacing: -.04em; direction: ltr; text-align: right; }
+.clockc .d { font: 500 15px var(--font); margin-top: 10px; }
+.clockc .h { font: 400 12.5px var(--font); color: var(--muted); margin-top: 2px; }
+.clockc .al { position: absolute; left: 16px; bottom: 14px; display: flex; align-items: center; gap: 6px; font: 500 11.5px var(--font); color: var(--muted); }
+.clockc .al i { font-size: 14px; color: var(--sky); }
+.side { display: flex; flex-direction: column; gap: 10px; }
+.wx { border-radius: var(--r-card); background: var(--sky); color: var(--navy); padding: 12px 14px; flex: 1.2; display: flex; flex-direction: column; }
+.wx .city { font: 600 12px var(--font); display: flex; justify-content: space-between; }
+.wx .now { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.wx .now b { font: 300 40px/1 var(--num); }
+.wx .now i { font-size: 30px; }
+.wx .now span { font: 500 11.5px/1.4 var(--font); }
+.wx .days { display: flex; justify-content: space-between; margin-top: auto; font: 500 10.5px var(--font); text-align: center; }
+.wx .days b { display: block; font: 500 12px var(--num); }
+.pr { padding: 11px 14px; flex: 1; }
+.pr .lb { display: flex; align-items: center; justify-content: space-between; font: 500 11px var(--font); color: var(--muted); }
+.pr .nx { display: flex; align-items: baseline; gap: 8px; margin-top: 3px; }
+.pr .nx b { font: 400 22px var(--num); }
+.pr .nx span { font: 500 12px var(--font); }
+.pr .all { display: flex; justify-content: space-between; margin-top: 6px; font: 400 10px var(--font); color: var(--muted); text-align: center; }
+.pr .all b { display: block; font: 500 10.5px var(--num); color: var(--ink); }
+.pr .all .on b { color: var(--mint); }
+.pager { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 10px; height: 16px; font: 500 10.5px var(--font); color: var(--muted); }
+.pager span { display: flex; align-items: center; gap: 6px; }
+.pager span::before { content: ''; width: 6px; height: 6px; border-radius: 99px; background: rgba(255,255,255,.3); }
+.pager span.on { color: var(--ink); }
+.pager span.on::before { width: 18px; background: var(--ink); }
+.pager i { font-size: 14px; opacity: .6; }
+</style>
+</head>
+<body>
+<div class="board dark">
+  <div class="device"><div class="screen t-glass">
+    <div class="top">
+      <span class="chip g rise"><i data-i="bed"></i>جنب السرير</span>
+      <span class="sp"></span>
+      <span class="chip off rise" style="--d:1"><i data-i="lock"></i>اللابتوب مقفول من 23:10</span>
+      <span class="chip g rise" style="--d:2"><i data-i="mic"></i>«يا كلود» شغالة · مفتاح API</span>
+    </div>
+    <div class="grid">
+      <section class="clockc glass-card glassin" style="--d:1">
+        <div class="t countblur">02:14</div>
+        <div class="d">الأربعاء 16 ديسمبر</div>
+        <div class="h">7 رجب 1448</div>
+        <div class="al"><i data-i="alarm"></i>المنبه بعد 4 س و16 د · 06:30</div>
+      </section>
+      <div class="side">
+        <section class="wx glassin" style="--d:2">
+          <div class="city"><span>مصراتة</span><span>الليلة</span></div>
+          <div class="now"><i data-i="moon"></i><b>11°</b><span>صافي<br>رياح خفيفة</span></div>
+          <div class="days"><div>الأربعاء<b dir="ltr">19° / 10°</b></div><div>الخميس<b dir="ltr">18° / 11°</b></div><div>الجمعة<b dir="ltr">16° / 9°</b></div></div>
+        </section>
+        <section class="pr glass-card glassin" style="--d:3">
+          <div class="lb"><span>الصلاة الجاية</span><span class="num">بعد 3:58</span></div>
+          <div class="nx"><b class="num">06:12</b><span>الفجر</span></div>
+          <div class="all"><div class="on">الفجر<b>06:12</b></div><div>الظهر<b>12:33</b></div><div>العصر<b>15:13</b></div><div>المغرب<b>17:35</b></div><div>العشاء<b>19:02</b></div></div>
+        </section>
+      </div>
+    </div>
+    <div class="pager"><i data-i="swipe"></i><span>الكمبيوتر</span><span class="on">الساعة</span><span>الطقس والصلاة</span></div>
+  </div></div>
+  <div class="caption">
+    <h2>وضع «جنب السرير» · اللابتوب مقفول <em>Night glass</em></h2>
+    <p>أول ما يتقفل اللابتوب أو يرقد، الجوال يتحول وحده لعرض الساعة: الوقت كبير، التاريخ بالميلادي والهجري، المنبه الجاي، طقس مصراتة، ومواقيت الصلاة (تنحسب على الجوال بدون إنترنت). المساعد يقعد يسمع «يا كلود» على طريقة مفتاح API لأن اللابتوب مقفول.</p>
+  </div>
+</div>
+</body>
+</html>
