@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الجوال · شغلي (Teal studio)</title>
+<link rel="stylesheet" href="kit.css">
+<script src="icons.js"></script>
+<style>
+.screen { background: var(--shell); color: var(--ink); }
+.rail { position: absolute; top: 0; bottom: 0; right: 0; width: 60px; display: flex; flex-direction: column; align-items: center; padding: 12px 0; gap: 6px; }
+.rail .logo { width: 30px; height: 30px; border-radius: 10px; background: rgba(255,255,255,.14); display: grid; place-items: center; color: #fff; font-size: 17px; margin-bottom: 8px; }
+.rail a { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: rgba(255,255,255,.72); font-size: 18px; }
+.rail a.on { background: #fff; color: var(--primary); }
+.rail .sp { flex: 1; }
+.panel { position: absolute; top: 8px; bottom: 8px; left: 8px; right: 60px; background: var(--panel); border-radius: 24px; padding: 11px 12px 12px; }
+.top { display: flex; align-items: center; gap: 14px; height: 30px; }
+.top h1 { font: 600 15px var(--font); }
+.tabs { display: flex; gap: 14px; position: relative; height: 30px; align-items: center; }
+.tabs span { font: 500 11.5px var(--font); color: var(--muted); }
+.tabs span.on { color: var(--ink); }
+.tabs i.ul { position: absolute; bottom: 2px; height: 2px; border-radius: 2px; background: var(--primary); right: 0; width: 30px; animation: ul .56s var(--ease-out) .3s both; }
+@keyframes ul { from { width: 0; } }
+.top .sp { flex: 1; }
+.top .chip { background: var(--bg-2); color: var(--muted); }
+.grid { display: grid; grid-template-columns: 182px 170px minmax(0,1fr); gap: 9px; margin-top: 8px; height: 291px; }
+.col { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+.card { background: var(--bg-2); border-radius: 18px; padding: 10px 11px; }
+.card h3 { font: 600 11.5px var(--font); display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.card h3 i { font-size: 14px; color: var(--primary); }
+.card h3 small { margin-right: auto; font: 500 10px var(--font); color: var(--muted); }
+.wait { background: var(--peach); flex: 1; }
+.wait h3 i { color: #B86A2B; }
+.wi { background: rgba(255,255,255,.7); border-radius: 12px; padding: 6px 8px; margin-top: 5px; display: flex; gap: 7px; align-items: center; }
+.wi > i { font-size: 14px; color: #B86A2B; flex: none; }
+.wi b { font: 600 10.5px/1.35 var(--font); display: block; }
+.wi small { font: 400 9.5px var(--font); color: #7A6450; }
+.apk { display: flex; gap: 10px; align-items: center; }
+.qr { width: 62px; height: 62px; background: #fff; border-radius: 10px; padding: 5px; display: grid; grid-template-columns: repeat(11, 1fr); gap: 0; flex: none; }
+.qr i { background: var(--ink); border-radius: 1px; }
+.qr i.w { background: transparent; }
+.apk b { font: 600 11px var(--font); display: block; }
+.apk small { font: 400 10px/1.5 var(--font); color: var(--muted); display: block; }
+.ok { color: var(--ok); font: 600 10.5px var(--font); display: flex; align-items: center; gap: 4px; }
+.cost .v { display: flex; align-items: baseline; gap: 5px; }
+.cost .v b { font: 400 24px var(--num); }
+.cost .v span { font: 400 10.5px var(--font); color: var(--muted); }
+.cost .bars { display: flex; align-items: flex-end; gap: 3px; height: 26px; margin-top: 6px; }
+.cost .bars i { flex: 1; border-radius: 3px 3px 1px 1px; background: var(--primary); opacity: .35; transform-origin: bottom; animation: bar .6s var(--ease-out) both; }
+.cost .bars i:last-child { opacity: 1; }
+@keyframes bar { from { transform: scaleY(0); } }
+.cost .dd { display: flex; justify-content: space-between; font: 400 9px var(--font); color: var(--muted); margin-top: 3px; }
+.cost p { font: 400 9.5px var(--font); color: var(--muted); margin-top: 4px; }
+.row { display: flex; align-items: center; gap: 7px; height: 25px; font: 500 10.5px var(--font); white-space: nowrap; direction: rtl; }
+.row .d { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); flex: none; }
+.row .d.bad { background: var(--bad); }
+.row .d.warn { background: var(--warn); }
+.row span { margin-right: auto; font: 400 10px var(--num); color: var(--muted); }
+.row .tag { font: 500 9.5px var(--font); padding: 1px 7px; border-radius: 99px; background: #fff; color: var(--muted); margin-right: auto; }
+.row .tag.w { color: #B86A2B; }
+.sites { flex: 1; }
+</style>
+</head>
+<body>
+<div class="board">
+  <div class="device"><div class="screen t-studio">
+    <nav class="rail">
+      <div class="logo"><i data-i="phone"></i></div>
+      <a><i data-i="home"></i></a><a><i data-i="bed"></i></a><a><i data-i="mic"></i></a><a><i data-i="spark"></i></a><a class="on"><i data-i="laptop"></i></a>
+      <span class="sp"></span><a><i data-i="moon"></i></a>
+    </nav>
+    <main class="panel">
+      <div class="top">
+        <h1 class="mask">الكمبيوتر</h1>
+        <div class="tabs"><span class="on">شغلي</span><span>التحكم</span><span>البرامج</span><span>الألعاب</span><i class="ul"></i></div>
+        <span class="sp"></span>
+        <span class="chip"><i data-i="terminal"></i>3 جلسات Claude</span>
+      </div>
+      <div class="grid">
+        <div class="col">
+          <section class="card wait rise" style="--d:0"><h3><i data-i="bell"></i>يستنى منك<small>3</small></h3>
+            <div class="wi"><i data-i="chat"></i><div><b>Claude يسأل: الأسعار بالدينار؟</b><small>تطبيق المطعم</small></div></div>
+            <div class="wi"><i data-i="x"></i><div><b>بناء الويب فشل في Netlify</b><small>موقع المتجر · من 6 د</small></div></div>
+            <div class="wi"><i data-i="lock"></i><div><b>دومين hasan.ly يخلص بعد 9 أيام</b><small>جدّده من المسجّل</small></div></div>
+          </section>
+        </div>
+        <div class="col">
+          <section class="card rise" style="--d:1"><h3><i data-i="phone"></i>بناء APK<small>GitHub Actions</small></h3>
+            <div class="apk"><div class="qr" id="qr"></div><div><span class="ok"><i data-i="check"></i>نجح · من 4 د</span><b>phonebox 0.12.0</b><small>صوّر الرمز بالجوال<br>ينزل الـ APK مباشرة</small></div></div>
+          </section>
+          <section class="card cost rise" style="--d:2" ><h3><i data-i="spark"></i>Claude Code اليوم<small>تقديري</small></h3>
+            <div class="v"><b>3.20$</b><span>الأسبوع 18.70$</span></div>
+            <div class="bars"><i style="height:40%"></i><i style="height:65%"></i><i style="height:30%"></i><i style="height:80%"></i><i style="height:55%"></i><i style="height:20%"></i><i style="height:48%"></i></div>
+            <div class="dd"><span>الأربعاء</span><span>اليوم</span></div>
+            <p>أكثر مشروع: شركة المتوسط (1.90$)</p>
+          </section>
+        </div>
+        <div class="col">
+          <section class="card sites rise" style="--d:2"><h3><i data-i="cloud"></i>المواقع<small>كل دقيقة</small></h3>
+            <div class="row"><span class="d"></span>store-demo.ly<span>182 مل/ث</span></div>
+            <div class="row"><span class="d"></span>mutawassit.ly<span>240 مل/ث</span></div>
+            <div class="row"><span class="d bad"></span>restaurant.netlify.app<span>طايح</span></div>
+          </section>
+          <section class="card rise" style="--d:3"><h3><i data-i="layers"></i>المشاريع<small>git</small></h3>
+            <div class="row">phonebox<span class="tag w">4 تعديلات</span></div>
+            <div class="row">mutawassit<span class="tag w">2 ما ترفعوش</span></div>
+            <div class="row">restaurant-app<span class="tag">نظيف</span></div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div></div>
+  <div class="caption">
+    <h2>شاشة «شغلي» <em>Teal studio · م-19 لين م-26</em></h2>
+    <p>تبويب جديد في «الكمبيوتر» فيه شغل حسن اليومي في نظرة وحدة: الحاجات اللي تستنى رده، آخر بناء APK مع رمز QR ينزّل منه التطبيق، تكلفة Claude Code التقديرية، مواقعه شغالة ولا طايحة، والمشاريع اللي فيها تعديلات ما تحفظتش. أسامي المواقع والمشاريع أمثلة.</p>
+  </div>
+</div>
+<script>
+// a fixed pattern that looks like a QR code (decoration only)
+const q = document.getElementById('qr'); const bits = '11111010111100010101011010111011010001101011101110100011011100101010111100010111110101011000000000010101011101101101011010110111101010110001010101011110101011111101011';
+for (let i = 0; i < 121; i++) { const c = document.createElement('i'); const r = Math.floor(i / 11), k = i % 11; const finder = (r < 3 && k < 3) || (r < 3 && k > 7) || (r > 7 && k < 3); c.className = (finder ? !(r % 2 === 1 && (k % 2 === 1 || k === 9)) : bits[i] === '1') ? '' : 'w'; q.append(c); }
+</script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الجوال · ملخص الصباح (Calm light)</title>
+<link rel="stylesheet" href="kit.css">
+<script src="icons.js"></script>
+<style>
+.screen { background: var(--shell); color: var(--ink); padding: 12px 14px; }
+.head { display: flex; align-items: center; gap: 12px; height: 56px; background: #1F2120; color: #EDEEEC; border-radius: 20px; padding: 0 12px 0 16px; }
+.head .sun { width: 36px; height: 36px; border-radius: 12px; background: var(--sand); color: #1F2120; display: grid; place-items: center; font-size: 19px; }
+.head h1 { font: 600 16px var(--font); }
+.head p { font: 400 11px var(--font); opacity: .7; }
+.head .sp { flex: 1; }
+.head .play { height: 34px; padding: 0 14px; border-radius: 99px; background: var(--green); color: #fff; display: flex; align-items: center; gap: 7px; font: 500 12px var(--font); }
+.head .play i { font-size: 13px; }
+.head .wave { display: flex; gap: 2px; align-items: center; height: 16px; }
+.head .wave i { width: 3px; background: var(--sand); border-radius: 2px; animation: eq 1s var(--ease-io) infinite alternate; }
+@keyframes eq { from { transform: scaleY(.3); } }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr 1fr; gap: 8px; margin-top: 8px; height: 256px; }
+.t { background: var(--card); border-radius: 18px; padding: 10px 11px; display: flex; flex-direction: column; animation: rise .5s var(--ease-out) both; animation-delay: calc(var(--d) * 60ms + 150ms); }
+.t .lb { display: flex; align-items: center; gap: 5px; font: 500 10.5px var(--font); color: var(--muted); }
+.t .lb i { font-size: 13px; color: var(--green); }
+.t b.v { font: 400 24px/1.15 var(--num); margin-top: 4px; }
+.t .s { font: 400 10.5px/1.5 var(--font); color: var(--muted); }
+.t .s strong { color: var(--ink); font-weight: 600; }
+.t .ft { margin-top: auto; font: 500 10px var(--font); }
+.pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 99px; font: 500 10px var(--font); }
+.pill.g { background: rgba(62,139,90,.12); color: var(--green); }
+.pill.s { background: rgba(205,180,122,.25); color: #8A6A1F; }
+.pill.r { background: rgba(224,87,79,.12); color: var(--bad); }
+.wide { grid-column: span 2; }
+.ses { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
+.ses div { display: flex; align-items: center; gap: 7px; font: 500 11px var(--font); }
+.ses div span { margin-right: auto; }
+.dust { display: flex; gap: 3px; margin-top: 6px; }
+.dust i { flex: 1; height: 6px; border-radius: 3px; background: var(--bg-3); }
+.dust i.on { background: var(--sand); }
+.sleep { display: flex; align-items: flex-end; gap: 4px; height: 30px; margin-top: 6px; }
+.sleep i { flex: 1; background: #6E7FA8; opacity: .35; border-radius: 3px; }
+.sleep i:last-child { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="board">
+  <div class="device"><div class="screen t-calm">
+    <div class="head rise">
+      <span class="sun"><i data-i="sun"></i></span>
+      <div><h1>صباح الخير يا حسن</h1><p>الأربعاء 16 ديسمبر · 7 رجب 1448 · 06:34</p></div>
+      <span class="sp"></span>
+      <span class="wave"><i style="height:6px"></i><i style="height:12px;animation-delay:.2s"></i><i style="height:9px;animation-delay:.1s"></i><i style="height:14px;animation-delay:.3s"></i><i style="height:7px;animation-delay:.15s"></i></span>
+      <span class="play"><i data-i="play"></i>اسمعه (40 ثانية)</span>
+    </div>
+    <div class="grid">
+      <section class="t" style="--d:0"><div class="lb"><i data-i="sun"></i>الطقس</div><b class="v num" dir="ltr" style="text-align:right">19° / 10°</b><div class="s">صافي، رياح خفيفة</div><div class="ft"><span class="pill g">ما فيش مطر</span></div></section>
+      <section class="t" style="--d:1"><div class="lb"><i data-i="wave"></i>الغبار والقبلي</div><b class="v">خفيف</b><div class="dust"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div><div class="ft"><span class="pill s">يزيد بكرة العصر</span></div></section>
+      <section class="t wide" style="--d:2"><div class="lb"><i data-i="terminal"></i>Claude Code في الليل</div>
+        <div class="ses"><div><span class="pill g"><i data-i="check"></i>خلص</span>شركة المتوسط: جهّز الفاتورة<span class="num">02:10</span></div>
+        <div><span class="pill g"><i data-i="check"></i>خلص</span>phonebox: صلّح 3 اختبارات<span class="num">03:42</span></div>
+        <div><span class="pill s">يستنى</span>تطبيق المطعم: يسألك سؤال<span class="num">04:05</span></div></div></section>
+      <section class="t" style="--d:3"><div class="lb"><i data-i="moon"></i>الصلاة</div><b class="v num">12:33</b><div class="s">الظهر بعد <strong>5 س و59 د</strong></div><div class="ft"><span class="pill g"><i data-i="check"></i>الفجر 06:12</span></div></section>
+      <section class="t" style="--d:4"><div class="lb"><i data-i="bolt"></i>الكهرباء في الليل</div><b class="v">طفت مرة</b><div class="s">من <strong>01:20</strong> لين <strong>02:05</strong> (45 د)</div><div class="ft"><span class="pill r">الشحن قطع</span></div></section>
+      <section class="t" style="--d:5"><div class="lb"><i data-i="bed"></i>النوم</div><b class="v num">6:40</b><div class="s">من 23:52 لين 06:32</div><div class="sleep"><i style="height:70%"></i><i style="height:85%"></i><i style="height:60%"></i><i style="height:90%"></i><i style="height:75%"></i><i style="height:55%"></i><i style="height:80%"></i></div></section>
+      <section class="t" style="--d:6"><div class="lb"><i data-i="pulse"></i>الدينار</div><b class="v num">4.83</b><div class="s">الدولار (السعر الرسمي)</div><div class="ft"><span class="pill g">نفس أمس</span></div></section>
+    </div>
+  </div></div>
+  <div class="caption">
+    <h2>ملخص الصباح <em>Calm light · م-01 (حسن وافق)</em></h2>
+    <p>يطلع بعد المنبه ولا لما يقول «صباح الخير»، ويتقرا بالصوت في حوالي 40 ثانية: الطقس والغبار، الصلاة، شنو صار في جلسات Claude Code في الليل، انقطاع الكهرباء (من شاحن الجوال)، النوم، وسعر الدينار الرسمي. كل الأرقام أمثلة.</p>
+  </div>
+</div>
+</body>
+</html>

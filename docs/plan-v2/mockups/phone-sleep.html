@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الجوال · النوم في جنب السرير (Night glass)</title>
+<link rel="stylesheet" href="kit.css">
+<script src="icons.js"></script>
+<style>
+.screen { background: var(--satin); color: var(--ink); padding: 12px 14px; }
+.top { display: flex; align-items: center; gap: 8px; height: 26px; }
+.chip.g { background: var(--glass-2); border: 1px solid var(--line); color: var(--ink); }
+.chip i { font-size: 13px; }
+.top .clock { margin: 0 auto; font: 300 17px var(--num); }
+.grid { display: grid; grid-template-columns: minmax(0,1fr) 200px; gap: 10px; margin-top: 10px; height: 270px; }
+.sounds { padding: 13px 15px; display: flex; flex-direction: column; }
+.sounds h3 { font: 600 13px var(--font); display: flex; align-items: center; gap: 7px; }
+.sounds h3 i { color: var(--sky); font-size: 15px; }
+.sounds h3 small { margin-right: auto; font: 400 11px var(--font); color: var(--muted); }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+.snd { border-radius: 16px; padding: 8px 6px; text-align: center; background: rgba(255,255,255,.05); border: 1px solid var(--line); font: 500 11px var(--font); color: var(--muted); }
+.snd i { display: block; margin: 0 auto 3px; font-size: 18px; }
+.snd.on { background: var(--sky); color: var(--navy); border-color: transparent; }
+.vol { display: flex; align-items: center; gap: 10px; margin-top: 12px; font: 500 11px var(--font); color: var(--muted); }
+.vol .track { flex: 1; height: 6px; border-radius: 99px; background: rgba(255,255,255,.12); position: relative; }
+.vol .track b { position: absolute; top: 0; bottom: 0; right: 0; width: 40%; border-radius: 99px; background: var(--sky); }
+.timer { margin-top: auto; display: flex; gap: 6px; align-items: center; }
+.timer span { padding: 6px 12px; border-radius: 99px; border: 1px solid var(--line); font: 500 11px var(--font); color: var(--muted); }
+.timer span.on { background: var(--paper); color: var(--navy); border-color: transparent; }
+.timer small { margin-right: auto; font: 400 10.5px var(--font); color: var(--muted); }
+.side { display: flex; flex-direction: column; gap: 10px; }
+.sunrise { border-radius: var(--r-card); padding: 12px 14px; color: var(--navy); background: linear-gradient(160deg, #F2C46B, #F17463 70%, #8E5C8A); flex: 1.2; display: flex; flex-direction: column; }
+.sunrise small { font: 600 10.5px var(--font); opacity: .75; }
+.sunrise b { font: 300 32px/1.1 var(--num); }
+.sunrise span { font: 500 10.5px/1.5 var(--font); margin-top: auto; }
+.pc { padding: 11px 13px; flex: 1; }
+.pc .lb { display: flex; align-items: center; gap: 6px; font: 500 11px var(--font); color: var(--muted); }
+.pc .lb i { color: var(--mint); font-size: 13px; }
+.pc .btns { display: flex; gap: 6px; margin-top: 8px; }
+.pc .btns span { flex: 1; height: 34px; border-radius: 12px; background: rgba(255,255,255,.07); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; gap: 5px; font: 500 11px var(--font); }
+.pc .btns span i { font-size: 14px; }
+.pc small { display: block; font: 400 10px var(--font); color: var(--muted); margin-top: 6px; }
+.pager { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 10px; height: 16px; font: 500 10.5px var(--font); color: var(--muted); }
+.pager span { display: flex; align-items: center; gap: 6px; }
+.pager span::before { content: ''; width: 6px; height: 6px; border-radius: 99px; background: rgba(255,255,255,.3); }
+.pager span.on { color: var(--ink); }
+.pager span.on::before { width: 18px; background: var(--ink); }
+.pager i { font-size: 14px; opacity: .6; }
+</style>
+</head>
+<body>
+<div class="board dark">
+  <div class="device"><div class="screen t-glass">
+    <div class="top">
+      <span class="chip g rise"><i data-i="bed"></i>جنب السرير</span>
+      <span class="clock num rise" style="--d:1">23:41</span>
+      <span class="chip g rise" style="--d:2"><span class="dotlive"></span>اللابتوب شغال</span>
+    </div>
+    <div class="grid">
+      <section class="sounds glass-card glassin" style="--d:1">
+        <h3><i data-i="wave"></i>أصوات النوم<small>تشتغل على الجوال، بدون إنترنت</small></h3>
+        <div class="tiles">
+          <div class="snd on"><i data-i="drop"></i>مطر</div>
+          <div class="snd"><i data-i="wave"></i>بحر</div>
+          <div class="snd"><i data-i="cloud"></i>ريح</div>
+          <div class="snd"><i data-i="gear"></i>مروحة</div>
+          <div class="snd"><i data-i="pulse"></i>ضجيج أبيض</div>
+          <div class="snd"><i data-i="flame"></i>نار</div>
+          <div class="snd"><i data-i="moon"></i>ليل</div>
+          <div class="snd"><i data-i="play"></i>تلاوة هادية</div>
+        </div>
+        <div class="vol"><i data-i="sliders"></i>الصوت<div class="track"><b></b></div></div>
+        <div class="timer"><span>15 د</span><span class="on">30 د</span><span>ساعة</span><span>للصبح</span><small>يخفت ويوقف بعد 30 د</small></div>
+      </section>
+      <div class="side">
+        <section class="sunrise glassin" style="--d:2"><small>منبه الشروق</small><b>06:30</b><span>الشاشة تبدا تنور 06:15 شوية شوية، وبعدها الأذان ولا المنبه</span></section>
+        <section class="pc glass-card glassin" style="--d:3"><div class="lb"><i data-i="laptop"></i>اللابتوب</div>
+          <div class="btns"><span><i data-i="moon"></i>رقّده</span><span><i data-i="power"></i>طفيه</span><span><i data-i="lock"></i>قفّله</span></div>
+          <small>اضغط مطوّل باش يتنفذ</small></section>
+      </div>
+    </div>
+    <div class="pager"><i data-i="swipe"></i><span>الكمبيوتر</span><span class="on">النوم</span><span>الساعة</span><span>الطقس والصلاة</span></div>
+  </div></div>
+  <div class="caption">
+    <h2>النوم في وضع جنب السرير <em>Night glass · م-11 م-12</em></h2>
+    <p>عرض رابع في جنب السرير قبل النوم: أصوات النوم مع مؤقت يخفّتها، منبه الشروق اللي ينوّر الشاشة شوية شوية قبل المنبه، وأزرار ترقّد ولا تطفي اللابتوب ولا توقف الموسيقى من السرير. بعد المؤقت يدخل وحده في الساعة الخافتة.</p>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الإعدادات · زيد أداة (Teal studio)</title>
+<link rel="stylesheet" href="kit.css">
+<script src="icons.js"></script>
+<style>
+.page { background: var(--shell); color: var(--ink); display: flex; }
+.rail { width: 92px; padding: 18px 0; display: flex; flex-direction: column; align-items: center; gap: 4px; flex: none; }
+.rail .logo { width: 42px; height: 42px; border-radius: 14px; background: rgba(255,255,255,.14); color: #fff; display: grid; place-items: center; font-size: 20px; margin-bottom: 12px; }
+.rail a { width: 76px; padding: 6px 0; display: flex; flex-direction: column; align-items: center; gap: 4px; color: rgba(255,255,255,.75); font: 500 10.5px var(--font); text-align: center; line-height: 1.25; }
+.rail a span.ic { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 19px; }
+.rail a.on { color: #fff; }
+.rail a.on span.ic { background: #fff; color: var(--primary); }
+.rail .sp { flex: 1; }
+.work { flex: 1; margin: 10px 0 10px 10px; background: var(--panel); border-radius: 28px; overflow: hidden; display: flex; flex-direction: column; }
+.top { height: 64px; display: flex; align-items: center; gap: 22px; padding: 0 28px; border-bottom: 1px solid var(--line); flex: none; }
+.top h1 { font: 600 20px var(--font); }
+.tabs { display: flex; gap: 22px; height: 64px; align-items: center; position: relative; }
+.tabs span { font: 500 13px var(--font); color: var(--muted); }
+.tabs span.on { color: var(--ink); }
+.tabs i.ul { position: absolute; bottom: -1px; right: 0; width: 70px; height: 2px; border-radius: 2px; background: var(--primary); animation: ul .56s var(--ease-out) .3s both; }
+@keyframes ul { from { width: 0; } }
+.top .sp { flex: 1; }
+.search { width: 260px; height: 38px; border-radius: 99px; background: var(--bg-2); display: flex; align-items: center; gap: 8px; padding: 0 14px; color: var(--muted); font: 400 12.5px var(--font); }
+.search i { font-size: 16px; }
+.btn { height: 38px; padding: 0 16px; border-radius: 99px; display: inline-flex; align-items: center; gap: 7px; font: 500 12.5px var(--font); background: var(--ink); color: #fff; }
+.body { padding: 18px 28px; display: grid; grid-template-columns: minmax(0,1fr) 300px; gap: 20px; overflow: hidden; }
+.cats { display: flex; flex-wrap: wrap; gap: 7px; }
+.cat { height: 34px; padding: 0 13px; border-radius: 99px; background: var(--bg-2); display: inline-flex; align-items: center; gap: 6px; font: 500 12px var(--font); color: var(--muted); }
+.cat b { font: 500 10.5px var(--num); background: #fff; border-radius: 99px; padding: 1px 7px; color: var(--ink); }
+.cat.on { background: var(--primary); color: #fff; }
+.cat.on b { background: rgba(255,255,255,.22); color: #fff; }
+.cat.off { border: 1px dashed var(--line); background: transparent; }
+.hint { font: 400 12px var(--font); color: var(--muted); margin: 14px 2px 10px; display: flex; align-items: center; gap: 8px; }
+.hint .toggle { margin-right: auto; }
+.wgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.w { background: var(--bg-2); border-radius: 20px; padding: 10px; display: flex; flex-direction: column; animation: rise .5s var(--ease-out) both; animation-delay: calc(var(--d) * 50ms + 120ms); position: relative; }
+.w.sel { box-shadow: 0 0 0 2px var(--primary); background: #fff; }
+.pv { height: 78px; border-radius: 14px; background: #fff; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+.w.sel .pv { background: var(--bg-2); }
+.w b { font: 600 12.5px var(--font); margin-top: 8px; }
+.w p { font: 400 11px/1.55 var(--font); color: var(--muted); margin-top: 1px; }
+.w .meta { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 7px; font: 500 10.5px var(--font); color: var(--muted); }
+.w .meta .add { margin-right: auto; width: 28px; height: 28px; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; font-size: 14px; }
+.badge { position: absolute; top: 16px; left: 16px; font: 600 9.5px var(--font); padding: 2px 8px; border-radius: 99px; background: var(--orange); color: #fff; z-index: 1; }
+.id { font: 500 10px var(--num); color: var(--primary); background: rgba(59,131,150,.1); padding: 1px 6px; border-radius: 6px; }
+/* tiny previews */
+.pv .big { font: 300 26px var(--num); color: var(--ink); }
+.pv .sm { font: 500 10px var(--font); color: var(--muted); position: absolute; top: 8px; right: 10px; }
+.pv .lyd { display: flex; gap: 12px; align-items: baseline; }
+.pv .lyd small { font: 400 10px var(--font); color: var(--muted); }
+.pv .dust { display: flex; gap: 3px; width: 70%; }
+.pv .dust i { flex: 1; height: 8px; border-radius: 4px; background: var(--bg-3); }
+.pv .dust i.on { background: var(--orange); }
+.pv .q { width: 46px; height: 46px; background: repeating-conic-gradient(var(--ink) 0 25%, #fff 0 50%) 0 0 / 9px 9px; border-radius: 6px; border: 4px solid #fff; outline: 1px solid var(--line); }
+.pv .ayah { font: 500 12.5px/1.7 var(--font); text-align: center; color: var(--ink); padding: 0 8px; }
+.pv .bars { display: flex; align-items: flex-end; gap: 4px; height: 44px; }
+.pv .bars i { width: 9px; border-radius: 3px; background: var(--primary); opacity: .4; }
+.pv .bars i:last-child { opacity: 1; }
+.pv .rows { width: 82%; display: flex; flex-direction: column; gap: 5px; }
+.pv .rows div { display: flex; align-items: center; gap: 6px; font: 500 10px var(--font); color: var(--ink); }
+.pv .rows div i { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+.pv .rows div i.b { background: var(--bad); }
+.pv .rows div span { margin-right: auto; color: var(--muted); }
+.pv .ring { width: 54px; height: 54px; --p: 33; }
+.side { display: flex; flex-direction: column; gap: 14px; }
+.box { background: var(--bg-2); border-radius: 22px; padding: 16px 18px; }
+.box h4 { font: 600 14px var(--font); display: flex; align-items: center; gap: 8px; }
+.box h4 .id { margin-right: auto; }
+.box p { font: 400 12px/1.7 var(--font); color: var(--muted); margin-top: 6px; }
+.phone { margin-top: 12px; background: #17191A; border-radius: 16px; padding: 7px 12px; }
+.phone .scr { height: 128px; border-radius: 6px; background: var(--shell); padding: 6px; display: grid; grid-template-columns: 1.3fr 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 5px; }
+.phone .scr div { background: #fff; border-radius: 8px; opacity: .55; }
+.phone .scr div.hl { opacity: 1; box-shadow: 0 0 0 2px var(--orange); display: grid; place-items: center; font: 400 15px var(--num); color: var(--ink); }
+.phone .scr div.hero { grid-row: span 2; background: var(--hero); opacity: .8; }
+.kv { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.kv div { display: flex; justify-content: space-between; font: 500 12px var(--font); }
+.kv div span { color: var(--muted); font-weight: 400; }
+.add2 { margin-top: 12px; height: 40px; border-radius: 99px; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; gap: 8px; font: 600 13px var(--font); }
+.hidden { background: transparent; border: 1px dashed var(--line); }
+.hidden p { margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="board">
+  <div class="browser"><div class="bar"><span></span><span></span><span></span><b>localhost:7655/settings#widgets</b></div>
+  <div class="page t-studio">
+    <nav class="rail">
+      <div class="logo"><i data-i="phone"></i></div>
+      <a><span class="ic"><i data-i="home"></i></span>نظرة عامة</a>
+      <a class="on"><span class="ic"><i data-i="layers"></i></span>الشاشات</a>
+      <a><span class="ic"><i data-i="bed"></i></span>الأوضاع</a>
+      <a><span class="ic"><i data-i="mic"></i></span>المساعد</a>
+      <a><span class="ic"><i data-i="spark"></i></span>الذكاء الاصطناعي</a>
+      <a><span class="ic"><i data-i="cloud"></i></span>الحسابات</a>
+      <a><span class="ic"><i data-i="bolt"></i></span>التنبيهات</a>
+      <a><span class="ic"><i data-i="palette"></i></span>الشكل</a>
+      <span class="sp"></span>
+      <a><span class="ic"><i data-i="sliders"></i></span>مفاتيح الميزات</a>
+    </nav>
+    <div class="work">
+      <div class="top">
+        <h1 class="mask">الشاشات</h1>
+        <div class="tabs"><span class="on">زيد أداة</span><span>الصفحات</span><span>الترتيب</span><i class="ul"></i></div>
+        <span class="sp"></span>
+        <div class="search"><i data-i="search"></i>دوّر: «صلاة»، «دينار»، «APK»…</div>
+        <span class="btn"><i data-i="check"></i>احفظ</span>
+      </div>
+      <div class="body">
+        <div>
+          <div class="cats">
+            <span class="cat on">جديد <b>43</b></span>
+            <span class="cat">الصلاة والقرآن <b>7</b></span>
+            <span class="cat">الشغل <b>14</b></span>
+            <span class="cat">ليبيا والطقس <b>10</b></span>
+            <span class="cat">الكمبيوتر <b>38</b></span>
+            <span class="cat">النوم والبيت <b>9</b></span>
+            <span class="cat">شخصي <b>20</b></span>
+            <span class="cat">التحكم <b>58</b></span>
+            <span class="cat off">مخفية <b>22</b></span>
+          </div>
+          <div class="hint"><i data-i="info"></i>كل أداة بصورة صغيرة وسطر يشرحها. اختارها تشوف وين تتحط على الجوال.<span class="toggle"></span>اعرض المخفية</div>
+          <div class="wgrid">
+            <div class="w sel" style="--d:0"><span class="badge">جديد</span><div class="pv"><div class="lyd"><span class="big">4.83</span><small>دولار</small><span class="big">5.06</span><small>يورو</small></div></div><b>سعر الدينار</b><p>السعر الرسمي، تحديث يومي</p><div class="meta"><span class="id">أ-07</span>ليبيا<span class="add"><i data-i="check"></i></span></div></div>
+            <div class="w" style="--d:1"><span class="badge">جديد</span><div class="pv"><span class="sm">العصر</span><span class="big">15:13</span></div><b>الصلاة الجاية</b><p>مع العد التنازلي والأذان</p><div class="meta"><span class="id">أ-01</span>الصلاة<span class="add">+</span></div></div>
+            <div class="w" style="--d:2"><span class="badge">جديد</span><div class="pv"><div class="ayah">﴿إِنَّ مَعَ الْعُسْرِ يُسْرًا﴾</div></div><b>آية اليوم</b><p>بتلاوة القارئ اللي تختاره</p><div class="meta"><span class="id">أ-02</span>القرآن<span class="add">+</span></div></div>
+            <div class="w" style="--d:3"><span class="badge">جديد</span><div class="pv"><div class="dust"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div></div><b>الغبار والقبلي</b><p>مستوى الغبار اليوم وبكرة</p><div class="meta"><span class="id">أ-08</span>الطقس<span class="add">+</span></div></div>
+            <div class="w" style="--d:4"><span class="badge">جديد</span><div class="pv"><div class="q"></div></div><b>بناء APK</b><p>آخر بناء، ورمز QR للتحميل</p><div class="meta"><span class="id">أ-14</span>الشغل<span class="add">+</span></div></div>
+            <div class="w" style="--d:5"><span class="badge">جديد</span><div class="pv"><div class="bars"><i style="height:40%"></i><i style="height:70%"></i><i style="height:30%"></i><i style="height:85%"></i><i style="height:55%"></i></div></div><b>تكلفة Claude Code</b><p>اليوم والأسبوع بالدولار</p><div class="meta"><span class="id">أ-13</span>الشغل<span class="add">+</span></div></div>
+            <div class="w" style="--d:6"><span class="badge">جديد</span><div class="pv"><div class="rows"><div><i class="b"></i>Claude يسأل سؤال<span>4 د</span></div><div><i class="b"></i>بناء Netlify فشل<span>6 د</span></div><div><i></i>دومين يخلص قريب<span>9 أيام</span></div></div></div><b>يستنى منك</b><p>كل حاجة تستنى ردك في قائمة</p><div class="meta"><span class="id">أ-12</span>الشغل<span class="add">+</span></div></div>
+            <div class="w" style="--d:7"><span class="badge">جديد</span><div class="pv"><div class="ring"><svg viewBox="0 0 36 36"><circle class="tr" cx="18" cy="18" r="15.9" pathLength="100"/><circle class="fg" cx="18" cy="18" r="15.9" pathLength="100"/></svg><span class="lbl num">33</span></div></div><b>الأذكار والتسبيح</b><p>نص الذكر وعدّاد بلمسة</p><div class="meta"><span class="id">أ-03</span>الصلاة<span class="add">+</span></div></div>
+          </div>
+        </div>
+        <aside class="side">
+          <div class="box rise" style="--d:2"><h4>سعر الدينار<span class="id">أ-07</span></h4>
+            <p>الدولار واليورو مقابل الدينار الليبي بالسعر الرسمي، يتحدث مرة في اليوم. السوق الموازي ما عندهوش مصدر مفتوح، فما يطلعش هنا.</p>
+            <div class="phone"><div class="scr"><div class="hero"></div><div></div><div class="hl">4.83</div><div></div><div></div></div></div>
+            <div class="kv"><div><span>الصفحة</span>الرئيسية</div><div><span>الحجم</span>صغير (3×2)</div><div><span>المصدر</span>ExchangeRate-API</div></div>
+            <div class="add2"><i data-i="check"></i>زيدها في الرئيسية</div>
+          </div>
+          <div class="box hidden rise" style="--d:3"><h4><i data-i="eye"></i>22 أداة مخفية</h4><p>طابعات 3D، Home Assistant، Plex وJellyfin، أدوات ماك ولينكس… مخفية لأنها ما تنفعكش. ترجع بمفتاح «اعرض المخفية».</p></div>
+        </aside>
+      </div>
+    </div>
+  </div></div>
+  <div class="caption wide">
+    <h2>صفحة الإعدادات · زيد أداة <em>Teal studio · القسم 13 والكتالوج</em></h2>
+    <p>مكتبة الأدوات مقسمة على فئات بالعربي، والجديد عليه علامة ورقمه من الكتالوج (أ-07، أ-14…). كل أداة بصورة صغيرة وسطر يشرحها، ولما تختار وحدة تشوف على اليسار وين تتحط على الجوال وحجمها ومصدرها. الأدوات المخفية (22) في فئة لوحدها وترجع بمفتاح.</p>
+  </div>
+</div>
+</body>
+</html>
