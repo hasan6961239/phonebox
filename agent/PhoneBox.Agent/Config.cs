@@ -506,6 +506,8 @@ public sealed class DisplayConfig
     /// <summary>Play a chime when a permission prompt appears on the phone, at the finish sound's volume.</summary>
     [JsonConverter(typeof(OptInBoolJsonConverter))]
     public bool ApprovalSound { get; set; }
+    /// <summary>Permission prompts in the panel language with English beside it (on unless turned off).</summary>
+    public bool ApprovalBilingual { get; set; } = true;
     /// <summary>Play a chime when a notification arrives, at the finish sound's volume. A notification's own "sound" wins.</summary>
     [JsonConverter(typeof(OptInBoolJsonConverter))]
     public bool NotifySound { get; set; }

@@ -641,6 +641,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.display.finishToast": "세션이 끝날 때 메시지 보이기",
       "s.display.finishSound": "세션이 끝날 때 소리 재생",
       "s.display.approvalSound": "권한 요청이 나타날 때 소리 재생",
+      "s.display.approvalBilingual": "권한 요청을 두 언어로 표시(내 언어와 영어)",
       "s.display.notifySound": "알림이 도착할 때 소리 재생",
       "s.display.finishToastSec": "완료 메시지 표시 시간(초)",
       "s.display.finishToastSec.tap": "탭할 때까지",

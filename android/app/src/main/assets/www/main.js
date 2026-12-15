@@ -2083,6 +2083,24 @@ export async function loadApprovals() {
 // Whether the approval card's detail is fully shown; the clamp resets with every new card.
 let detailExpanded = false;
 
+// Two-language permission prompts (Settings › Display › "Show permission prompts in two languages", on unless turned
+// off): the agent sends the request in English ("Run a command"); the card says it in the panel language, keeps the
+// English under it and labels the buttons in both. Phrases exist in Arabic; other languages keep the English line.
+const AP_WORDS = {
+  ar: { 'Run a command': 'يبي يشغّل أمر', 'Edit a file': 'يبي يعدّل ملف', 'Write a file': 'يبي يكتب ملف', 'Read a file': 'يبي يفتح ملف',
+    'Edit a notebook': 'يبي يعدّل دفتر', 'Fetch a web page': 'يبي يفتح صفحة ويب', 'Search the web': 'يبي يبحث في النت',
+    'Claude has a question': 'Claude عنده سؤال', use: 'يبي يستعمل أداة', session: 'المحادثة' },
+};
+const AP_EN = { allow: 'Allow', deny: 'Deny', always: 'Always allow', done: 'Done', gotIt: 'Got it', send: 'Send', session: 'Session' };
+function apBilingual() {
+  const lang = I18n?.getLang?.() || 'en';
+  return cfg.display?.approvalBilingual !== false && !/^en/.test(lang) ? lang : null;
+}
+function apPhrase(tool, lang) {
+  const w = AP_WORDS[lang];
+  if (!w || !tool) return null;
+  return w[tool] || (/^Use /.test(tool) ? w.use : null);
+}
 export function renderApproval() {
   const a = approvals[0];
   const box = $('approval');
@@ -2152,7 +2170,20 @@ export function renderApproval() {
   $('apCwd').title = a.cwd || '';
   $('apContextSep').hidden = !(a.cwd && (a.project || a.session));
   $('apCount').textContent = approvals.length > 1 ? t('panel.oneOfN', { n: approvals.length }) : '';
-  $('apTool').textContent = a.tool;
+  const twoLang = apBilingual();
+  const said = apPhrase(a.tool, twoLang);
+  // in two languages the request leads in the panel language, the agent's own English words under it
+  $('apTool').textContent = said || a.tool;
+  $('apToolEn').textContent = said ? a.tool : '';
+  $('apToolEn').hidden = !said;
+  $('approval').classList.toggle('two-lang', !!twoLang);
+  for (const [id, key] of [['apAllow', 'allow'], ['apDeny', 'deny'], ['apAlways', 'always'], ['apCustomSend', 'send']]) {
+    if (twoLang) $(id).dataset.en = AP_EN[key]; else delete $(id).dataset.en;
+  }
+  if (twoLang) $('apSkip').dataset.en = $('apSkip').dataset.i18n === 'panel.done' ? AP_EN.done : AP_EN.gotIt;
+  else delete $('apSkip').dataset.en;
+  const sessionWord = twoLang ? AP_WORDS[twoLang]?.session || AP_EN.session : '';
+  if (sessionWord && (a.project || a.session)) $('apProject').dataset.label = sessionWord; else delete $('apProject').dataset.label;
   $('apDesc').textContent = a.description || '';
   // the agent judged this a high-risk write; the card says so before any
   // button is touched, so the second tap is a decision, not a surprise

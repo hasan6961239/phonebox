@@ -636,6 +636,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.display.finishToast": "نمایش پیام هنگام پایان یک نشست",
       "s.display.finishSound": "پخش صدا هنگام پایان نشست",
       "s.display.approvalSound": "پخش صدا هنگام نمایش درخواست مجوز",
+      "s.display.approvalBilingual": "درخواست‌های اجازه را به دو زبان نشان بده (زبان شما و انگلیسی)",
       "s.display.notifySound": "پخش صدا هنگام دریافت اعلان",
       "s.display.finishToastSec": "مدت ماندن پیام پایان (ثانیه)",
       "s.display.finishToastSec.tap": "تا زمان لمس",

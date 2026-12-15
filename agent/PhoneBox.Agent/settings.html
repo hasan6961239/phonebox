@@ -1211,6 +1211,7 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
           <button type="button" class="btn sm" id="finishToneUpload" aria-describedby="finishSoundLbl" onclick="$('finishToneFile').click()" data-i18n="s.display.tone.upload">Upload</button>
           <button type="button" class="btn sm" id="finishToneClear" hidden aria-describedby="finishSoundLbl" onclick="clearTone('finish')" data-i18n="s.display.tone.clear">Clear</button>
           <input type="file" id="finishToneFile" hidden accept=".mp3,.wav,.ogg,audio/mpeg,audio/wav,audio/ogg" onchange="uploadTone('finish', this)"></div>
+        <div class="row"><label class="check"><input type="checkbox" data-bind="display.approvalBilingual"> <span data-i18n="s.display.approvalBilingual">Show permission prompts in two languages (yours and English)</span></label></div>
         <div class="row tone-row"><label class="check"><input type="checkbox" data-bind="display.approvalSound"> <span id="approvalSoundLbl" data-i18n="s.display.approvalSound">Sound when a permission prompt appears</span></label>
           <select id="approvalTone" data-bind="display.approvalTone" aria-label="Tone" data-i18n-aria="s.display.tone" aria-describedby="approvalSoundLbl"><option value="beeps" data-i18n="s.display.tone.beeps">Two beeps</option><option value="rising" data-i18n="s.display.tone.rising">Rising</option><option value="falling" data-i18n="s.display.tone.falling">Falling</option><option value="dingdong" data-i18n="s.display.tone.dingdong">Ding-dong</option><option value="bell" data-i18n="s.display.tone.bell">Soft bell</option></select>
           <button type="button" class="btn sm" id="approvalTonePlay" aria-describedby="approvalSoundLbl" onclick="playTone('approval')" data-i18n="s.display.tone.play">Play</button>
@@ -7761,7 +7762,7 @@ function fillDefaults() {
   cfg.codexBar ??= { providers: DEFAULT_PROVIDERS, rotate: true, pageSize: 2, rotateInterval: 8 };
   for (const [k, v] of Object.entries({ language: 'auto', hour12: false, idleReturnSec: 90, switchCountdownSec: 3, touchGraceSec: 20, minDwellSec: 15, holdMaxMin: 30, keepAwake: true, openOnConnect: true,
     finishVibrationPattern: 'default', finishVibrationStrength: 'default',
-    showSeconds: true, weekStart: 'monday', vibrate: true, finishToast: true, finishToastSec: 3, finishSound: false, approvalSound: false, notifySound: false, finishTone: 'rising', approvalTone: 'beeps', notifyTone: 'beeps', finishSoundVolume: 70, volumeKeys: true, artTint: true, nightWhenUnreachable: false, unreachableNightDelayMin: 5, proximityWake: true, orientation: 'landscape', tabletRows: false, theme: 'default', accent: '#2dd4bf' })) cfg.display[k] ??= v;
+    showSeconds: true, weekStart: 'monday', vibrate: true, finishToast: true, finishToastSec: 3, finishSound: false, approvalSound: false, approvalBilingual: true, notifySound: false, finishTone: 'rising', approvalTone: 'beeps', notifyTone: 'beeps', finishSoundVolume: 70, volumeKeys: true, artTint: true, nightWhenUnreachable: false, unreachableNightDelayMin: 5, proximityWake: true, orientation: 'landscape', tabletRows: false, theme: 'default', accent: '#2dd4bf' })) cfg.display[k] ??= v;
   cfg.charge ??= { enabled: false, min: 50, max: 80, method: 'ha' };
   cfg.steam ??= { enabled: false };
   cfg.slack ??= { enabled: false };

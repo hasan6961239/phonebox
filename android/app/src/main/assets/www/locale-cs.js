@@ -641,6 +641,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.display.finishToast": "Zobrazit zprávu při ukončení relace",
       "s.display.finishSound": "Zvuk při ukončení relace",
       "s.display.approvalSound": "Zvuk při zobrazení žádosti o oprávnění",
+      "s.display.approvalBilingual": "Zobrazovat žádosti o povolení ve dvou jazycích (vašem a angličtině)",
       "s.display.notifySound": "Zvuk při příchodu oznámení",
       "s.display.finishToastSec": "Jak dlouho zůstane zpráva o dokončení (sekundy)",
       "s.display.finishToastSec.tap": "Do klepnutí",

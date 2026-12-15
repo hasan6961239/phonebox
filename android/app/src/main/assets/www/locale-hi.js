@@ -641,6 +641,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.display.finishToast": "जब सत्र समाप्त हो तो संदेश दिखाएँ",
       "s.display.finishSound": "जब सत्र समाप्त हो तो ध्वनि बजाएँ",
       "s.display.approvalSound": "अनुमति अनुरोध आने पर ध्वनि बजाएँ",
+      "s.display.approvalBilingual": "अनुमति अनुरोध दो भाषाओं में दिखाएँ (आपकी भाषा और अंग्रेज़ी)",
       "s.display.notifySound": "सूचना आने पर ध्वनि बजाएँ",
       "s.display.finishToastSec": "समाप्ति संदेश कितनी देर दिखे (सेकंड)",
       "s.display.finishToastSec.tap": "टैप करने तक",
