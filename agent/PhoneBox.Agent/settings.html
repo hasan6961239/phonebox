@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.ico">
 <script>
 // Apply the saved color scheme before the first paint so the page doesn't flash the wrong one.
-try { const t = localStorage.getItem('pb-color-scheme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (_) {}
+try { const t = localStorage.getItem('pb-color-scheme'); if (t === 'light' || t === 'dark' || /^pal-[a-z]+$/.test(t || '')) document.documentElement.dataset.theme = t; } catch (_) {}
 </script>
 <style>
 :root {
@@ -23,6 +23,40 @@ try { const t = localStorage.getItem('pb-color-scheme'); if (t === 'light' || t 
 }
 :root[data-theme="dark"] { --bg: #0c0e12; --panel: #14171d; --panel-2: #1a1e25; --line: #262b34; --text: #e8ecf1; --muted: #8a94a3;
   --accent: #2dd4bf; --accent-ink: #062b26; --shadow: none; color-scheme: dark; }
+/* Theme pack palettes for this page too (the theme selector in the header): the same colours as the panel's
+   theme-pack.css, mapped onto this page's own variables. Stored per browser like Light and Dark. */
+:root[data-theme="pal-paper"] { --bg: #F1ECE2; --panel: #fffcf5; --panel-2: #f8f4ec; --line: #d3cfc6; --text: #1B1A17; --muted: #6E685D;
+  --accent: #B4441C; --accent-ink: #ffffff; --ok: #3F7A3A; --danger: #A3212A; --warn: #8A5A14; --shadow: none; color-scheme: light; }
+:root[data-theme="pal-swiss"] { --bg: #F4F3EF; --panel: #ffffff; --panel-2: #faf9f7; --line: #0a0a0a; --text: #0A0A0A; --muted: #4A4A4A;
+  --accent: #E63312; --accent-ink: #ffffff; --ok: #0A7A3B; --danger: #E63312; --warn: #B85C00; --shadow: none; color-scheme: light; }
+:root[data-theme="pal-night"] { --bg: #000000; --panel: #0a0a0a; --panel-2: #111111; --line: #222222; --text: #D2D2D2; --muted: #6E6E6E;
+  --accent: #F0A53A; --accent-ink: #000000; --ok: #9BC59D; --danger: #F0A53A; --warn: #F0A53A; --shadow: none; color-scheme: dark; }
+:root[data-theme="pal-oasis"] { --bg: #0F2620; --panel: #1a3029; --panel-2: #21352e; --line: #33453c; --text: #EFE7D2; --muted: #9DB3A5;
+  --accent: #CDA85E; --accent-ink: #0F2620; --ok: #9CC59A; --danger: #E0603A; --warn: #E3B15E; --shadow: none; color-scheme: dark; }
+:root[data-theme="pal-blueprint"] { --bg: #173A72; --panel: #224379; --panel-2: #29497d; --line: #3a5888; --text: #F2F5FA; --muted: #A9BCDD;
+  --accent: #FFD166; --accent-ink: #173A72; --ok: #7FE0C4; --danger: #FF6B6B; --warn: #FFD166; --shadow: none; color-scheme: dark; }
+:root[data-theme="pal-nord"] { --bg: #2E3440; --panel: #383d49; --panel-2: #3d434e; --line: #4c525d; --text: #ECEFF4; --muted: #A3ACBD;
+  --accent: #88C0D0; --accent-ink: #2E3440; --ok: #A3BE8C; --danger: #BF616A; --warn: #D08770; --shadow: none; color-scheme: dark; }
+:root[data-theme="pal-dracula"] { --bg: #282A36; --panel: #32343f; --panel-2: #393a45; --line: #494b54; --text: #F8F8F2; --muted: #A4A8C4;
+  --accent: #BD93F9; --accent-ink: #282A36; --ok: #50FA7B; --danger: #FF5555; --warn: #F1FA8C; --shadow: none; color-scheme: dark; }
+:root[data-theme="pal-catppuccin"] { --bg: #1E1E2E; --panel: #272738; --panel-2: #2c2d3e; --line: #3a3b4e; --text: #CDD6F4; --muted: #A6ADC8;
+  --accent: #CBA6F7; --accent-ink: #1E1E2E; --ok: #A6E3A1; --danger: #F38BA8; --warn: #F9E2AF; --shadow: none; color-scheme: dark; }
+:root[data-theme="pal-latte"] { --bg: #EFF1F5; --panel: #ffffff; --panel-2: #f7f8fa; --line: #d8dae1; --text: #4C4F69; --muted: #6C6F85;
+  --accent: #8839EF; --accent-ink: #ffffff; --ok: #40A02B; --danger: #D20F39; --warn: #DF8E1D; --shadow: none; color-scheme: light; }
+:root[data-theme="pal-tokyonight"] { --bg: #1A1B26; --panel: #222430; --panel-2: #272937; --line: #353747; --text: #C0CAF5; --muted: #9AA5CE;
+  --accent: #7AA2F7; --accent-ink: #1A1B26; --ok: #9ECE6A; --danger: #F7768E; --warn: #E0AF68; --shadow: none; color-scheme: dark; }
+:root[data-theme="pal-gruvbox"] { --bg: #282828; --panel: #32312f; --panel-2: #383633; --line: #47453e; --text: #EBDBB2; --muted: #BDAE93;
+  --accent: #FE8019; --accent-ink: #282828; --ok: #B8BB26; --danger: #FB4934; --warn: #FE8019; --shadow: none; color-scheme: dark; }
+:root[data-theme="pal-rosepine"] { --bg: #191724; --panel: #23212e; --panel-2: #292735; --line: #393745; --text: #E0DEF4; --muted: #908CAA;
+  --accent: #EBBCBA; --accent-ink: #191724; --ok: #9CCFD8; --danger: #EB6F92; --warn: #F6C177; --shadow: none; color-scheme: dark; }
+:root[data-theme="pal-solarized"] { --bg: #FDF6E3; --panel: #eee8d5; --panel-2: #f6efdc; --line: #dbdbcc; --text: #073642; --muted: #586E75;
+  --accent: #268BD2; --accent-ink: #ffffff; --ok: #859900; --danger: #DC322F; --warn: #B58900; --shadow: none; color-scheme: light; }
+:root[data-theme="pal-everforest"] { --bg: #2D353B; --panel: #353c41; --panel-2: #3a4144; --line: #484c4d; --text: #D3C6AA; --muted: #A7B0A0;
+  --accent: #A7C080; --accent-ink: #2D353B; --ok: #A7C080; --danger: #E67E80; --warn: #DBBC7F; --shadow: none; color-scheme: dark; }
+:root[data-theme="pal-kanagawa"] { --bg: #1F1F28; --panel: #28282f; --panel-2: #2e2e34; --line: #3d3c3f; --text: #DCD7BA; --muted: #A6A69C;
+  --accent: #7E9CD8; --accent-ink: #1F1F28; --ok: #98BB6C; --danger: #E82424; --warn: #E6C384; --shadow: none; color-scheme: dark; }
+:root[data-theme="pal-onedark"] { --bg: #21252B; --panel: #282c32; --panel-2: #2c3037; --line: #373c43; --text: #ABB2BF; --muted: #8B929E;
+  --accent: #61AFEF; --accent-ink: #21252B; --ok: #98C379; --danger: #E06C75; --warn: #D19A66; --shadow: none; color-scheme: dark; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
 button, input, select, textarea { font: inherit; color: inherit; }
@@ -677,6 +711,22 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
     <option value="auto" data-i18n="lang.auto">Follow system</option>
     <option value="light" data-i18n="s.colorScheme.light">Light</option>
     <option value="dark" data-i18n="s.colorScheme.dark">Dark</option>
+    <option value="pal-paper" data-i18n="s.display.theme.paper">paper</option>
+    <option value="pal-swiss" data-i18n="s.display.theme.swiss">swiss</option>
+    <option value="pal-night" data-i18n="s.display.theme.night">night</option>
+    <option value="pal-oasis" data-i18n="s.display.theme.oasis">oasis</option>
+    <option value="pal-blueprint" data-i18n="s.display.theme.blueprint">blueprint</option>
+    <option value="pal-nord" data-i18n="s.display.theme.nord">nord</option>
+    <option value="pal-dracula" data-i18n="s.display.theme.dracula">dracula</option>
+    <option value="pal-catppuccin" data-i18n="s.display.theme.catppuccin">catppuccin</option>
+    <option value="pal-latte" data-i18n="s.display.theme.latte">latte</option>
+    <option value="pal-tokyonight" data-i18n="s.display.theme.tokyonight">tokyonight</option>
+    <option value="pal-gruvbox" data-i18n="s.display.theme.gruvbox">gruvbox</option>
+    <option value="pal-rosepine" data-i18n="s.display.theme.rosepine">rosepine</option>
+    <option value="pal-solarized" data-i18n="s.display.theme.solarized">solarized</option>
+    <option value="pal-everforest" data-i18n="s.display.theme.everforest">everforest</option>
+    <option value="pal-kanagawa" data-i18n="s.display.theme.kanagawa">kanagawa</option>
+    <option value="pal-onedark" data-i18n="s.display.theme.onedark">onedark</option>
   </select>
   <select id="langSel" data-i18n-title="lang.label" title="Language" aria-label="Language" style="padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);font-size:12.5px;max-width:160px"></select>
   <span class="dirty" role="status" data-i18n-title="s.unsavedChanges" title="Unsaved changes"><i class="dirty-dot"></i><span data-i18n="s.unsavedChanges">Unsaved changes</span></span>
@@ -7444,14 +7494,16 @@ function bindColorScheme() {
   const sel = $('themeSel');
   if (!sel) return;
   let saved = 'auto';
-  try { const v = localStorage.getItem('pb-color-scheme'); if (v === 'light' || v === 'dark') saved = v; } catch (_) {}
+  // Light, Dark, or one of the theme pack palettes (an option of this selector)
+  const known = (v) => v === 'light' || v === 'dark' || [...sel.options].some((o) => o.value === v && v.startsWith('pal-'));
+  try { const v = localStorage.getItem('pb-color-scheme'); if (known(v)) saved = v; } catch (_) {}
   sel.value = saved;
   // the stored choice may come from another tab: show it here too, not only in the selector
   if (saved === 'auto') delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = saved;
   sel.onchange = () => {
     const v = sel.value;
-    if (v === 'light' || v === 'dark') document.documentElement.dataset.theme = v;
+    if (known(v)) document.documentElement.dataset.theme = v;
     else delete document.documentElement.dataset.theme;
     try { if (v === 'auto') localStorage.removeItem('pb-color-scheme'); else localStorage.setItem('pb-color-scheme', v); } catch (_) {}
   };
