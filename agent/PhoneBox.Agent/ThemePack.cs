@@ -6,7 +6,7 @@ public static class ThemePack
 {
     public static readonly IReadOnlySet<string> Names = new HashSet<string>(StringComparer.Ordinal)
     {
-        "paper", "swiss", "night", "oasis", "blueprint", "nord", "dracula", "catppuccin", "latte", "tokyonight", "gruvbox", "rosepine", "solarized", "everforest", "kanagawa", "onedark"
+        "paper", "swiss", "night", "oasis", "blueprint", "nord", "dracula", "catppuccin", "latte", "tokyonight", "gruvbox", "rosepine", "solarized", "everforest", "kanagawa", "onedark", "studio", "clinical", "clinicaldark", "glass"
     };
 
     public static bool Contains(string name) => Names.Contains(name);

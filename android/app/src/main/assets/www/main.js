@@ -4570,6 +4570,10 @@ export const PALETTES = {
   everforest: { base: 'default', accent: '167, 192, 128' },
   kanagawa: { base: 'default', accent: '126, 156, 216' },
   onedark: { base: 'default', accent: '97, 175, 239' },
+  studio: { base: 'white', accent: '59, 131, 150' },
+  clinical: { base: 'white', accent: '62, 139, 90' },
+  clinicaldark: { base: 'default', accent: '107, 203, 139' },
+  glass: { base: 'default', accent: '116, 205, 235' },
 };
 function applyTheme() {
   const chosen = cfg.display?.theme;

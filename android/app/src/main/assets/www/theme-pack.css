@@ -72,7 +72,6 @@ html[data-palette="swiss"] body { background-color: var(--bg); color: var(--text
 html[data-palette="swiss"] .card { border-radius: 0; }
 html[data-palette="swiss"] body::before { display: none; }
 html[data-palette="swiss"] .card * { text-shadow: none; }
-html[data-palette="swiss"]
 html[data-palette="swiss"] .card { border: 2px solid var(--text); box-shadow: none; }
 html[data-palette="swiss"] .clock,
 html[data-palette="swiss"] .t-val b,
@@ -305,7 +304,6 @@ html[data-palette="latte"] body { background-color: var(--bg); color: var(--text
 html[data-palette="latte"] .card { border-radius: 14px; }
 html[data-palette="latte"] body::before { display: none; }
 html[data-palette="latte"] .card * { text-shadow: none; }
-html[data-palette="latte"]
 
 html[data-palette="tokyonight"],
 html[data-palette="tokyonight"] body {
@@ -434,7 +432,6 @@ html[data-palette="solarized"] body {
 html[data-palette="solarized"] body { background-color: var(--bg); color: var(--text); }
 html[data-palette="solarized"] body::before { display: none; }
 html[data-palette="solarized"] .card * { text-shadow: none; }
-html[data-palette="solarized"]
 
 html[data-palette="everforest"],
 html[data-palette="everforest"] body {
@@ -529,3 +526,149 @@ html[data-palette="onedark"] body {
   --pal-accent: #61AFEF;
 }
 html[data-palette="onedark"] body { background-color: var(--bg); color: var(--text); }
+
+html[data-palette="studio"],
+html[data-palette="studio"] body {
+  --bg: #F2F5F4;
+  --card-rgb: 255, 255, 255;
+  --card-alpha: 1;
+  --card-hi: #E4E8E7;
+  --line: #E7EBEA;
+  --text: #1D2A2F;
+  --muted: #47555A;
+  --dim: #8A979C;
+  --cpu: #3B8396;
+  --gpu: #5DAA6E;
+  --ram: #5B8FD6;
+  --net: #E9A063;
+  --up: #4E9AAA;
+  --ok: #3FA37A;
+  --err: #E0574F;
+  --warn: #E5B84A;
+  --info: #4E9AAA;
+  --ping: #4E9AAA;
+  --gputemp: #E9A063;
+  --hotspot: #E0574F;
+  --gpupower: #E5B84A;
+  --gpuclock: #5B8FD6;
+  --cputemp: #E0574F;
+  --cpupower: #5DAA6E;
+  --swap: #5B8FD6;
+  --pal-accent: #3B8396;
+}
+html[data-palette="studio"] body { background-color: var(--bg); color: var(--text); }
+html[data-palette="studio"] .card { border-radius: 24px; }
+html[data-palette="studio"] body::before { display: none; }
+html[data-palette="studio"] .card * { text-shadow: none; }
+/* the teal shell around the white workspace */
+html[data-palette="studio"]::after { content: ""; position: fixed; top: 0; right: 0; bottom: 0; left: 0; border: 6px solid #4F6C76; pointer-events: none; z-index: 2147483000; }
+html[data-palette="studio"] .card { border: 0; box-shadow: 0 1px 2px rgba(29, 42, 47, 0.04), 0 4px 14px rgba(29, 42, 47, 0.04); }
+
+html[data-palette="clinical"],
+html[data-palette="clinical"] body {
+  --bg: #EFF1F0;
+  --card-rgb: 255, 255, 255;
+  --card-alpha: 1;
+  --card-hi: #F5F6F5;
+  --line: #E6E8E7;
+  --text: #1A1B1B;
+  --muted: #4A4D4C;
+  --dim: #8C908E;
+  --cpu: #3E8B5A;
+  --gpu: #8C7243;
+  --ram: #4A4D4C;
+  --net: #E79A4B;
+  --up: #3E8B5A;
+  --ok: #3E8B5A;
+  --err: #E0574F;
+  --warn: #CDB47A;
+  --info: #3E8B5A;
+  --ping: #3E8B5A;
+  --gputemp: #E79A4B;
+  --hotspot: #E0574F;
+  --gpupower: #CDB47A;
+  --gpuclock: #4A4D4C;
+  --cputemp: #E0574F;
+  --cpupower: #8C7243;
+  --swap: #4A4D4C;
+  --pal-accent: #3E8B5A;
+}
+html[data-palette="clinical"] body { background-color: var(--bg); color: var(--text); }
+html[data-palette="clinical"] .card { border-radius: 20px; }
+html[data-palette="clinical"] body::before { display: none; }
+html[data-palette="clinical"] .card * { text-shadow: none; }
+html[data-palette="clinical"] .card { border: 0; box-shadow: 0 1px 2px rgba(20, 22, 21, 0.04), 0 6px 18px rgba(20, 22, 21, 0.05); }
+
+html[data-palette="clinicaldark"],
+html[data-palette="clinicaldark"] body {
+  --bg: #0E100F;
+  --card-rgb: 23, 25, 24;
+  --card-alpha: 1;
+  --card-hi: #1F2120;
+  --line: #2A2D2C;
+  --text: #EEEFEE;
+  --muted: #C5C8C6;
+  --dim: #858987;
+  --cpu: #6BCB8B;
+  --gpu: #D9C28E;
+  --ram: #C5C8C6;
+  --net: #F0A65A;
+  --up: #8FE0A9;
+  --ok: #6BCB8B;
+  --err: #F0645B;
+  --warn: #D9C28E;
+  --info: #8FE0A9;
+  --ping: #8FE0A9;
+  --gputemp: #F0A65A;
+  --hotspot: #F0645B;
+  --gpupower: #D9C28E;
+  --gpuclock: #C5C8C6;
+  --cputemp: #F0645B;
+  --cpupower: #D9C28E;
+  --swap: #C5C8C6;
+  --pal-accent: #6BCB8B;
+}
+html[data-palette="clinicaldark"] body { background-color: var(--bg); color: var(--text); }
+html[data-palette="clinicaldark"] .card { border-radius: 20px; }
+html[data-palette="clinicaldark"] body::before { display: none; }
+html[data-palette="clinicaldark"] .card { border: 1px solid #2A2D2C; box-shadow: none; }
+
+html[data-palette="glass"],
+html[data-palette="glass"] body {
+  --bg: #071E24;
+  --card-rgb: 255, 255, 255;
+  --card-alpha: 0.06;
+  --card-hi: rgba(255, 255, 255, 0.10);
+  --line: rgba(255, 255, 255, 0.12);
+  --text: #FFFFFF;
+  --muted: rgba(255, 255, 255, 0.72);
+  --dim: rgba(255, 255, 255, 0.52);
+  --cpu: #74CDEB;
+  --gpu: #38C6A6;
+  --ram: #B8ECFA;
+  --net: #F17463;
+  --up: #74CDEB;
+  --ok: #4CC38A;
+  --err: #F17463;
+  --warn: #E9B65A;
+  --info: #74CDEB;
+  --ping: #74CDEB;
+  --gputemp: #F17463;
+  --hotspot: #F17463;
+  --gpupower: #E9B65A;
+  --gpuclock: #B8ECFA;
+  --cputemp: #F17463;
+  --cpupower: #38C6A6;
+  --swap: #B8ECFA;
+  --pal-accent: #74CDEB;
+}
+html[data-palette="glass"] body { background-color: var(--bg); color: var(--text); }
+html[data-palette="glass"] .card { border-radius: 24px; }
+html[data-palette="glass"] body::before { display: none; }
+html[data-palette="glass"] body { background: radial-gradient(120% 80% at 15% 20%, rgba(43, 111, 124, 0.55), transparent 60%), radial-gradient(90% 70% at 80% 70%, rgba(20, 80, 92, 0.6), transparent 60%), linear-gradient(210deg, #0A2A31, #124651 35%, #0A2A31 65%, #0E3A44), #071E24; }
+/* frosted where the WebView can blur; a plain tinted card where it cannot (older Android System WebView) */
+html[data-palette="glass"] .card { background: rgba(13, 40, 48, 0.85); border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.28); }
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  html[data-palette="glass"] .card { background: rgba(255, 255, 255, 0.06); -webkit-backdrop-filter: blur(22px) saturate(140%); backdrop-filter: blur(22px) saturate(140%); }
+}
+html[data-palette="glass"] body.no-shadows .card { box-shadow: none; }

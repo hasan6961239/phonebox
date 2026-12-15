@@ -8,6 +8,8 @@ Laptop: HP Victus 15, Windows 11. Builds run on GitHub Actions in this fork (bra
 - [x] 16 extra panel themes (Paper, Swiss, Night, Oasis, Blueprint, Nord, Dracula, Catppuccin, Latte, Tokyo Night,
       Gruvbox, Rosé Pine, Solarized, Everforest, Kanagawa, One Dark): Settings › Display › Theme.
 - [x] The same palettes for the settings page itself (header theme selector).
+- [x] Four themes from the design systems Hasan sent: Teal studio, Calm (light), Calm (dark), Night glass (frosted
+      cards where the WebView can blur, a tinted card where it cannot). Phone panel and settings page.
 - [x] Permission prompts in two languages (Arabic + English), switch in Settings › Display.
 - [x] Rule "the memory is nearly full" (RAM above %), with a ready-made notification example.
 - [x] Updates come from this fork's releases, never upstream's.
@@ -35,7 +37,7 @@ Laptop: HP Victus 15, Windows 11. Builds run on GitHub Actions in this fork (bra
         (Hasan's Pro plan) or an Anthropic API key (pay per use, kept on the laptop only).
   - [ ] Alarms set by voice ("set an alarm at 5") that ring on the phone.
   - [ ] Session-finished announcements read aloud, with the text on screen.
-- [ ] More themes up to ~20 for phone and settings page (done: 16 + 9 built-in = 25).
+- [x] More themes up to ~20 for phone and settings page (20 new + 9 built-in = 29).
 - [ ] A new look for the settings page layout and tabs (beyond colours).
 - [ ] A design in the spirit of the dashboard / SaaS templates Hasan likes (codeandchill.store/templates): an original
       design inspired by their style (spacing, cards, colours), never their paid code or artwork. Mockups on his current
