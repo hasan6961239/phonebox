@@ -5960,6 +5960,7 @@ const TRIGGERS = {
   'calendar-soon': { label: 'a calendar event starts in', value: 'minutes', def: 10, match: 'any event (or: meeting|call)', valueFirst: true },
   'obs-live': { label: 'OBS is recording or streaming' },
   'cpu-above': { label: 'the CPU is busy', value: '% (for 15 s)', def: 85 },
+  'ram-above': { label: 'the memory is nearly full', value: '% (for 15 s)', def: 90 },
   'cpu-temp-above': { label: 'the CPU temperature is above', value: '°C (for 15 s)', def: 85 },
   'phone-battery-temp-above': { label: 'the phone battery temperature is above', value: '°C', def: 40 },
   'phone-battery-below': { label: 'the phone battery is at or below', value: '% (not charging)', def: 20 },
@@ -5987,6 +5988,7 @@ const RULE_PRESETS = [
   ['🔴 On air while the mic is on', () => ({ name: 'On air', when: 'mic-in-use', then: 'notify', text: '{detail} is using the microphone', level: 'warn', whileActive: false })],
   ['📆 In a meeting → on air', () => ({ name: 'In a meeting', when: 'calendar-event', then: 'push', key: 'onair', pushValue: '{detail}', whileActive: true })],
   ['🔥 CPU busy → notification', () => ({ name: 'CPU busy', when: 'cpu-above', value: 90, then: 'notify', text: '{detail} for a while', level: 'warn', whileActive: false })],
+  ['🧠 Memory nearly full → notification', () => ({ name: 'Memory nearly full', when: 'ram-above', value: 90, then: 'notify', text: '{detail}', level: 'warn', whileActive: false })],
   ['🌙 Away → ambient page', () => ({ name: 'Away', when: 'idle', value: 10, then: 'goto', page: pageId('ambient', 'clock', 'calm'), whileActive: true })],
   ['🌑 Away → night screen', () => ({ name: 'Away', when: 'idle', value: 5, then: 'night', whileActive: true })],
   ['🕙 Evenings → calm page', () => ({ name: 'Evenings', when: 'time', match: '22:00-07:00', then: 'goto', page: pageId('calm', 'clock', 'ambient'), whileActive: true })],
@@ -6225,7 +6227,7 @@ function ruleConditionSentence(c) {
 function ruleSentence(r) {
   const sn = (k, v) => t('s.r.sn.' + k, v);
   const group = isRuleGroup(r);
-  const forSec = r.forSec > 0 ? r.forSec : (ruleUses(r, 'cpu-above') || ruleUses(r, 'cpu-temp-above') ? 15 : 0);
+  const forSec = r.forSec > 0 ? r.forSec : (ruleUses(r, 'cpu-above') || ruleUses(r, 'cpu-temp-above') || ruleUses(r, 'ram-above') ? 15 : 0);
   let when = ruleConditionSentence(r);
   if (forSec) when = sn('for', { c: group ? `(${when})` : when, n: forSec });
   const page = plain(cfg.pages.find((p) => p.id === r.page)?.title || '') || '…';

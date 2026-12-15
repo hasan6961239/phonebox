@@ -271,12 +271,20 @@ public sealed class RuleEngine(ConfigStore config, PushStore push, SessionMonito
     /// temperature 15 s, so a CPU hovering around the limit or a one-second boost spike does not fire, end and fire again.
     /// </summary>
     internal static int SustainSec(RuleConfig rule) =>
-        rule.ForSec > 0 ? rule.ForSec : rule.Uses("cpu-above") || rule.Uses("cpu-temp-above") ? CpuSustainSec : 0;
+        rule.ForSec > 0 ? rule.ForSec : rule.Uses("cpu-above") || rule.Uses("cpu-temp-above") || rule.Uses("ram-above") ? CpuSustainSec : 0;
 
     /// <summary>"A calendar event starts in N minutes": 10 by default, 1 to 120.</summary>
     internal static int CalendarSoonMinutes(double? value) => (int)Math.Clamp(Math.Round(value ?? 10), 1, 120);
 
     /// <summary>The CPU temperature (from the hardware sensors) at or above the limit, 85 °C by default.</summary>
+    /// <summary>Memory in use at or above a share of the total (90 % by default); no reading, no trigger.</summary>
+    internal static (bool Holds, string Detail) RamAbove(PcSnapshot? snap, double? limit)
+    {
+        if (snap is null || snap.RamTotalGb <= 0) return (false, "");
+        var pct = snap.RamUsedGb / snap.RamTotalGb * 100;
+        return pct >= (limit ?? 90) ? (true, $"RAM {pct:0}% ({snap.RamUsedGb:0.0} / {snap.RamTotalGb:0} GB)") : (false, "");
+    }
+
     internal static (bool Holds, string Detail) CpuTempAbove(double? temp, double? limit) =>
         temp >= (limit ?? 85) ? (true, $"CPU {temp:0} °C") : (false, "");
 
@@ -377,6 +385,8 @@ public sealed class RuleEngine(ConfigStore config, PushStore push, SessionMonito
                 return PhoneBatteryBelow(PhoneReport(), r.Value, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
             case "phone-battery-above":
                 return PhoneBatteryAbove(PhoneReport(), r.Value, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+            case "ram-above":
+                return RamAbove(system.Snapshot(), r.Value);
             case "cpu-above":
             {
                 var cpu = system.Snapshot()?.Cpu;
