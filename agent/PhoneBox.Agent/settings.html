@@ -527,6 +527,16 @@ dd { margin: 0; word-break: break-all; }
    (hover, press, busy). Zeigarnik: unsaved work is named. Only transform/opacity animate (plus colours). */
 :root { --ease: cubic-bezier(.2, .7, .2, 1); }
 html { scrollbar-gutter: stable; -webkit-tap-highlight-color: transparent; }
+.feat-group { margin-top: 14px; }
+.feat-group h4 { margin: 0 0 6px; font-size: 13px; }
+.feat-row { display: flex; align-items: flex-start; gap: 10px; padding: 7px 8px; border-radius: 10px; }
+.feat-row:hover { background: rgba(127, 127, 127, .08); }
+.feat-row input { margin-top: 3px; }
+.feat-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.feat-text small { flex-basis: 100%; }
+.feat-cat { font-size: 11px; padding: 0 6px; border-radius: 6px; background: rgba(127, 127, 127, .15); }
+.feat-tools { align-items: center; gap: 8px; }
+.feat-count { margin-inline-end: auto; }
 body { -webkit-font-smoothing: antialiased; }
 ::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); }
 button, a, select, summary, label.switch, .seg button { touch-action: manipulation; }
@@ -842,6 +852,8 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
       <div class="card" data-area="system" id="appearanceSettings"></div>
       <input type="file" id="customFontFile" accept=".ttf,.otf,.woff2,font/ttf,font/otf,font/woff2" style="display:none">
       <div class="card" data-area="system" id="controlSettings"></div>
+      <!-- the fork's feature switches (plan v2): drawn by renderFeatures() from features.js -->
+      <div class="card" data-area="system" id="featuresCard" data-keywords="features switches مفاتيح الميزات"></div>
       <p class="lead" data-i18n="s.general.lead">Weather, night mode, display behaviour and the phone connection.</p>
 
       <div class="card" data-status="weather.city" data-area="data">
@@ -1821,6 +1833,8 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
 <script src="../panel/locale-zz-websites.js"></script>
 <script src="../panel/locale-zz-cloud-usage.js"></script>
 <script src="../panel/locale-zz-assistant.js"></script>
+<script src="../panel/locale-zz-v2.js"></script>
+<script src="../panel/features.js"></script>
 <script src="../panel/locale-zz-trello.js"></script>
 <script src="../panel/locale-zz-gitea.js"></script>
 <script src="../panel/locale-zz-mail.js"></script>
@@ -7614,6 +7628,36 @@ function bindLanguage() {
   if ($('displayLangSel')) $('displayLangSel').onchange = (e) => onPick(e.target.value);
 }
 
+/* ---------- feature switches (fork, plan v2) ---------- */
+// One switch per plan-v2 feature, in groups, from features.js (generated from tools/v2/features.py). A switch never
+// touched is not saved: it follows its default, so a later default reaches it.
+function renderFeatures() {
+  const root = $('featuresCard');
+  if (!root || !window.PB_FEATURES) return;
+  cfg.features ??= {};
+  const list = window.PB_FEATURES.list;
+  const isOn = (f) => window.pbFeature(cfg, f.id);
+  const count = h('span', { class: 'hint feat-count' });
+  const refreshCount = () => { count.textContent = t('s.features.on', { n: list.filter(isOn).length, total: list.length }); };
+  const set = (f, on) => { if (on === f.def) delete cfg.features[f.id]; else cfg.features[f.id] = on; };
+  const groups = window.PB_FEATURES.groups.map((g) => h('div', { class: 'feat-group' },
+    h('h4', {}, t('s.featg.' + g)),
+    ...list.filter((f) => f.group === g).map((f) => {
+      const box = h('input', { type: 'checkbox', 'data-feature': f.id });
+      box.checked = isOn(f);
+      box.onchange = () => { set(f, box.checked); refreshCount(); changed(); };
+      return h('label', { class: 'check feat-row' }, box,
+        h('span', { class: 'feat-text' },
+          h('b', {}, t('s.feat.' + f.id)), f.cat ? h('span', { class: 'feat-cat', dir: 'rtl' }, f.cat) : '',
+          h('small', { class: 'hint' }, t('s.feat.' + f.id + '.hint'))));
+    })));
+  const allOn = h('button', { type: 'button', class: 'btn sm', onclick: () => { for (const f of list) set(f, true); renderFeatures(); changed(); } }, t('s.features.allOn'));
+  const defaults = h('button', { type: 'button', class: 'btn sm', onclick: () => { cfg.features = {}; renderFeatures(); changed(); } }, t('s.features.defaults'));
+  root.replaceChildren(h('h3', {}, t('s.features.title')), h('p', { class: 'hint', style: 'margin:0 0 10px' }, t('s.features.hint')),
+    h('div', { class: 'row feat-tools' }, count, allOn, defaults), ...groups);
+  refreshCount();
+}
+
 // Settings › Display › "New Arabic font": this page follows the phone (on unless turned off)
 function applyArabicFont() {
   const link = $('arFont');
@@ -7625,6 +7669,7 @@ function bindForm() {
   drawWallpaperCrop();
   renderAppearanceSettings();
   renderControlSettings();
+  renderFeatures();
   bindLanguage();
   bindColorScheme();
   document.querySelectorAll('[data-bind]').forEach((el) => {

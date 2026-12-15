@@ -112,3 +112,13 @@ def check_languages():
 
 
 check_languages()
+
+
+def check_plan_v2_generated():
+    # the fork's generated feature switch files (tools/v2/build.py) must match their source lists
+    import subprocess
+    subprocess.run([sys.executable, str(root / 'tools/v2/build.py'), '--check'], check=True)
+    print('PASS: plan-v2 feature switches and strings are generated from tools/v2')
+
+
+check_plan_v2_generated()

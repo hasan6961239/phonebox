@@ -174,6 +174,10 @@ public sealed class AgentConfig
     public CloudUsageConfig Cloud { get; set; } = new();
     /// <summary>The phone assistant (fork; see Assistant).</summary>
     public AssistantConfig Assistant { get; set; } = new();
+    /// <summary>The fork's feature switches by id (Settings › Feature switches; see FeatureSwitches). A missing id follows its default.</summary>
+    public Dictionary<string, bool> Features { get; set; } = new(StringComparer.Ordinal);
+    /// <summary>Whether a plan-v2 feature is on (its switch, else its default).</summary>
+    public bool Feature(string id) => FeatureSwitches.IsOn(Features, id);
     /// <summary>Time per app, recorded on this computer for the Computer time widget (Windows; off by default). The phone cannot change it and gets only the totals its widget shows.</summary>
     public ComputerTimeConfig ComputerTime { get; set; } = new();
     /// <summary>The phone's microphone, played into a virtual audio cable (Windows; off by default).</summary>
@@ -227,6 +231,8 @@ public sealed class AgentConfig
         plugins = (plugins ?? []).Select(p => new { p.Id, p.Rev, p.Api, p.Widgets }),
         pluginApi = new[] { PluginIds.Api },
         weather = Weather,
+        // the fork's feature switches, each with its effective value (FeatureSwitches)
+        features = FeatureSwitches.Resolve(Features),
         codexBar = CodexBar,
         night = Night,
         display = Display.ForPhone(standbyForPhone && DeviceSerial is { Length: > 0 } serial && UsesUsbDevice(serial), PhoneFor(deviceId)),
@@ -2096,6 +2102,7 @@ public sealed partial class ConfigStore(string path)
         c.Jellyfin = JellyfinConfig.Normalized(c.Jellyfin);
         c.Cloud = CloudUsageConfig.Normalized(c.Cloud);
         c.Assistant = AssistantConfig.Normalized(c.Assistant);
+        c.Features = FeatureSwitches.Normalize(c.Features);
         c.ComputerTime = ComputerTimeConfig.Normalized(c.ComputerTime);
         c.PhoneMic ??= new();
         var mic = c.PhoneMic;
