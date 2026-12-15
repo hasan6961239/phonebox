@@ -668,7 +668,12 @@ public sealed class UpdateConfig
 {
     /// <summary>Install new GitHub releases automatically (phone app over USB, agent in place).</summary>
     public bool Auto { get; set; } = true;
-    public string Repo { get; set; } = "ersinkoc/phonebox";
+    public string Repo { get; set; } = ForkRepo;
+    /// <summary>This build is the hasan6961239 fork (themes, two-language prompts and more): it updates from the
+    /// fork's own releases, so an upstream release cannot replace it. A config saved by the upstream agent names
+    /// upstream; it is moved to the fork on load.</summary>
+    public const string ForkRepo = "hasan6961239/phonebox";
+    public const string UpstreamRepo = "ersinkoc/phonebox";
 }
 
 public sealed class ClaudeConfig
@@ -1967,7 +1972,8 @@ public sealed partial class ConfigStore(string path)
         c.Vibe.TimeoutSec = Math.Clamp(c.Vibe.TimeoutSec, 10, 3600);
         c.OpenCode.AlwaysCountdownSec = Math.Clamp(c.OpenCode.AlwaysCountdownSec, 0, 60);
         c.WorkBuddy.AlwaysCountdownSec = Math.Clamp(c.WorkBuddy.AlwaysCountdownSec, 0, 60);
-        if (string.IsNullOrWhiteSpace(c.Updates.Repo)) c.Updates.Repo = "ersinkoc/phonebox";
+        if (string.IsNullOrWhiteSpace(c.Updates.Repo) || string.Equals(c.Updates.Repo, UpdateConfig.UpstreamRepo, StringComparison.OrdinalIgnoreCase))
+            c.Updates.Repo = UpdateConfig.ForkRepo;
         c.Lan.Port = Math.Clamp(c.Lan.Port, 1024, 65535);
         c.Lan.ExtraHosts = Lan.NormalizeExtraHosts(c.Lan.ExtraHosts);
         c.Lan.BrowserHosts = PhoneBox.Agent.BrowserPanel.NormalizeHosts(c.Lan.BrowserHosts);

@@ -1709,3 +1709,31 @@ public sealed class DeviceChoiceTests
         Assert.False(With("192.168.1.20:41000").UsesUsbDevice("R58M12345XY"));
     }
 }
+
+/// <summary>The fork updates from its own releases: a config saved by the upstream agent is moved over.</summary>
+public class ForkUpdateRepoTests
+{
+    private static string SavedRepo(string input)
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"phonebox-updates-{Guid.NewGuid():N}.json");
+        try
+        {
+            File.WriteAllText(path, "{}");
+            var store = new ConfigStore(path);
+            Assert.Null(store.Save(input));
+            return store.Get().Updates.Repo;
+        }
+        finally
+        {
+            File.Delete(path);
+            File.Delete(path + ".bak");
+        }
+    }
+
+    [Theory]
+    [InlineData("""{}""", "hasan6961239/phonebox")]
+    [InlineData("""{"updates":{"repo":"ersinkoc/phonebox"}}""", "hasan6961239/phonebox")]
+    [InlineData("""{"updates":{"repo":"Ersinkoc/PhoneBox"}}""", "hasan6961239/phonebox")]
+    [InlineData("""{"updates":{"repo":"someone/else"}}""", "someone/else")]
+    public void UpdatesComeFromTheFork(string input, string expected) => Assert.Equal(expected, SavedRepo(input));
+}
