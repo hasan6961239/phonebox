@@ -1553,6 +1553,9 @@ public class DisplayThemeConfigTests
     [InlineData("""{"display":{"theme":"neumorphism"}}""", "neumorphism")]
     [InlineData("""{"display":{"theme":"depth"}}""", "depth")]
     [InlineData("""{"display":{"theme":"system"}}""", "system")]
+    [InlineData("""{"display":{"theme":"paper"}}""", "paper")]
+    [InlineData("""{"display":{"theme":"tokyonight"}}""", "tokyonight")]
+    [InlineData("""{"display":{"theme":"Paper"}}""", "default")]
     [InlineData("""{"display":{"theme":"unknown"}}""", "default")]
     public void NormalizesThemeOnSave(string input, string expected) =>
         Assert.Equal(expected, SavedDisplay(input).Theme);

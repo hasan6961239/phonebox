@@ -1,0 +1,531 @@
+/* Theme pack (Settings › Display › Theme): sixteen extra palettes on top of the default (dark) or the white look.
+   main.js keeps body[data-theme] at the base look, so every rule written for it still applies, and puts the palette
+   name on <html data-palette>. The colours are set on <html> and on <body> because widgets read them from either.
+   Targets Chromium 80 like the rest of the panel: no :is(), color-mix() or inset. Editor palettes (Nord, Dracula,
+   Catppuccin, Tokyo Night, Gruvbox, Rosé Pine, Solarized, Everforest, Kanagawa, One Dark) use their published colours. */
+
+html[data-palette="paper"],
+html[data-palette="paper"] body {
+  --bg: #F1ECE2;
+  --card-rgb: 255, 252, 245;
+  --card-alpha: 1;
+  --card-hi: #E7E0D3;
+  --line: #D6CFC2;
+  --text: #1B1A17;
+  --muted: #6E685D;
+  --dim: #8C8578;
+  --cpu: #B4441C;
+  --gpu: #5E7A3A;
+  --ram: #5B4E8C;
+  --net: #8A5A14;
+  --up: #2F5E86;
+  --ok: #3F7A3A;
+  --err: #A3212A;
+  --warn: #8A5A14;
+  --info: #2F5E86;
+  --ping: #2F5E86;
+  --gputemp: #8A5A14;
+  --hotspot: #A3212A;
+  --gpupower: #8A5A14;
+  --gpuclock: #5B4E8C;
+  --cputemp: #A3212A;
+  --cpupower: #5E7A3A;
+  --swap: #5B4E8C;
+  --pal-accent: #B4441C;
+}
+html[data-palette="paper"] body { background-color: var(--bg); color: var(--text); }
+html[data-palette="paper"] .card { border-radius: 4px; }
+html[data-palette="paper"] body::before { display: none; }
+html[data-palette="paper"] .card * { text-shadow: none; }
+html[data-palette="paper"] .card { border: 1px solid var(--line); box-shadow: none; }
+
+html[data-palette="swiss"],
+html[data-palette="swiss"] body {
+  --bg: #F4F3EF;
+  --card-rgb: 255, 255, 255;
+  --card-alpha: 1;
+  --card-hi: #E9E7E1;
+  --line: #0A0A0A;
+  --text: #0A0A0A;
+  --muted: #4A4A4A;
+  --dim: #6B6B6B;
+  --cpu: #E63312;
+  --gpu: #0A0A0A;
+  --ram: #0057B8;
+  --net: #E63312;
+  --up: #0057B8;
+  --ok: #0A7A3B;
+  --err: #E63312;
+  --warn: #B85C00;
+  --info: #0057B8;
+  --ping: #0057B8;
+  --gputemp: #E63312;
+  --hotspot: #E63312;
+  --gpupower: #B85C00;
+  --gpuclock: #0057B8;
+  --cputemp: #E63312;
+  --cpupower: #0A0A0A;
+  --swap: #0057B8;
+  --pal-accent: #E63312;
+}
+html[data-palette="swiss"] body { background-color: var(--bg); color: var(--text); }
+html[data-palette="swiss"] .card { border-radius: 0; }
+html[data-palette="swiss"] body::before { display: none; }
+html[data-palette="swiss"] .card * { text-shadow: none; }
+html[data-palette="swiss"]
+html[data-palette="swiss"] .card { border: 2px solid var(--text); box-shadow: none; }
+html[data-palette="swiss"] .clock,
+html[data-palette="swiss"] .t-val b,
+html[data-palette="swiss"] .s-main b,
+html[data-palette="swiss"] .g-val { font-weight: 700; letter-spacing: -0.03em; }
+
+html[data-palette="night"],
+html[data-palette="night"] body {
+  --bg: #000000;
+  --card-rgb: 255, 255, 255;
+  --card-alpha: 0.03;
+  --card-hi: rgba(255, 255, 255, 0.051);
+  --line: rgba(255, 255, 255, 0.07);
+  --text: #D2D2D2;
+  --muted: #6E6E6E;
+  --dim: #4A4A4A;
+  --cpu: #D2D2D2;
+  --gpu: #A8A8A8;
+  --ram: #BDBDBD;
+  --net: #9A9A9A;
+  --up: #8C8C8C;
+  --ok: #9BC59D;
+  --err: #F0A53A;
+  --warn: #F0A53A;
+  --info: #8C8C8C;
+  --ping: #8C8C8C;
+  --gputemp: #9A9A9A;
+  --hotspot: #F0A53A;
+  --gpupower: #F0A53A;
+  --gpuclock: #BDBDBD;
+  --cputemp: #F0A53A;
+  --cpupower: #A8A8A8;
+  --swap: #BDBDBD;
+  --pal-accent: #F0A53A;
+}
+html[data-palette="night"] body { background-color: var(--bg); color: var(--text); }
+html[data-palette="night"] body::before { display: none; }
+html[data-palette="night"] .card { border-color: transparent; box-shadow: none; }
+
+html[data-palette="oasis"],
+html[data-palette="oasis"] body {
+  --bg: #0F2620;
+  --card-rgb: 205, 168, 94;
+  --card-alpha: 0.07;
+  --card-hi: rgba(205, 168, 94, 0.119);
+  --line: rgba(205, 168, 94, 0.16);
+  --text: #EFE7D2;
+  --muted: #9DB3A5;
+  --dim: #6F857A;
+  --cpu: #CDA85E;
+  --gpu: #9CC59A;
+  --ram: #D9B98A;
+  --net: #E39A6B;
+  --up: #8FB8C9;
+  --ok: #9CC59A;
+  --err: #E0603A;
+  --warn: #E3B15E;
+  --info: #8FB8C9;
+  --ping: #8FB8C9;
+  --gputemp: #E39A6B;
+  --hotspot: #E0603A;
+  --gpupower: #E3B15E;
+  --gpuclock: #D9B98A;
+  --cputemp: #E0603A;
+  --cpupower: #9CC59A;
+  --swap: #D9B98A;
+  --pal-accent: #CDA85E;
+}
+html[data-palette="oasis"] body { background-color: var(--bg); color: var(--text); }
+html[data-palette="oasis"] .card { border-radius: 16px; }
+
+html[data-palette="blueprint"],
+html[data-palette="blueprint"] body {
+  --bg: #173A72;
+  --card-rgb: 255, 255, 255;
+  --card-alpha: 0.05;
+  --card-hi: rgba(255, 255, 255, 0.085);
+  --line: rgba(255, 255, 255, 0.22);
+  --text: #F2F5FA;
+  --muted: #A9BCDD;
+  --dim: #7E93B8;
+  --cpu: #FFD166;
+  --gpu: #7FE0C4;
+  --ram: #C6B3FF;
+  --net: #FF9F6B;
+  --up: #8EC5FF;
+  --ok: #7FE0C4;
+  --err: #FF6B6B;
+  --warn: #FFD166;
+  --info: #8EC5FF;
+  --ping: #8EC5FF;
+  --gputemp: #FF9F6B;
+  --hotspot: #FF6B6B;
+  --gpupower: #FFD166;
+  --gpuclock: #C6B3FF;
+  --cputemp: #FF6B6B;
+  --cpupower: #7FE0C4;
+  --swap: #C6B3FF;
+  --pal-accent: #FFD166;
+}
+html[data-palette="blueprint"] body { background-color: var(--bg); color: var(--text); }
+html[data-palette="blueprint"] .card { border-radius: 3px; }
+html[data-palette="blueprint"] body { background-image: linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px); background-size: 24px 24px; }
+html[data-palette="blueprint"] .card { border: 1px solid rgba(255, 255, 255, 0.28); box-shadow: none; }
+
+html[data-palette="nord"],
+html[data-palette="nord"] body {
+  --bg: #2E3440;
+  --card-rgb: 236, 239, 244;
+  --card-alpha: 0.05;
+  --card-hi: rgba(236, 239, 244, 0.085);
+  --line: rgba(216, 222, 233, 0.12);
+  --text: #ECEFF4;
+  --muted: #A3ACBD;
+  --dim: #7B8597;
+  --cpu: #88C0D0;
+  --gpu: #A3BE8C;
+  --ram: #B48EAD;
+  --net: #EBCB8B;
+  --up: #81A1C1;
+  --ok: #A3BE8C;
+  --err: #BF616A;
+  --warn: #D08770;
+  --info: #81A1C1;
+  --ping: #81A1C1;
+  --gputemp: #EBCB8B;
+  --hotspot: #BF616A;
+  --gpupower: #D08770;
+  --gpuclock: #B48EAD;
+  --cputemp: #BF616A;
+  --cpupower: #A3BE8C;
+  --swap: #B48EAD;
+  --pal-accent: #88C0D0;
+}
+html[data-palette="nord"] body { background-color: var(--bg); color: var(--text); }
+
+html[data-palette="dracula"],
+html[data-palette="dracula"] body {
+  --bg: #282A36;
+  --card-rgb: 248, 248, 242;
+  --card-alpha: 0.05;
+  --card-hi: rgba(248, 248, 242, 0.085);
+  --line: rgba(98, 114, 164, 0.3);
+  --text: #F8F8F2;
+  --muted: #A4A8C4;
+  --dim: #6272A4;
+  --cpu: #8BE9FD;
+  --gpu: #50FA7B;
+  --ram: #BD93F9;
+  --net: #FFB86C;
+  --up: #FF79C6;
+  --ok: #50FA7B;
+  --err: #FF5555;
+  --warn: #F1FA8C;
+  --info: #FF79C6;
+  --ping: #FF79C6;
+  --gputemp: #FFB86C;
+  --hotspot: #FF5555;
+  --gpupower: #F1FA8C;
+  --gpuclock: #BD93F9;
+  --cputemp: #FF5555;
+  --cpupower: #50FA7B;
+  --swap: #BD93F9;
+  --pal-accent: #BD93F9;
+}
+html[data-palette="dracula"] body { background-color: var(--bg); color: var(--text); }
+
+html[data-palette="catppuccin"],
+html[data-palette="catppuccin"] body {
+  --bg: #1E1E2E;
+  --card-rgb: 205, 214, 244;
+  --card-alpha: 0.05;
+  --card-hi: rgba(205, 214, 244, 0.085);
+  --line: rgba(205, 214, 244, 0.1);
+  --text: #CDD6F4;
+  --muted: #A6ADC8;
+  --dim: #7F849C;
+  --cpu: #94E2D5;
+  --gpu: #A6E3A1;
+  --ram: #CBA6F7;
+  --net: #FAB387;
+  --up: #89B4FA;
+  --ok: #A6E3A1;
+  --err: #F38BA8;
+  --warn: #F9E2AF;
+  --info: #89B4FA;
+  --ping: #89B4FA;
+  --gputemp: #FAB387;
+  --hotspot: #F38BA8;
+  --gpupower: #F9E2AF;
+  --gpuclock: #CBA6F7;
+  --cputemp: #F38BA8;
+  --cpupower: #A6E3A1;
+  --swap: #CBA6F7;
+  --pal-accent: #CBA6F7;
+}
+html[data-palette="catppuccin"] body { background-color: var(--bg); color: var(--text); }
+html[data-palette="catppuccin"] .card { border-radius: 14px; }
+
+html[data-palette="latte"],
+html[data-palette="latte"] body {
+  --bg: #EFF1F5;
+  --card-rgb: 255, 255, 255;
+  --card-alpha: 1;
+  --card-hi: #E6E9EF;
+  --line: #CCD0DA;
+  --text: #4C4F69;
+  --muted: #6C6F85;
+  --dim: #8C8FA1;
+  --cpu: #179299;
+  --gpu: #40A02B;
+  --ram: #8839EF;
+  --net: #FE640B;
+  --up: #1E66F5;
+  --ok: #40A02B;
+  --err: #D20F39;
+  --warn: #DF8E1D;
+  --info: #1E66F5;
+  --ping: #1E66F5;
+  --gputemp: #FE640B;
+  --hotspot: #D20F39;
+  --gpupower: #DF8E1D;
+  --gpuclock: #8839EF;
+  --cputemp: #D20F39;
+  --cpupower: #40A02B;
+  --swap: #8839EF;
+  --pal-accent: #8839EF;
+}
+html[data-palette="latte"] body { background-color: var(--bg); color: var(--text); }
+html[data-palette="latte"] .card { border-radius: 14px; }
+html[data-palette="latte"] body::before { display: none; }
+html[data-palette="latte"] .card * { text-shadow: none; }
+html[data-palette="latte"]
+
+html[data-palette="tokyonight"],
+html[data-palette="tokyonight"] body {
+  --bg: #1A1B26;
+  --card-rgb: 192, 202, 245;
+  --card-alpha: 0.05;
+  --card-hi: rgba(192, 202, 245, 0.085);
+  --line: rgba(122, 162, 247, 0.14);
+  --text: #C0CAF5;
+  --muted: #9AA5CE;
+  --dim: #565F89;
+  --cpu: #7DCFFF;
+  --gpu: #9ECE6A;
+  --ram: #BB9AF7;
+  --net: #FF9E64;
+  --up: #7AA2F7;
+  --ok: #9ECE6A;
+  --err: #F7768E;
+  --warn: #E0AF68;
+  --info: #7AA2F7;
+  --ping: #7AA2F7;
+  --gputemp: #FF9E64;
+  --hotspot: #F7768E;
+  --gpupower: #E0AF68;
+  --gpuclock: #BB9AF7;
+  --cputemp: #F7768E;
+  --cpupower: #9ECE6A;
+  --swap: #BB9AF7;
+  --pal-accent: #7AA2F7;
+}
+html[data-palette="tokyonight"] body { background-color: var(--bg); color: var(--text); }
+
+html[data-palette="gruvbox"],
+html[data-palette="gruvbox"] body {
+  --bg: #282828;
+  --card-rgb: 235, 219, 178;
+  --card-alpha: 0.05;
+  --card-hi: rgba(235, 219, 178, 0.085);
+  --line: rgba(235, 219, 178, 0.12);
+  --text: #EBDBB2;
+  --muted: #BDAE93;
+  --dim: #928374;
+  --cpu: #8EC07C;
+  --gpu: #B8BB26;
+  --ram: #D3869B;
+  --net: #FABD2F;
+  --up: #83A598;
+  --ok: #B8BB26;
+  --err: #FB4934;
+  --warn: #FE8019;
+  --info: #83A598;
+  --ping: #83A598;
+  --gputemp: #FABD2F;
+  --hotspot: #FB4934;
+  --gpupower: #FE8019;
+  --gpuclock: #D3869B;
+  --cputemp: #FB4934;
+  --cpupower: #B8BB26;
+  --swap: #D3869B;
+  --pal-accent: #FE8019;
+}
+html[data-palette="gruvbox"] body { background-color: var(--bg); color: var(--text); }
+html[data-palette="gruvbox"] .card { border-radius: 6px; }
+
+html[data-palette="rosepine"],
+html[data-palette="rosepine"] body {
+  --bg: #191724;
+  --card-rgb: 224, 222, 244;
+  --card-alpha: 0.05;
+  --card-hi: rgba(224, 222, 244, 0.085);
+  --line: rgba(224, 222, 244, 0.1);
+  --text: #E0DEF4;
+  --muted: #908CAA;
+  --dim: #6E6A86;
+  --cpu: #9CCFD8;
+  --gpu: #31748F;
+  --ram: #C4A7E7;
+  --net: #F6C177;
+  --up: #9CCFD8;
+  --ok: #9CCFD8;
+  --err: #EB6F92;
+  --warn: #F6C177;
+  --info: #9CCFD8;
+  --ping: #9CCFD8;
+  --gputemp: #F6C177;
+  --hotspot: #EB6F92;
+  --gpupower: #F6C177;
+  --gpuclock: #C4A7E7;
+  --cputemp: #EB6F92;
+  --cpupower: #31748F;
+  --swap: #C4A7E7;
+  --pal-accent: #EBBCBA;
+}
+html[data-palette="rosepine"] body { background-color: var(--bg); color: var(--text); }
+html[data-palette="rosepine"] .card { border-radius: 14px; }
+
+html[data-palette="solarized"],
+html[data-palette="solarized"] body {
+  --bg: #FDF6E3;
+  --card-rgb: 238, 232, 213;
+  --card-alpha: 1;
+  --card-hi: #E9E1C8;
+  --line: #D9CFB3;
+  --text: #073642;
+  --muted: #586E75;
+  --dim: #839496;
+  --cpu: #2AA198;
+  --gpu: #859900;
+  --ram: #6C71C4;
+  --net: #CB4B16;
+  --up: #268BD2;
+  --ok: #859900;
+  --err: #DC322F;
+  --warn: #B58900;
+  --info: #268BD2;
+  --ping: #268BD2;
+  --gputemp: #CB4B16;
+  --hotspot: #DC322F;
+  --gpupower: #B58900;
+  --gpuclock: #6C71C4;
+  --cputemp: #DC322F;
+  --cpupower: #859900;
+  --swap: #6C71C4;
+  --pal-accent: #268BD2;
+}
+html[data-palette="solarized"] body { background-color: var(--bg); color: var(--text); }
+html[data-palette="solarized"] body::before { display: none; }
+html[data-palette="solarized"] .card * { text-shadow: none; }
+html[data-palette="solarized"]
+
+html[data-palette="everforest"],
+html[data-palette="everforest"] body {
+  --bg: #2D353B;
+  --card-rgb: 211, 198, 170;
+  --card-alpha: 0.06;
+  --card-hi: rgba(211, 198, 170, 0.102);
+  --line: rgba(211, 198, 170, 0.12);
+  --text: #D3C6AA;
+  --muted: #A7B0A0;
+  --dim: #859289;
+  --cpu: #83C092;
+  --gpu: #A7C080;
+  --ram: #D699B6;
+  --net: #E69875;
+  --up: #7FBBB3;
+  --ok: #A7C080;
+  --err: #E67E80;
+  --warn: #DBBC7F;
+  --info: #7FBBB3;
+  --ping: #7FBBB3;
+  --gputemp: #E69875;
+  --hotspot: #E67E80;
+  --gpupower: #DBBC7F;
+  --gpuclock: #D699B6;
+  --cputemp: #E67E80;
+  --cpupower: #A7C080;
+  --swap: #D699B6;
+  --pal-accent: #A7C080;
+}
+html[data-palette="everforest"] body { background-color: var(--bg); color: var(--text); }
+html[data-palette="everforest"] .card { border-radius: 12px; }
+
+html[data-palette="kanagawa"],
+html[data-palette="kanagawa"] body {
+  --bg: #1F1F28;
+  --card-rgb: 220, 215, 186;
+  --card-alpha: 0.05;
+  --card-hi: rgba(220, 215, 186, 0.085);
+  --line: rgba(220, 215, 186, 0.1);
+  --text: #DCD7BA;
+  --muted: #A6A69C;
+  --dim: #727169;
+  --cpu: #7FB4CA;
+  --gpu: #98BB6C;
+  --ram: #957FB8;
+  --net: #FFA066;
+  --up: #7E9CD8;
+  --ok: #98BB6C;
+  --err: #E82424;
+  --warn: #E6C384;
+  --info: #7E9CD8;
+  --ping: #7E9CD8;
+  --gputemp: #FFA066;
+  --hotspot: #E82424;
+  --gpupower: #E6C384;
+  --gpuclock: #957FB8;
+  --cputemp: #E82424;
+  --cpupower: #98BB6C;
+  --swap: #957FB8;
+  --pal-accent: #7E9CD8;
+}
+html[data-palette="kanagawa"] body { background-color: var(--bg); color: var(--text); }
+
+html[data-palette="onedark"],
+html[data-palette="onedark"] body {
+  --bg: #21252B;
+  --card-rgb: 171, 178, 191;
+  --card-alpha: 0.06;
+  --card-hi: rgba(171, 178, 191, 0.102);
+  --line: rgba(171, 178, 191, 0.12);
+  --text: #ABB2BF;
+  --muted: #8B929E;
+  --dim: #5C6370;
+  --cpu: #56B6C2;
+  --gpu: #98C379;
+  --ram: #C678DD;
+  --net: #E5C07B;
+  --up: #61AFEF;
+  --ok: #98C379;
+  --err: #E06C75;
+  --warn: #D19A66;
+  --info: #61AFEF;
+  --ping: #61AFEF;
+  --gputemp: #E5C07B;
+  --hotspot: #E06C75;
+  --gpupower: #D19A66;
+  --gpuclock: #C678DD;
+  --cputemp: #E06C75;
+  --cpupower: #98C379;
+  --swap: #C678DD;
+  --pal-accent: #61AFEF;
+}
+html[data-palette="onedark"] body { background-color: var(--bg); color: var(--text); }

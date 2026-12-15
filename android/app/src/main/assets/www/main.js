@@ -4520,10 +4520,34 @@ function systemThemeChanged() {
 window.onAndroidTheme = systemThemeChanged;
 if (lightQuery?.addEventListener) lightQuery.addEventListener('change', systemThemeChanged);
 
+// Theme pack palettes (theme-pack.css): each draws on a base look, which stays in body[data-theme] so every rule
+// written for that look still applies; the palette name goes on <html data-palette>. accent: its stock accent colour.
+export const PALETTES = {
+  paper: { base: 'white', accent: '180, 68, 28' },
+  swiss: { base: 'white', accent: '230, 51, 18' },
+  night: { base: 'default', accent: '240, 165, 58' },
+  oasis: { base: 'default', accent: '205, 168, 94' },
+  blueprint: { base: 'default', accent: '255, 209, 102' },
+  nord: { base: 'default', accent: '136, 192, 208' },
+  dracula: { base: 'default', accent: '189, 147, 249' },
+  catppuccin: { base: 'default', accent: '203, 166, 247' },
+  latte: { base: 'white', accent: '136, 57, 239' },
+  tokyonight: { base: 'default', accent: '122, 162, 247' },
+  gruvbox: { base: 'default', accent: '254, 128, 25' },
+  rosepine: { base: 'default', accent: '235, 188, 186' },
+  solarized: { base: 'white', accent: '38, 139, 210' },
+  everforest: { base: 'default', accent: '167, 192, 128' },
+  kanagawa: { base: 'default', accent: '126, 156, 216' },
+  onedark: { base: 'default', accent: '97, 175, 239' },
+};
 function applyTheme() {
   const chosen = cfg.display?.theme;
   const theme = chosen === 'system' ? (systemIsLight() ? 'white' : 'default') : chosen;
-  const name = ['amoled', 'midnight', 'warm', 'graphite', 'white', 'instrument', 'terminal', 'neumorphism', 'depth'].includes(theme) ? theme : 'default';
+  const palette = Object.prototype.hasOwnProperty.call(PALETTES, theme) ? theme : null;
+  if (palette) document.documentElement.dataset.palette = palette;
+  else delete document.documentElement.dataset.palette;
+  const base = palette ? PALETTES[palette].base : theme;
+  const name = ['amoled', 'midnight', 'warm', 'graphite', 'white', 'instrument', 'terminal', 'neumorphism', 'depth'].includes(base) ? base : 'default';
   document.body.dataset.theme = name;
   // on <html> too: theme-instrument.css sets its colours there, for everything under it (#1260)
   document.documentElement.dataset.theme = name;
@@ -4542,10 +4566,13 @@ export function applyDisplay() {
   // user chose a colour of their own (#1260)
   // and the terminal theme its phosphor green
   const stock = !d.accent || d.accent.toLowerCase() === '#2dd4bf';
-  const accent = (theme === 'instrument' || theme === 'terminal') && stock ? null : hexToRgb(d.accent);
+  // a theme pack palette brings its own accent too, unless the user chose a colour of their own
+  const palette = document.documentElement.dataset.palette;
+  const palAccent = palette && PALETTES[palette] ? PALETTES[palette].accent : null;
+  const accent = (theme === 'instrument' || theme === 'terminal' || palAccent) && stock ? null : hexToRgb(d.accent);
   const before = DEFAULT_AMBIENT;
   const beforeTint = artTint;
-  DEFAULT_AMBIENT = accent || (theme === 'instrument' ? '255, 106, 43' : theme === 'terminal' ? '51, 255, 102' : '45, 212, 191');
+  DEFAULT_AMBIENT = accent || palAccent || (theme === 'instrument' ? '255, 106, 43' : theme === 'terminal' ? '51, 255, 102' : '45, 212, 191');
   document.documentElement.style.setProperty('--accent', `rgb(${DEFAULT_AMBIENT})`);
   artTint = d.artTint !== false;
   if (before !== DEFAULT_AMBIENT || beforeTint !== artTint || !artTint) setAmbient(artTint ? currentArtColor : null);
