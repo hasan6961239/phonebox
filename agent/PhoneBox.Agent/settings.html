@@ -58,9 +58,9 @@ try { const t = localStorage.getItem('pb-color-scheme'); if (t === 'light' || t 
 :root[data-theme="pal-onedark"] { --bg: #21252B; --panel: #282c32; --panel-2: #2c3037; --line: #373c43; --text: #ABB2BF; --muted: #8B929E;
   --accent: #61AFEF; --accent-ink: #21252B; --ok: #98C379; --danger: #E06C75; --warn: #D19A66; --shadow: none; color-scheme: dark; }
 /* the three design systems Hasan sent, for this page */
-:root[data-theme="pal-studio"] { --bg: #4F6C76; --panel: #F8FAF8; --panel-2: #F2F5F4; --line: #E7EBEA; --text: #1D2A2F; --muted: #8A979C;
+:root[data-theme="pal-studio"] { --bg: #EEF2F1; --panel: #F8FAF8; --panel-2: #F2F5F4; --line: #E7EBEA; --text: #1D2A2F; --muted: #8A979C;
   --accent: #3B8396; --accent-ink: #ffffff; --ok: #3FA37A; --danger: #E0574F; --warn: #E5B84A; --shadow: 0 1px 2px rgba(29,42,47,.04), 0 4px 14px rgba(29,42,47,.04); color-scheme: light; }
-:root[data-theme="pal-studio"] header { background: #4F6C76; color: #fff; }
+:root[data-theme="pal-studio"]::after { content: ""; position: fixed; top: 0; right: 0; bottom: 0; left: 0; border: 8px solid #4F6C76; pointer-events: none; z-index: 2147483000; }
 :root[data-theme="pal-clinical"] { --bg: #EFF1F0; --panel: #FFFFFF; --panel-2: #F5F6F5; --line: #E6E8E7; --text: #1A1B1B; --muted: #8C908E;
   --accent: #1F201F; --accent-ink: #ffffff; --ok: #3E8B5A; --danger: #E0574F; --warn: #CDB47A; --shadow: 0 1px 2px rgba(20,22,21,.04), 0 6px 18px rgba(20,22,21,.05); color-scheme: light; }
 :root[data-theme="pal-clinicaldark"] { --bg: #0E100F; --panel: #171918; --panel-2: #1F2120; --line: #2A2D2C; --text: #EEEFEE; --muted: #858987;
