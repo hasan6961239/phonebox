@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PhoneBox Settings</title>
 <link rel="icon" href="/favicon.ico">
+<!-- Arabic letters in IBM Plex Sans Arabic, the panel's own font file; Settings > Display > "New Arabic font" turns it off -->
+<link rel="stylesheet" href="/panel/fonts-arabic.css" id="arFont">
 <script>
 // Apply the saved color scheme before the first paint so the page doesn't flash the wrong one.
 try { const t = localStorage.getItem('pb-color-scheme'); if (t === 'light' || t === 'dark' || /^pal-[a-z]+$/.test(t || '')) document.documentElement.dataset.theme = t; } catch (_) {}
@@ -69,7 +71,7 @@ try { const t = localStorage.getItem('pb-color-scheme'); if (t === 'light' || t 
   --accent: #74CDEB; --accent-ink: #0E2A33; --ok: #4CC38A; --danger: #F17463; --warn: #E9B65A; --shadow: 0 20px 60px rgba(0,0,0,.35); color-scheme: dark; }
 :root[data-theme="pal-glass"] body { background: radial-gradient(120% 80% at 15% 20%, rgba(43,111,124,.55), transparent 60%), radial-gradient(90% 70% at 80% 70%, rgba(20,80,92,.6), transparent 60%), #071E24; background-attachment: fixed; }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 "PB Arabic", "Segoe UI", system-ui, sans-serif; }
 button, input, select, textarea { font: inherit; color: inherit; }
 header {
   position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 14px;
@@ -1298,6 +1300,7 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
           <button type="button" class="btn sm" id="finishToneUpload" aria-describedby="finishSoundLbl" onclick="$('finishToneFile').click()" data-i18n="s.display.tone.upload">Upload</button>
           <button type="button" class="btn sm" id="finishToneClear" hidden aria-describedby="finishSoundLbl" onclick="clearTone('finish')" data-i18n="s.display.tone.clear">Clear</button>
           <input type="file" id="finishToneFile" hidden accept=".mp3,.wav,.ogg,audio/mpeg,audio/wav,audio/ogg" onchange="uploadTone('finish', this)"></div>
+        <div class="row"><label class="check"><input type="checkbox" data-bind="display.arabicFont"> <span data-i18n="s.display.arabicFont">New Arabic font (IBM Plex Sans Arabic) on the phone and on this page</span></label></div>
         <div class="row"><label class="check"><input type="checkbox" data-bind="display.approvalBilingual"> <span data-i18n="s.display.approvalBilingual">Show permission prompts in two languages (yours and English)</span></label></div>
         <div class="row tone-row"><label class="check"><input type="checkbox" data-bind="display.approvalSound"> <span id="approvalSoundLbl" data-i18n="s.display.approvalSound">Sound when a permission prompt appears</span></label>
           <select id="approvalTone" data-bind="display.approvalTone" aria-label="Tone" data-i18n-aria="s.display.tone" aria-describedby="approvalSoundLbl"><option value="beeps" data-i18n="s.display.tone.beeps">Two beeps</option><option value="rising" data-i18n="s.display.tone.rising">Rising</option><option value="falling" data-i18n="s.display.tone.falling">Falling</option><option value="dingdong" data-i18n="s.display.tone.dingdong">Ding-dong</option><option value="bell" data-i18n="s.display.tone.bell">Soft bell</option></select>
@@ -7611,7 +7614,14 @@ function bindLanguage() {
   if ($('displayLangSel')) $('displayLangSel').onchange = (e) => onPick(e.target.value);
 }
 
+// Settings › Display › "New Arabic font": this page follows the phone (on unless turned off)
+function applyArabicFont() {
+  const link = $('arFont');
+  if (link) link.disabled = cfg?.display?.arabicFont === false;
+}
+
 function bindForm() {
+  applyArabicFont();
   drawWallpaperCrop();
   renderAppearanceSettings();
   renderControlSettings();
@@ -7640,6 +7650,7 @@ function bindForm() {
       if (p === 'adbPath' && val === '') val = null;
       setPath(cfg, p, val);
       if (p === 'display.widgetFill') $('widgetFillValue').textContent = val + '%';
+      if (p === 'display.arabicFont') applyArabicFont();
       if (p === 'libreHardwareMonitorPort') renderLhmSetup();
       $('nbv').textContent = Math.round(cfg.night.brightness * 100) + '%';
       if (p === 'charge.method') renderCharge();
@@ -7892,7 +7903,7 @@ function fillDefaults() {
   cfg.codexBar ??= { providers: DEFAULT_PROVIDERS, rotate: true, pageSize: 2, rotateInterval: 8 };
   for (const [k, v] of Object.entries({ language: 'auto', hour12: false, idleReturnSec: 90, switchCountdownSec: 3, touchGraceSec: 20, minDwellSec: 15, holdMaxMin: 30, keepAwake: true, openOnConnect: true,
     finishVibrationPattern: 'default', finishVibrationStrength: 'default',
-    showSeconds: true, weekStart: 'monday', vibrate: true, finishToast: true, finishToastSec: 3, finishSound: false, approvalSound: false, approvalBilingual: true, notifySound: false, finishTone: 'rising', approvalTone: 'beeps', notifyTone: 'beeps', finishSoundVolume: 70, volumeKeys: true, artTint: true, nightWhenUnreachable: false, unreachableNightDelayMin: 5, proximityWake: true, orientation: 'landscape', tabletRows: false, theme: 'default', accent: '#2dd4bf' })) cfg.display[k] ??= v;
+    showSeconds: true, weekStart: 'monday', vibrate: true, finishToast: true, finishToastSec: 3, finishSound: false, approvalSound: false, approvalBilingual: true, arabicFont: true, notifySound: false, finishTone: 'rising', approvalTone: 'beeps', notifyTone: 'beeps', finishSoundVolume: 70, volumeKeys: true, artTint: true, nightWhenUnreachable: false, unreachableNightDelayMin: 5, proximityWake: true, orientation: 'landscape', tabletRows: false, theme: 'default', accent: '#2dd4bf' })) cfg.display[k] ??= v;
   cfg.charge ??= { enabled: false, min: 50, max: 80, method: 'ha' };
   cfg.steam ??= { enabled: false };
   cfg.slack ??= { enabled: false };

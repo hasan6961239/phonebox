@@ -646,6 +646,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.display.finishSound": "जब सत्र समाप्त हो तो ध्वनि बजाएँ",
       "s.display.approvalSound": "अनुमति अनुरोध आने पर ध्वनि बजाएँ",
       "s.display.approvalBilingual": "अनुमति अनुरोध दो भाषाओं में दिखाएँ (आपकी भाषा और अंग्रेज़ी)",
+      "s.display.arabicFont": "नया अरबी फ़ॉन्ट (IBM Plex Sans Arabic) फ़ोन पर और इस पेज पर",
       "s.display.notifySound": "सूचना आने पर ध्वनि बजाएँ",
       "s.display.finishToastSec": "समाप्ति संदेश कितनी देर दिखे (सेकंड)",
       "s.display.finishToastSec.tap": "टैप करने तक",

@@ -4599,6 +4599,10 @@ export function applyDisplay() {
   const langChanged = I18n ? I18n.setLang(d.language || 'auto') : false;
   LOCALE = I18n ? I18n.getLocale() : 'en-GB';
   I18n?.applyDom();
+  // Settings › Display › "New Arabic font" (on unless turned off): fonts-arabic.css gives Arabic letters IBM Plex Sans
+  // Arabic; turning it off disables that stylesheet and Arabic falls back to the phone's own font
+  const arFont = document.getElementById('arFont');
+  if (arFont) arFont.disabled = d.arabicFont === false;
   const theme = applyTheme();
   applyEInk(d.eInk === true);
   // the default teal accent was picked for the default look; the instrument theme keeps its signal orange unless the

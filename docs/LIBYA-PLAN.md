@@ -13,6 +13,9 @@ Laptop: HP Victus 15, Windows 11. Builds run on GitHub Actions in this fork (bra
 - [x] Permission prompts in two languages (Arabic + English), switch in Settings › Display.
 - [x] Rule "the memory is nearly full" (RAM above %), with a ready-made notification example.
 - [x] Updates come from this fork's releases, never upstream's.
+- [x] Plan v2, stage 1 (part 1): Arabic letters in IBM Plex Sans Arabic on the phone and the settings page (switch in
+      Settings › Display, on by default), and the worst Arabic widget names corrected ("AI sessions" was
+      "Official Development Assistance courses").
 
 ## Already in PhoneBox (needs only setting up on Hasan's machine)
 - [ ] CPU temperature alert (rule; needs LibreHardwareMonitor running as administrator).

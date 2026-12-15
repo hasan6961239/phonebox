@@ -518,6 +518,8 @@ public sealed class DisplayConfig
     public bool ApprovalSound { get; set; }
     /// <summary>Permission prompts in the panel language with English beside it (on unless turned off).</summary>
     public bool ApprovalBilingual { get; set; } = true;
+    /// <summary>Arabic letters in IBM Plex Sans Arabic, bundled with the app (on unless turned off); off uses the device's font.</summary>
+    public bool ArabicFont { get; set; } = true;
     /// <summary>Play a chime when a notification arrives, at the finish sound's volume. A notification's own "sound" wins.</summary>
     [JsonConverter(typeof(OptInBoolJsonConverter))]
     public bool NotifySound { get; set; }
