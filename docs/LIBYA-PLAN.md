@@ -37,5 +37,8 @@ Laptop: HP Victus 15, Windows 11. Builds run on GitHub Actions in this fork (bra
   - [ ] Session-finished announcements read aloud, with the text on screen.
 - [ ] More themes up to ~20 for phone and settings page (done: 16 + 9 built-in = 25).
 - [ ] A new look for the settings page layout and tabs (beyond colours).
+- [ ] A design in the spirit of the dashboard / SaaS templates Hasan likes (codeandchill.store/templates): an original
+      design inspired by their style (spacing, cards, colours), never their paid code or artwork. Mockups on his current
+      screens first, then the panel and the settings page.
 
 Hasan wants an email when a stage is finished or when something is needed from him.
