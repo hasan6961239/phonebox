@@ -95,6 +95,23 @@ class MainActivity : Activity(), SensorEventListener {
     }
     private val haVoiceTts by haVoiceTtsLazy
     private lateinit var link: AgentLink
+    // Plan v2 "Prompts over other apps": the panel turns it on (setApprovalWatch); it runs only while the panel is behind
+    // another app, and asks the computer for the ids of its open permission prompts
+    @Volatile private var watchApprovals = false
+    private val approvalWatch by lazy {
+        ApprovalWatch(
+            fetchIds = {
+                val reply = link.request("GET", "/api/approvals", 4000)
+                reply.body.use { body -> if (reply.code == 200) ApprovalWatch.idsOf(body.readBytes().toString(Charsets.UTF_8)) else null }
+            },
+            bringToFront = {
+                runOnUiThread {
+                    if (!destroyed) startActivity(Intent(this, MainActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
+                }
+            },
+        )
+    }
     private lateinit var stream: AgentStream
     private val haVoiceRequestGate = Any()
     private val haVoiceRequests = mutableMapOf<Int, Future<*>>()
@@ -1049,6 +1066,7 @@ class MainActivity : Activity(), SensorEventListener {
         ClipboardService.sync(applicationContext) // Phone bridge: starts, stops or reconnects it to match the switch
         if (!hasWeb) return
         resumed = true
+        approvalWatch.stop() // the panel shows its prompts itself while it is in front
         AppUpdate.onPanelResumed() // back from the installer's dialog (#1274)
         if (standbyMode != "off") {
             standbyHandler.removeCallbacks(standbyTick)
@@ -1099,6 +1117,7 @@ class MainActivity : Activity(), SensorEventListener {
         sensors?.unregisterListener(this)
         sensorHandler.removeCallbacks(lightFlush)
         stream.stop()
+        if (watchApprovals) approvalWatch.start()
         // WebView.onPause() leaves JavaScript running: tell the panel to stop polling and refreshing while nobody sees it
         if (hasWeb) {
             web.evaluateJavascript("window.onAppPause && window.onAppPause(true)", null)
@@ -1109,6 +1128,7 @@ class MainActivity : Activity(), SensorEventListener {
 
     override fun onDestroy() {
         destroyed = true
+        approvalWatch.shutdown()
         resumed = false
         cancelHaVoiceRequests()
         haVoiceExecutor.shutdownNow()
@@ -1411,6 +1431,25 @@ class MainActivity : Activity(), SensorEventListener {
         fun setStandby(key: String, mode: String, graceSec: Int) {
             if (!ok(key)) return
             applyStandbySetting(mode, graceSec)
+        }
+
+        /** Plan v2 "Prompts over other apps": watch for new permission prompts while the panel is behind another app.
+         *  From Android 10 bringing the panel forward needs "Display over other apps": its settings page opens once. */
+        @JavascriptInterface
+        fun setApprovalWatch(key: String, on: Boolean) {
+            if (!ok(key)) return
+            watchApprovals = on
+            if (!on) approvalWatch.stop()
+            if (on && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !android.provider.Settings.canDrawOverlays(this@MainActivity)) {
+                if (!panelPreferences.getBoolean("overlayAsked", false)) {
+                    panelPreferences.edit().putBoolean("overlayAsked", true).apply()
+                    runOnUiThread {
+                        try {
+                            startActivity(Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, android.net.Uri.parse("package:$packageName")))
+                        } catch (_: Exception) {}
+                    }
+                }
+            }
         }
 
         @JavascriptInterface

@@ -63,3 +63,11 @@ html[data-look] .page.v2-enter .w {
 }
 @media (prefers-reduced-motion: reduce) { html[data-look] .page.v2-enter .w { animation: none; } }
 html.safe-gfx[data-look] .page.v2-enter .w, body.e-ink .page.v2-enter .w { animation: none; }
+
+/* --- Feature switches › Full-screen permission prompts: the card fills the screen, Allow and Deny become big --- */
+body.v2-approval #approval { padding: 10px; background: rgba(4, 5, 8, .94); }
+body.v2-approval #approval .ap-card { width: 100%; max-width: none; height: 100%; max-height: none; display: flex; flex-direction: column; border-radius: 24px; }
+body.v2-approval #approval .ap-tool { font-size: 22px; }
+body.v2-approval #approval .ap-foot { margin-top: auto; gap: 10px; }
+body.v2-approval #approval .ap-btn { min-height: 64px; font-size: 20px; border-radius: 18px; flex: 1; }
+body.v2-approval #approval .ap-time { flex-basis: 100%; }
