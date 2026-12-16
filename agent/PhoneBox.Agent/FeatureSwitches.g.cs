@@ -79,5 +79,6 @@ public static partial class FeatureSwitches
         ["scrcpy"] = true,
         ["bootStart"] = true,
         ["batteryHeat"] = true,
+        ["heroClock"] = true,
     };
 }

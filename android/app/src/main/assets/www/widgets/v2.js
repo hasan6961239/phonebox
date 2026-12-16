@@ -777,6 +777,37 @@ W['lb-find'] = {
   },
 };
 
+// The new Home screen's clock card (docs/plan-v2/mockups/phone-home.html): the city and the weather, the time large, the
+// Gregorian and Hijri dates, and two tiles: the next alarm and the next prayer.
+W['lb-hero-clock'] = {
+  needs: ['tick', 'weather'],
+  create(box) {
+    box.classList.add('lb', 'lb-hero');
+    let last = '';
+    const draw = () => {
+      const now = new Date();
+      const w = D.weather && D.weather.current;
+      const key = `${now.getHours()}:${now.getMinutes()}|${w ? w.temperature_2m : ''}`;
+      if (key === last) return;
+      last = key;
+      const c = coords();
+      const prayer = c ? nextPrayer(now, c.lat, c.lon, { method: 'egypt' }) : null;
+      const alarm = nextAlarm();
+      let hijri = '';
+      try { hijri = new Intl.DateTimeFormat(LOCALE + '-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(now); } catch (_) {}
+      const tile = (label, value) => h('div', 'lb-hero-tile', h('small', null, label), h('b', null, value));
+      put(box,
+        h('div', 'lb-hero-top', h('span', null, [cfg.weather?.city, w ? wxText(w.weather_code) : ''].filter(Boolean).join(' · ')), w ? h('b', null, wxIcon(w.weather_code, w.is_day) + ' ' + wxDeg(w.temperature_2m) + '°') : null),
+        h('div', 'lb-hero-time', fmtHM(now)),
+        h('div', 'lb-hero-date', now.toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' })),
+        hijri ? h('div', 'lb-hero-hijri', hijri) : null,
+        h('div', 'lb-hero-tiles', alarm ? tile(t('v2.w.alarm'), fmtHM(alarm)) : null, prayer ? tile(tp(prayer.label), fmtHM(prayer.time)) : null));
+    };
+    draw();
+    return { tick: draw, update() { last = ''; draw(); }, destroy() {} };
+  },
+};
+
 /** Western digits to Arabic-Indic (٠١٢٣٤٥٦٧٨٩). */
 export const easternDigits = (s) => String(s).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
 

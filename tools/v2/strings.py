@@ -382,4 +382,5 @@ STRINGS = {
     'v2.ptools.off': {'en': 'Turn on its switch in Feature switches', 'ar': 'شغّل مفتاحه في مفاتيح الميزات'},
     'v2.w.updated': {'en': 'Last updated {time}', 'ar': 'آخر تحديث {time}'},
     'v2.heat.alert': {'en': 'The phone is at {temp}°C on its charger: give it some air.', 'ar': 'الجوال حرارته {temp}° وهو على الشاحن: خليه يتهوّى.'},
+    'v2.w.alarm': {'en': 'Alarm', 'ar': 'المنبه'},
 }

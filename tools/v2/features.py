@@ -376,4 +376,7 @@ FEATURES = [
     ('batteryHeat', 'look', True, '', {
         'en': ('Battery heat alert', 'A chime when the phone gets hotter than 42 °C on its charger'),
         'ar': ('تنبيه حرارة البطارية', 'رنة لو الجوال سخن فوق 42° وهو على الشاحن')}),
+    ('heroClock', 'look', True, '', {
+        'en': ('Home clock', 'The big clock card of the new Home screen'),
+        'ar': ('ساعة الرئيسية', 'بطاقة الساعة الكبيرة متاع الرئيسية الجديدة')}),
 ]

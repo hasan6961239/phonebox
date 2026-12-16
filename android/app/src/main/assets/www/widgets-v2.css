@@ -95,3 +95,27 @@ body.v2-guest .w-lb-claude-cost, body.v2-guest .w-lb-screenshot, body.v2-guest .
 .v2-pin-row { display: flex; gap: 10px; }
 .v2-pin-row button { flex: 1; padding: 10px; border: 0; border-radius: 10px; font: inherit; color: inherit; background: rgba(128, 128, 128, 0.17); background: color-mix(in srgb, currentColor 12%, transparent); }
 .v2-pin-ok { background: var(--accent, #2bb3a3) !important; color: var(--on-accent, #fff) !important; }
+
+/* the new Home screen's clock card */
+.w.lb-hero { padding: 16px 20px; color: #fff; background: linear-gradient(125deg, #3F8597 0%, #6E9EA8 45%, #C9C6B4 85%, #E8D6C2 100%); border: 0; justify-content: space-between; }
+html[data-palette^="clinical"] .w.lb-hero { background: linear-gradient(120deg, #22251F 0%, #3A4A3C 55%, #8E9C7E 100%); }
+html[data-palette="glass"] .w.lb-hero { background: linear-gradient(125deg, rgba(116,205,235,.35), rgba(56,198,166,.25) 55%, rgba(241,116,99,.2)); }
+.lb-hero-top { display: flex; justify-content: space-between; font-size: clamp(11px, 2.6vh, 15px); opacity: .95; }
+.lb-hero-time { font-size: clamp(36px, 21vh, 120px); font-weight: 200; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.lb-hero-date { font-size: clamp(12px, 3.2vh, 18px); }
+.lb-hero-hijri { font-size: clamp(11px, 2.6vh, 15px); opacity: .85; }
+.lb-hero-tiles { display: flex; gap: 8px; margin-top: 6px; }
+.lb-hero-tile { flex: 1; background: rgba(255,255,255,.22); border-radius: 14px; padding: 6px 10px; display: flex; flex-direction: column; }
+.lb-hero-tile small { font-size: 11px; opacity: .9; }
+.lb-hero-tile b { font-size: clamp(14px, 4vh, 22px); font-variant-numeric: tabular-nums; }
+/* a narrow system card puts its four readings in two rows */
+@container (max-width: 300px) { .lb-cells { grid-template-columns: repeat(2, 1fr); gap: 6px 10px; } .lb-cell b { font-size: clamp(14px, 4vh, 22px); } }
+
+/* the assistant with the new look (docs/plan-v2/mockups/phone-assistant.html): a large round mic that rings while it listens */
+html[data-palette] .w-assistant .as-mic { height: 52px; min-width: 52px; width: 52px; padding: 0; border-radius: 50%; background: var(--accent, #2bb3a3); color: #fff; position: relative; }
+html[data-palette] .w-assistant .as-mic svg { width: 22px; height: 22px; }
+html[data-palette] .w-assistant .as-mic.on { background: var(--accent, #2bb3a3); }
+html[data-palette] .w-assistant .as-mic.on::before, html[data-palette] .w-assistant .as-mic.on::after { content: ""; position: absolute; top: -8px; right: -8px; bottom: -8px; left: -8px; border-radius: 50%; border: 2px solid var(--accent, #2bb3a3); opacity: .6; animation: lb-ring 1.6s ease-out infinite; }
+html[data-palette] .w-assistant .as-mic.on::after { animation-delay: .8s; }
+@keyframes lb-ring { from { transform: scale(.85); opacity: .7; } to { transform: scale(1.5); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { html[data-palette] .w-assistant .as-mic.on::before, html[data-palette] .w-assistant .as-mic.on::after { animation: none; } }

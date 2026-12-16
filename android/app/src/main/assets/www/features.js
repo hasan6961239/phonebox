@@ -449,6 +449,12 @@ window.PB_FEATURES = {
    "group": "look",
    "def": true,
    "cat": ""
+  },
+  {
+   "id": "heroClock",
+   "group": "look",
+   "def": true,
+   "cat": ""
   }
  ],
  "widgets": {
@@ -490,6 +496,7 @@ window.PB_FEATURES = {
   "lb-sunrise": "sunriseAlarm",
   "lb-brief": "morningBrief",
   "lb-find": "findPhone",
+  "lb-hero-clock": "heroClock",
   "lb-clock-ar": "easternDigits",
   "lb-week": "weekGlance",
   "lb-reminders": "voiceReminders",
@@ -541,6 +548,7 @@ window.PB_FEATURES = {
   "lb-sunrise": "🌅",
   "lb-brief": "☀️",
   "lb-find": "📍",
+  "lb-hero-clock": "🕰️",
   "lb-clock-ar": "🕰️",
   "lb-week": "📅",
   "lb-reminders": "⏰",
