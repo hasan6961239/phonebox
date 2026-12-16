@@ -49,4 +49,15 @@ STRINGS = {
     'v2.brief.noPower': {'en': 'No power cuts last night.', 'ar': 'الكهرباء ما طفتش في الليل.'},
     'v2.brief.waiting': {'en': '{n} Claude Code sessions are waiting for you.', 'ar': 'فيه {n} جلسات Claude Code تستنى فيك.'},
     'v2.brief.tap': {'en': 'Tap to close', 'ar': 'المس باش تسكّر'},
+    # the settings page's sections with the new look (settings.html V2_SECTIONS)
+    'v2.sec.screens': {'en': 'Screens', 'ar': 'الشاشات'},
+    'v2.sec.modes': {'en': 'Modes', 'ar': 'الأوضاع'},
+    'v2.sec.assistant': {'en': 'Voice assistant', 'ar': 'المساعد الصوتي'},
+    'v2.sec.ai': {'en': 'AI and Claude Code', 'ar': 'الذكاء الاصطناعي'},
+    'v2.sec.accounts': {'en': 'Accounts and services', 'ar': 'الحسابات والخدمات'},
+    'v2.sec.alerts': {'en': 'Alerts, rules and shortcuts', 'ar': 'التنبيهات والقواعد'},
+    'v2.sec.look': {'en': 'Look', 'ar': 'الشكل'},
+    'v2.sec.phone': {'en': 'Phone and connection', 'ar': 'الجوال والاتصال'},
+    'v2.sec.features': {'en': 'Feature switches', 'ar': 'مفاتيح الميزات'},
+    'v2.sec.unused': {'en': 'Hidden (not used here)', 'ar': 'مخفي (ما يلزمش هنا)'},
 }

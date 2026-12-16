@@ -8,6 +8,18 @@ const generalCards = (page) => page.locator('#nav a[data-slug]');
 const cardCount = (page) => page.locator('#general .card').count();
 const card = (page, slug) => page.locator(`#general .card[data-slug="${slug}"]`);
 
+// These checks describe the classic index (six areas). The hasan6961239 fork's New look (a feature switch, on by
+// default) groups the same rows in eight sections instead; it is turned off here and checked at the end of this file.
+test.beforeEach(async ({ page }) => {
+  await page.goto('/panel/');
+  await expect.poll(() => page.evaluate(() => !!localStorage.getItem('pb-demo-config'))).toBe(true);
+  await page.evaluate(() => {
+    const c = JSON.parse(localStorage.getItem('pb-demo-config'));
+    c.features = { ...(c.features || {}), lookV2: false };
+    localStorage.setItem('pb-demo-config', JSON.stringify(c));
+  });
+});
+
 test('the index groups every general setting under its area', async ({ page }) => {
   await page.goto('/settings/#s/layout');
   const groups = page.locator('#nav .idx-group');
@@ -115,7 +127,7 @@ test('on a narrow screen the index stacks above the setting instead of a fixed c
 const seeded = { display: { language: 'en', theme: 'default' }, pages: [], night: { enabled: true }, lan: { enabled: false } };
 async function seed(page, cfg) {
   await page.goto('/panel/style.css');
-  await page.evaluate((c) => localStorage.setItem('pb-demo-config', JSON.stringify(c)), cfg);
+  await page.evaluate((c) => localStorage.setItem('pb-demo-config', JSON.stringify({ ...c, features: { lookV2: false, ...(c.features || {}) } })), cfg);
 }
 
 test('a closed setting states its own value in the index', async ({ page }) => {
@@ -667,4 +679,27 @@ test('undoing a name edit keeps the saved id after rows are rebuilt', async ({ p
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('pb-demo-config') || '{}').websites?.sites);
   expect(saved).toHaveLength(1);
   expect(saved[0].id).toBe('home-server-2');
+});
+
+// hasan6961239 fork, New look: the same rows in eight sections with plain names, the unused cards in a closed section
+// of their own, and every row still opening the same address.
+test('with the New look the index has the eight sections and keeps every address', async ({ page }) => {
+  await page.evaluate(() => {
+    const c = JSON.parse(localStorage.getItem('pb-demo-config'));
+    c.features = { lookV2: true };
+    c.display = { ...(c.display || {}), language: 'en' };
+    localStorage.setItem('pb-demo-config', JSON.stringify(c));
+    localStorage.removeItem('pb-v2-unused-seen');
+  });
+  await page.goto('/settings/#s/device/night');
+  await expect(page.locator('#nav .idx-title')).toHaveText([
+    'Screens', 'Modes', 'Voice assistant', 'AI and Claude Code', 'Accounts and services', 'Alerts, rules and shortcuts',
+    'Look', 'Phone and connection', 'Feature switches', 'Hidden (not used here)',
+  ]);
+  await expect(generalCards(page)).toHaveCount(await cardCount(page));
+  await expect(page.locator('#nav .idx-group[data-area="v2modes"] a[data-slug="night"]')).toHaveAttribute('href', '#s/device/night');
+  await expect(page.locator('#nav .idx-group[data-area="v2assistant"] a[data-slug="assistant"]')).toHaveCount(1);
+  await expect(page.locator('#nav .idx-group[data-area="v2unused"] a[data-slug="klipper"]')).toHaveCount(1);
+  await expect(page.locator('#nav .idx-group[data-area="v2unused"] .idx-links')).toBeHidden();
+  await expect(page.locator('#nav a[data-slug="night"]')).toHaveClass(/on/);
 });

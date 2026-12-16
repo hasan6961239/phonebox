@@ -1,3 +1,6 @@
+import java.net.URI
+import java.security.MessageDigest
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -87,7 +90,7 @@ val sherpaFiles = listOf(
     Triple("https://github.com/k2-fsa/sherpa-onnx/releases/download/kws-models/sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01.tar.bz2",
         "f170013b4716e41b62b9bfd809687c207cef798ef9bc6534d524e17af9b6561a", "kws.tar.bz2"),
 )
-fun sha256Of(f: File): String = java.security.MessageDigest.getInstance("SHA-256").let { md ->
+fun sha256Of(f: File): String = MessageDigest.getInstance("SHA-256").let { md ->
     f.inputStream().use { input -> val buf = ByteArray(1 shl 16); while (true) { val n = input.read(buf); if (n < 0) break; md.update(buf, 0, n) } }
     md.digest().joinToString("") { "%02x".format(it) }
 }
@@ -102,7 +105,7 @@ val fetchSherpa by tasks.registering {
             var lastError: Exception? = null
             for (attempt in 1..3) {
                 try {
-                    java.net.URI(url).toURL().openStream().use { input -> file.outputStream().use { input.copyTo(it) } }
+                    URI(url).toURL().openStream().use { input -> file.outputStream().use { input.copyTo(it) } }
                     lastError = null
                     break
                 } catch (e: Exception) { lastError = e; Thread.sleep(3000L * attempt) }

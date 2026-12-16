@@ -99,7 +99,10 @@ test('the settings page shows no English left in Vietnamese, with every section 
       for (const c of el.children) walk(c);
     };
     walk(document.body);
-    return { texts: out, names: window.PhoneBoxI18n.LANGUAGES.map((lang) => lang.nativeName) };
+    // the hasan6961239 fork's own strings (window.PB_V2_KEYS) are English and Arabic only: see i18n.spec.js
+    const en = (window.PhoneBoxI18n.STRINGS || {}).en || {};
+    const fork = (window.PB_V2_KEYS || []).map((k) => en[k]).filter(Boolean);
+    return { texts: out, names: window.PhoneBoxI18n.LANGUAGES.map((lang) => lang.nativeName).concat(fork) };
   });
 
   // Product names and platform names that are not translated on purpose, and demo/sample data the config carries.

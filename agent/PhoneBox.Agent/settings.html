@@ -9225,6 +9225,31 @@ const AREAS = [
   { id: 'system', key: 's.area.system' },
 ];
 const LAYOUT_ROWS = ['pages', 'shortcuts', 'rules'];
+// Plan v2 (Feature switches › New look): the same settings in eight sections with plain names, in the order the plan
+// gives. Only the index changes: every setting keeps its own address (#s/<area>/<slug>) and its card, so old links,
+// bookmarks and the tests still open the same thing. `rows` are the section-wide editors, `cards` the card slugs; a
+// card no section names falls back by its area.
+const V2_SECTIONS = [
+  { id: 'v2screens', key: 'v2.sec.screens', rows: ['pages'], guide: true, cards: ['pageSwitch'] },
+  { id: 'v2modes', key: 'v2.sec.modes', cards: ['night', 'display', 'oled', 'kiosk', 'battery', 'computerTime'], areas: ['device'] },
+  { id: 'v2assistant', key: 'v2.sec.assistant', cards: ['assistant', 'phoneMic'] },
+  { id: 'v2ai', key: 'v2.sec.ai', areas: ['ai'] },
+  { id: 'v2accounts', key: 'v2.sec.accounts', cards: ['cloud', 'websites', 'weather'], areas: ['data', 'connections'] },
+  { id: 'v2alerts', key: 'v2.sec.alerts', rows: ['rules', 'shortcuts'], cards: ['computerNotifications', 'bridge', 'deviceBatteries', 'control'] },
+  { id: 'v2look', key: 'v2.sec.look', cards: ['appearance'] },
+  { id: 'v2phone', key: 'v2.sec.phone', areas: ['system'] },
+  { id: 'v2features', key: 'v2.sec.features', cards: ['features'] },
+];
+// The cards Hasan does not use (plan section 13): with Feature switches › Hide unused widgets they move to their own
+// closed section at the end, so they are still there when he wants them.
+const V2_UNUSED_CARDS = ['ha', 'mqtt', 'klipper', 'bambu', 'octoprint', 'jellyfin', 'pi', 'gentleShell', 'antigravity', 'vibe', 'commandCode', 'hermes', 'cline', 'llamaswap', 'cursor'];
+function v2SectionOf(card) {
+  const slug = card.dataset.slug;
+  if (window.pbFeature?.(cfg, 'hideUnusedWidgets') && V2_UNUSED_CARDS.includes(slug)) return 'v2unused';
+  const named = V2_SECTIONS.find((s) => (s.cards || []).includes(slug));
+  if (named) return named.id;
+  return (V2_SECTIONS.find((s) => (s.areas || []).includes(card.dataset.area)) || V2_SECTIONS[V2_SECTIONS.length - 2]).id;
+}
 // Kept reachable from the index: these are not areas, and their links are what old bookmarks and the tests use.
 const LEGACY_ROWS = ['webhooks', 'general', 'advanced'];
 const INDEX_COLLAPSED_KEY = 'pb-settings-index-collapsed';
@@ -9335,6 +9360,23 @@ function buildIndex({ keepView = false } = {}) {
   const navTop = nav ? nav.scrollTop : 0;
   for (const card of generalCards()) card.dataset.slug = slugOf(card);
   host.textContent = '';
+  if (window.pbFeature?.(cfg, 'lookV2')) {
+    // plan v2: the eight sections (see V2_SECTIONS); the rows link to the same addresses as before
+    const sections = [...V2_SECTIONS, { id: 'v2unused', key: 'v2.sec.unused' }];
+    for (const sec of sections) {
+      const { group, items } = indexGroup(sec.id, t(sec.key));
+      for (const id of sec.rows || []) items.append(indexRow('#' + id, '', t('s.nav.' + id)));
+      if (sec.guide) items.append(guideIndexRow());
+      for (const card of generalCards().filter((c) => v2SectionOf(c) === sec.id)) {
+        const row = indexRow('#s/' + card.dataset.area + '/' + card.dataset.slug, card.dataset.slug, cardTitle(card));
+        if (card.dataset.keywords) row.dataset.keywords = card.dataset.keywords.toLowerCase();
+        items.append(row);
+      }
+      if (items.childElementCount) host.append(group);
+      // the unused cards stay closed until opened by hand
+      if (sec.id === 'v2unused' && !localStorage.getItem('pb-v2-unused-seen')) { collapsedIndexGroups.add('v2unused'); try { localStorage.setItem('pb-v2-unused-seen', '1'); } catch (_) {} }
+    }
+  } else
   for (const area of AREAS) {
     const { group, items } = indexGroup(area.id, t(area.key));
     if (area.id === 'layout') {
