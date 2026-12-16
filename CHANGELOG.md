@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+## 0.11.7 — 2026-12-16
+
+Plan v2, completed: what build 13 (0.11.6) still lacked.
+
+- **The settings page redesigned** for the new look: the sections on a rail (Teal studio), pills along the top (Clinical
+  Calm) or a glass panel (Liquid Glass Night), following the phone's theme; an **Overview** to land on (the phone, the
+  numbers, the eight sections with their state, "Waiting for you", Cloudflare and Netlify against their limits, recent
+  changes with Revert); an Undo after each save; Ctrl+K for the search; Feature switches in columns with a search; the
+  widget picker as cards with the catalogue numbers; the assistant's choice of back end as cards and its spending as a bar.
+- **The new phone layout** in one click: Home (the new Home clock card), Bedside, Assistant, AI and Computer, plus My work
+  and Prayer; the user's pages are kept, switched off.
+- **Bedside settings**: how long without the computer before the clock, a dark screen while the laptop is locked, the view
+  it opens on; start after the phone turns on; a battery heat alert at 42 °C.
+- **Voice**: the time, the date, the next prayer and the weather answered on the phone; "allow" / "deny" answers an
+  approval; a new Claude Code session by voice, after a confirmation; the wake word's sensitivity.
+- **Alerts**: Cloudflare and Netlify at 80 % and 95 %; notifications away from home through ntfy (off by default); the
+  call to prayer as a notification even with the app closed (off by default).
+- **The phone from the laptop**: a scrcpy button in Settings.
+- The Cloud usage widget keeps its last numbers, with the time, while the computer is away.
+
 ## 0.11.6 — 2026-12-16
 
 The hasan6961239 fork's plan v2 (docs/plan-v2), built in one go. Every new feature has its own switch in
