@@ -1,5 +1,6 @@
 import { API, PREVIEW, PANEL_HEADERS, api, applyState, bridge, buzz, curPage, D, dimmed, eInk, evSeq, fmtTime, h, en, haptic, icon, idle, nightOn, pages, toast, store, scrollBehavior, t, tp, tpv } from '../main.js';
 import { W } from '../registry.js';
+import { pinOk } from '../v2-guards.js';
 
 let cached = null, at = 0, epoch = 0, pending = null, cachedLevels = false, pendingLevels = false;
 // the widget types that draw level meters (the agent checks the same list against the enabled pages)
@@ -24,6 +25,8 @@ export async function deckState(force = false, levels = false) {
   return task;
 }
 export async function deckCommand(kind, values = {}) {
+  // plan v2: shutting down, restarting or hibernating the computer asks for the PIN when that switch is on
+  if (kind === 'power' && ['shutdown', 'restart', 'hibernate'].includes(values.id) && !(await pinOk())) throw new Error(t('v2.pin.cancelled'));
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(values)) if (value != null) query.set(key, String(value));
   invalidateDeckState();

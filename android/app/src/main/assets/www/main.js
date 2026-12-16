@@ -26,6 +26,7 @@ import './widgets/lyrics.js';
 import './widgets/clipboard.js';
 import './widgets/prayer-times.js';
 import './widgets/v2.js';
+import { RISKY, checkUsageAlerts, pinOk } from './v2-guards.js';
 import { updateBedside, bedsideWantsWeather, bedsideShown, trackPower, trackNight } from './bedside.js';
 import './widgets/slack.js';
 import './widgets/trello.js';
@@ -683,6 +684,7 @@ function toastInert(t) {
 // `seconds` is how long the toast stays up (at least 1). Infinity keeps it until it is tapped or another toast replaces
 // it (the finished toast's "Until tapped", #1164): such a toast takes taps even without an `onTap`, and a tap on it with
 // nothing to open dismisses it. Any finite value keeps the timer every other caller has always had.
+window.addEventListener('pb-usage-alert', (e) => toast(e.detail, 'warn', '', 8));
 export function toast(msg, kind = '', title = '', seconds = 2.6, onTap = null) {
   const t = $('toast');
   const sticky = seconds === Infinity;
@@ -2329,6 +2331,9 @@ setInterval(() => { if (!PREVIEW && !idle() && online !== false) loadApprovals()
 export async function decide(decision, value, label) {
   const a = approvals[0];
   if (!a || submitting.has(a.id)) return;
+  // plan v2: "always allow", or allowing a command that can do damage, asks for the PIN when that switch is on
+  if ((decision === 'always' || (decision === 'allow' && RISKY.test(String(a.detail || '')))) && !(await pinOk('v2.pin.approve'))) return;
+  if (approvals[0] !== a || submitting.has(a.id)) return;
   haptic();
   submitting.add(a.id);
   $('apAllow').disabled = $('apDeny').disabled = $('apAlways').disabled = $('apSkip').disabled = $('apCustomSend').disabled = true;
@@ -4763,7 +4768,7 @@ export async function loadCalendar() {
 }
 
 export async function loadQuotas() {
-  try { D.quotas = await api('/quotas'); emit('quotas'); } catch (_) {}
+  try { D.quotas = await api('/quotas'); emit('quotas'); checkUsageAlerts(); } catch (_) {}
 }
 
 let llamaSwapEpoch = 0;

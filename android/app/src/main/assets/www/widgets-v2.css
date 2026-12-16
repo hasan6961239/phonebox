@@ -86,3 +86,12 @@ body.v2-guest .w-photos, body.v2-guest .w-agenda, body.v2-guest .w-calendar, bod
 body.v2-guest .w-lb-claude-cost, body.v2-guest .w-lb-screenshot, body.v2-guest .w-lb-waiting, body.v2-guest .w-lb-reminders, body.v2-guest .w-lb-habits {
   filter: blur(14px); pointer-events: none;
 }
+
+/* PIN for sensitive actions (v2-guards.js) */
+.v2-pin { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(0, 0, 0, .6); }
+.v2-pin-card { background: var(--card, #1b1f24); border: 1px solid var(--line, #333); border-radius: 18px; padding: 18px 22px; min-width: 260px; text-align: center; display: flex; flex-direction: column; gap: 10px; }
+.v2-pin-card h3 { margin: 0; font-size: 28px; }
+.v2-pin-in { font-size: 28px; letter-spacing: .4em; text-align: center; padding: 8px; border-radius: 10px; border: 1px solid var(--line, #444); background: transparent; color: inherit; }
+.v2-pin-row { display: flex; gap: 10px; }
+.v2-pin-row button { flex: 1; padding: 10px; border: 0; border-radius: 10px; font: inherit; color: inherit; background: color-mix(in srgb, currentColor 12%, transparent); }
+.v2-pin-ok { background: var(--accent, #2bb3a3) !important; color: var(--on-accent, #fff) !important; }

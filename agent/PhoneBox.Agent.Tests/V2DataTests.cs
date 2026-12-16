@@ -121,3 +121,28 @@ public class V2DataTests
             Assert.True(FeatureSwitches.Defaults.ContainsKey(feature), $"{kind}: {feature}");
     }
 }
+
+// Daily settings backup (plan v2): one copy a day, the ones older than 14 days deleted.
+public class DailyBackupTests
+{
+    [Fact]
+    public void OneCopyADayAndTwoWeeksKept()
+    {
+        var dir = Directory.CreateTempSubdirectory("pb-backup").FullName;
+        try
+        {
+            var src = Path.Combine(dir, "config.json");
+            File.WriteAllText(src, "{}");
+            var folder = Path.Combine(dir, "backups");
+            var day = new DateTime(2026, 12, 1);
+            Assert.NotNull(DailyBackup.Run(src, folder, day));
+            Assert.Null(DailyBackup.Run(src, folder, day.AddHours(5))); // the same day: no second copy
+            for (var i = 1; i <= 20; i++) DailyBackup.Run(src, folder, day.AddDays(i));
+            var names = Directory.GetFiles(folder).Select(Path.GetFileName).Order().ToList();
+            Assert.Equal(DailyBackup.KeepDays, names.Count);
+            Assert.Equal("config-2026-12-21.json", names[^1]);
+            Assert.Equal("config-2026-12-08.json", names[0]);
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+}

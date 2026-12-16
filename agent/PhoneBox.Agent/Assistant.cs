@@ -70,9 +70,11 @@ public sealed class Assistant(ConfigStore config, ILogger<Assistant> log, Assist
         var c = config.Get().Assistant;
         lock (_gate)
         {
-            // the voice command log (plan v2): what was said and answered is kept a day, in memory only
-            var dayAgo = DateTimeOffset.UtcNow.AddDays(-1).ToUnixTimeMilliseconds();
-            _messages.RemoveAll(m => m.At < dayAgo);
+            // the voice command log (plan v2): what was said and answered is kept a day, in memory only; with that switch
+            // off, only the last 15 minutes (enough for the conversation going on)
+            var keep = config.Get().Feature("voiceLog") ? TimeSpan.FromDays(1) : TimeSpan.FromMinutes(15);
+            var since = DateTimeOffset.UtcNow.Subtract(keep).ToUnixTimeMilliseconds();
+            _messages.RemoveAll(m => m.At < since);
             return new
             {
                 backend = c.Backend,

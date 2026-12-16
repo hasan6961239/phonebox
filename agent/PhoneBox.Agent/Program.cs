@@ -195,6 +195,7 @@ builder.Services.AddSingleton<BambuCamera>();
 AddMonitor<OctoPrintMonitor>(builder.Services);
 AddMonitor<WebsiteMonitor>(builder.Services);
 AddMonitor<CloudUsage>(builder.Services);
+builder.Services.AddHostedService<DailyBackup>();
 builder.Services.AddSingleton<AssistantSpend>(_ => new AssistantSpend());
 builder.Services.AddSingleton<Assistant>();
 builder.Services.AddSingleton<V2Data>();
