@@ -112,7 +112,20 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
    "s.features.on": "{n} of {total} on",
    "s.features.new": "New",
    "s.features.allOn": "Turn all on",
-   "s.features.defaults": "Back to the defaults"
+   "s.features.defaults": "Back to the defaults",
+   "v2.bed.title": "Bedside",
+   "v2.bed.locked": "Laptop locked since {time}",
+   "v2.bed.away": "Laptop off or away since {time}",
+   "v2.bed.alarm": "Alarm {time} · in {left}",
+   "v2.bed.hm": "{h} h {m} min",
+   "v2.bed.m": "{m} min",
+   "v2.bed.nextPrayer": "Next prayer",
+   "v2.bed.in": "in {left}",
+   "v2.bed.noWeather": "Weather unavailable",
+   "v2.bed.loadingWeather": "Loading the weather…",
+   "v2.bed.noPlace": "Choose your city in Settings › Weather for the prayer times",
+   "v2.bed.viewClock": "Clock",
+   "v2.bed.viewSky": "Weather and prayer"
   }
  },
  "ar": {
@@ -225,7 +238,20 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
    "s.features.on": "{n} من {total} شغالة",
    "s.features.new": "جديد",
    "s.features.allOn": "شغّل الكل",
-   "s.features.defaults": "رجّع الافتراضي"
+   "s.features.defaults": "رجّع الافتراضي",
+   "v2.bed.title": "جنب السرير",
+   "v2.bed.locked": "اللابتوب مقفول من {time}",
+   "v2.bed.away": "اللابتوب طافي ولا بعيد من {time}",
+   "v2.bed.alarm": "المنبه {time} · بعد {left}",
+   "v2.bed.hm": "{h} س و{m} د",
+   "v2.bed.m": "{m} د",
+   "v2.bed.nextPrayer": "الصلاة الجاية",
+   "v2.bed.in": "بعد {left}",
+   "v2.bed.noWeather": "الطقس مش متوفر توا",
+   "v2.bed.loadingWeather": "نجيبوا في الطقس…",
+   "v2.bed.noPlace": "اختار مدينتك من الإعدادات ← الطقس باش تطلع مواقيت الصلاة",
+   "v2.bed.viewClock": "الساعة",
+   "v2.bed.viewSky": "الطقس والصلاة"
   }
  },
  "vi": {
@@ -569,4 +595,4 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
  }
 }));
 // The keys of this pack: written in English and Arabic; other languages show them in English (see tools/v2/build.py).
-window.PB_V2_KEYS = ["s.feat.adhan", "s.feat.adhan.hint", "s.feat.adhkar", "s.feat.adhkar.hint", "s.feat.apkBuild", "s.feat.apkBuild.hint", "s.feat.approvalOverApps", "s.feat.approvalOverApps.hint", "s.feat.assistantApi", "s.feat.assistantApi.hint", "s.feat.ayahOfDay", "s.feat.ayahOfDay.hint", "s.feat.bedside", "s.feat.bedside.hint", "s.feat.claudeCost", "s.feat.claudeCost.hint", "s.feat.dailyBackup", "s.feat.dailyBackup.hint", "s.feat.dataUsage", "s.feat.dataUsage.hint", "s.feat.deploys", "s.feat.deploys.hint", "s.feat.diskHealth", "s.feat.diskHealth.hint", "s.feat.dust", "s.feat.dust.hint", "s.feat.easternDigits", "s.feat.easternDigits.hint", "s.feat.fanSpeed", "s.feat.fanSpeed.hint", "s.feat.findPhone", "s.feat.findPhone.hint", "s.feat.fullscreenApproval", "s.feat.fullscreenApproval.hint", "s.feat.gitStatus", "s.feat.gitStatus.hint", "s.feat.guestMode", "s.feat.guestMode.hint", "s.feat.hideUnusedWidgets", "s.feat.hideUnusedWidgets.hint", "s.feat.hijriEvents", "s.feat.hijriEvents.hint", "s.feat.laptopBattery", "s.feat.laptopBattery.hint", "s.feat.lookV2", "s.feat.lookV2.hint", "s.feat.lydRate", "s.feat.lydRate.hint", "s.feat.morningBrief", "s.feat.morningBrief.hint", "s.feat.netQuality", "s.feat.netQuality.hint", "s.feat.pinLock", "s.feat.pinLock.hint", "s.feat.powerLog", "s.feat.powerLog.hint", "s.feat.quranRadio", "s.feat.quranRadio.hint", "s.feat.readNotifications", "s.feat.readNotifications.hint", "s.feat.roomLight", "s.feat.roomLight.hint", "s.feat.sea", "s.feat.sea.hint", "s.feat.sessionDoneVoice", "s.feat.sessionDoneVoice.hint", "s.feat.sleepLog", "s.feat.sleepLog.hint", "s.feat.sleepSounds", "s.feat.sleepSounds.hint", "s.feat.sslExpiry", "s.feat.sslExpiry.hint", "s.feat.sunriseAlarm", "s.feat.sunriseAlarm.hint", "s.feat.translate", "s.feat.translate.hint", "s.feat.usageAlerts", "s.feat.usageAlerts.hint", "s.feat.voiceLaptop", "s.feat.voiceLaptop.hint", "s.feat.voiceLog", "s.feat.voiceLog.hint", "s.feat.voiceNotes", "s.feat.voiceNotes.hint", "s.feat.voiceReminders", "s.feat.voiceReminders.hint", "s.feat.voiceSessions", "s.feat.voiceSessions.hint", "s.feat.waitingList", "s.feat.waitingList.hint", "s.feat.wakeWord", "s.feat.wakeWord.hint", "s.feat.whatsapp", "s.feat.whatsapp.hint", "s.feat.windowsUpdates", "s.feat.windowsUpdates.hint", "s.featg.faith", "s.featg.libya", "s.featg.look", "s.featg.pc", "s.featg.phone", "s.featg.voice", "s.featg.work", "s.features.allOn", "s.features.defaults", "s.features.hint", "s.features.new", "s.features.on", "s.features.title"];
+window.PB_V2_KEYS = ["s.feat.adhan", "s.feat.adhan.hint", "s.feat.adhkar", "s.feat.adhkar.hint", "s.feat.apkBuild", "s.feat.apkBuild.hint", "s.feat.approvalOverApps", "s.feat.approvalOverApps.hint", "s.feat.assistantApi", "s.feat.assistantApi.hint", "s.feat.ayahOfDay", "s.feat.ayahOfDay.hint", "s.feat.bedside", "s.feat.bedside.hint", "s.feat.claudeCost", "s.feat.claudeCost.hint", "s.feat.dailyBackup", "s.feat.dailyBackup.hint", "s.feat.dataUsage", "s.feat.dataUsage.hint", "s.feat.deploys", "s.feat.deploys.hint", "s.feat.diskHealth", "s.feat.diskHealth.hint", "s.feat.dust", "s.feat.dust.hint", "s.feat.easternDigits", "s.feat.easternDigits.hint", "s.feat.fanSpeed", "s.feat.fanSpeed.hint", "s.feat.findPhone", "s.feat.findPhone.hint", "s.feat.fullscreenApproval", "s.feat.fullscreenApproval.hint", "s.feat.gitStatus", "s.feat.gitStatus.hint", "s.feat.guestMode", "s.feat.guestMode.hint", "s.feat.hideUnusedWidgets", "s.feat.hideUnusedWidgets.hint", "s.feat.hijriEvents", "s.feat.hijriEvents.hint", "s.feat.laptopBattery", "s.feat.laptopBattery.hint", "s.feat.lookV2", "s.feat.lookV2.hint", "s.feat.lydRate", "s.feat.lydRate.hint", "s.feat.morningBrief", "s.feat.morningBrief.hint", "s.feat.netQuality", "s.feat.netQuality.hint", "s.feat.pinLock", "s.feat.pinLock.hint", "s.feat.powerLog", "s.feat.powerLog.hint", "s.feat.quranRadio", "s.feat.quranRadio.hint", "s.feat.readNotifications", "s.feat.readNotifications.hint", "s.feat.roomLight", "s.feat.roomLight.hint", "s.feat.sea", "s.feat.sea.hint", "s.feat.sessionDoneVoice", "s.feat.sessionDoneVoice.hint", "s.feat.sleepLog", "s.feat.sleepLog.hint", "s.feat.sleepSounds", "s.feat.sleepSounds.hint", "s.feat.sslExpiry", "s.feat.sslExpiry.hint", "s.feat.sunriseAlarm", "s.feat.sunriseAlarm.hint", "s.feat.translate", "s.feat.translate.hint", "s.feat.usageAlerts", "s.feat.usageAlerts.hint", "s.feat.voiceLaptop", "s.feat.voiceLaptop.hint", "s.feat.voiceLog", "s.feat.voiceLog.hint", "s.feat.voiceNotes", "s.feat.voiceNotes.hint", "s.feat.voiceReminders", "s.feat.voiceReminders.hint", "s.feat.voiceSessions", "s.feat.voiceSessions.hint", "s.feat.waitingList", "s.feat.waitingList.hint", "s.feat.wakeWord", "s.feat.wakeWord.hint", "s.feat.whatsapp", "s.feat.whatsapp.hint", "s.feat.windowsUpdates", "s.feat.windowsUpdates.hint", "s.featg.faith", "s.featg.libya", "s.featg.look", "s.featg.pc", "s.featg.phone", "s.featg.voice", "s.featg.work", "s.features.allOn", "s.features.defaults", "s.features.hint", "s.features.new", "s.features.on", "s.features.title", "v2.bed.alarm", "v2.bed.away", "v2.bed.hm", "v2.bed.in", "v2.bed.loadingWeather", "v2.bed.locked", "v2.bed.m", "v2.bed.nextPrayer", "v2.bed.noPlace", "v2.bed.noWeather", "v2.bed.title", "v2.bed.viewClock", "v2.bed.viewSky"];

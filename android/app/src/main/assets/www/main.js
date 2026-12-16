@@ -25,6 +25,7 @@ import './widgets/steam-library.js';
 import './widgets/lyrics.js';
 import './widgets/clipboard.js';
 import './widgets/prayer-times.js';
+import { updateBedside, bedsideWantsWeather, bedsideShown, trackPower, trackNight } from './bedside.js';
 import './widgets/slack.js';
 import './widgets/trello.js';
 import './widgets/gitea.js';
@@ -969,7 +970,7 @@ export async function loadWeather(force = false) {
   if (!force && cached && cached.key === key && Date.now() - cached.at < 14 * 60_000) return;
   // only while a page shows the weather or AOD is on (PRIVACY.md): no widget, no request with the location;
   // also wait for the first agent config when no cached config exists, so FALLBACK_PAGES never leaks default coordinates
-  if (!(anyNeeds('weather') || aodWeatherWanted()) || (!PREVIEW && cfgVersion === null && !store.get('cfg', null))) return;
+  if (!(anyNeeds('weather') || aodWeatherWanted() || bedsideWantsWeather()) || (!PREVIEW && cfgVersion === null && !store.get('cfg', null))) return;
   try {
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
       '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day' +
@@ -4292,7 +4293,8 @@ export function applyBrightness(force = false) {
   let v = -1; // the phone's own setting
   if (torchOn === 'screen') v = 1;
   else if (nightOn) v = cfg.night?.brightness ?? 0.02;
-  else if (cfg.display?.autoBrightness && lux != null) v = luxToBrightness(lux);
+  // Feature switches › Brightness follows the room: the same, while the bedside view is up
+  else if ((cfg.display?.autoBrightness || (bedsideShown() && window.pbFeature?.(cfg, 'roomLight'))) && lux != null) v = luxToBrightness(lux);
   if (!force && lastBrightness != null && v >= 0 && lastBrightness >= 0 && Math.abs(v - lastBrightness) < 0.04) return;
   lastBrightness = v;
   try { bridge.setBrightness(v); } catch (_) {}
@@ -4449,6 +4451,8 @@ export function tick() {
     else { navQueue.push({ kind: 'home', at: Date.now(), priority: -1 }); pump(); }
   }
   applyBurnIn();
+  // Bedside mode (plan v2): the clock and the weather take over while the computer is locked or away
+  if (!PREVIEW) { updateBedside(now); trackPower(); trackNight(now); }
   document.body.classList.toggle('controls-top', (cfg.display?.controlsTop === true && !controlsSide()) || v2Nav() === 'pills');
   applyPageBar();
   if (!nightOn) { emit('tick'); updatePhotoBg(); }

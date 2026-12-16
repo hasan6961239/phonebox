@@ -1,0 +1,46 @@
+/* Bedside mode (bedside.js): the full-screen clock and weather while the computer is locked or away. Under the night
+   screen (z-index 30) and the permission prompt; colours follow the theme (Night glass gets its satin and glass). */
+#bedside { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 25; display: flex; flex-direction: column;
+  background: var(--bg, #0b0d10); color: var(--text, #eef); padding: 10px 14px 8px; }
+#bedside[hidden] { display: none; }
+.bs-top { display: flex; gap: 8px; align-items: center; min-height: 26px; }
+.bs-chip { display: inline-flex; align-items: center; padding: 3px 11px; border-radius: 99px; font-size: 12px; border: 1px solid var(--line, rgba(255,255,255,.12)); color: var(--muted, #9aa); }
+.bs-chip:first-child { color: var(--text, #eef); }
+.bs-pc { margin-inline-start: auto; }
+.bs-views { flex: 1; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 8px -14px 0; }
+.bs-views::-webkit-scrollbar { display: none; }
+.bs-view { flex: 0 0 100%; scroll-snap-align: start; display: flex; padding: 0 14px; box-sizing: border-box; }
+.bs-clock { flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+.bs-time { font-size: min(34vh, 21vw); font-weight: 200; line-height: 1; letter-spacing: -.03em; direction: ltr; font-variant-numeric: tabular-nums; }
+.bs-date { font-size: min(6vh, 4.4vw); font-weight: 500; margin-top: 1.5vh; }
+.bs-hijri { font-size: min(4.6vh, 3.4vw); color: var(--muted, #9aa); margin-top: .5vh; }
+.bs-alarm { margin-top: 2.5vh; font-size: min(4.2vh, 3.2vw); color: var(--muted, #9aa); }
+.bs-sky { gap: 10px; align-items: stretch; padding-bottom: 4px; }
+.bs-card { flex: 1; border-radius: 22px; padding: 14px 16px; background: var(--card-bg, rgba(255,255,255,.05)); border: 1px solid var(--line, rgba(255,255,255,.1)); display: flex; flex-direction: column; min-width: 0; }
+.bs-city { font-weight: 600; font-size: 13px; }
+.bs-now { font-size: min(13vh, 9vw); font-weight: 300; margin-top: 4px; direction: ltr; text-align: start; }
+.bs-desc { color: var(--muted, #9aa); font-size: 13px; }
+.bs-days { display: flex; justify-content: space-between; margin-top: auto; gap: 6px; font-size: 12px; text-align: center; }
+.bs-days b { display: block; font-weight: 500; font-size: 13px; }
+.bs-label { color: var(--muted, #9aa); font-size: 12px; }
+.bs-next { font-size: min(9vh, 6vw); font-weight: 400; margin-top: 2px; }
+.bs-in { color: var(--accent, #38C6A6); font-size: 13px; }
+.bs-five { display: flex; justify-content: space-between; margin-top: auto; gap: 4px; text-align: center; font-size: 11px; color: var(--muted, #9aa); }
+.bs-five b { display: block; color: var(--text, #eef); font-size: 12.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.bs-five .on { color: var(--accent, #38C6A6); }
+.bs-five .on b { color: var(--accent, #38C6A6); }
+.bs-pager { display: flex; justify-content: center; gap: 14px; font-size: 11.5px; color: var(--muted, #9aa); padding-top: 6px; }
+.bs-pager span { display: inline-flex; align-items: center; gap: 6px; }
+.bs-pager span::before { content: ""; width: 6px; height: 6px; border-radius: 99px; background: currentColor; opacity: .5; transition: width .3s; }
+.bs-pager span.on { color: var(--text, #eef); }
+.bs-pager span.on::before { width: 18px; opacity: 1; }
+html[data-palette="glass"] #bedside { background: radial-gradient(120% 90% at 85% 0%, #1F5F66 0%, rgba(31, 95, 102, 0) 60%), radial-gradient(90% 80% at 0% 100%, #123F4F 0%, rgba(18, 63, 79, 0) 65%), #0B2730; }
+html[data-palette="glass"] .bs-card { background: rgba(13, 40, 48, .85); }
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  html[data-palette="glass"] .bs-card { background: rgba(255, 255, 255, .065); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); }
+}
+html.safe-gfx .bs-card { -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* the sunrise alarm's light, over the night screen; tapping through it reaches the night screen below */
+.bs-sunrise-light { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 32; pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 110%, #F2C46B 0%, #F17463 45%, #8E5C8A 80%, #2a1f3a 100%); transition: opacity 10s linear; }
+.bs-sunrise-light[hidden] { display: none; }

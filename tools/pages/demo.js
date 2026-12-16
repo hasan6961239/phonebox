@@ -184,6 +184,8 @@
         : w.options ?? null;
     return {
       weather: c.weather, codexBar: c.codexBar, night: c.night, display: c.display,
+      // the fork's feature switches with their effective values, as the agent sends them (FeatureSwitches.Resolve)
+      features: Object.fromEntries((window.PB_FEATURES?.list || []).map((f) => [f.id, typeof c.features?.[f.id] === 'boolean' ? c.features[f.id] : f.def])),
       // homePage: the agent sends a device's own home page (Settings › Phones); the demo has no devices, so a config
       // that sets it stands in for one (see device-panel.spec.js)
       homePage: c.homePage ?? null,

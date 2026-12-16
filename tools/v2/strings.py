@@ -12,4 +12,18 @@ STRINGS = {
     's.features.new': {'en': 'New', 'ar': 'جديد', 'vi': 'Mới', 'pt-BR': 'Novo', 'el': 'Νέο'},
     's.features.allOn': {'en': 'Turn all on', 'ar': 'شغّل الكل', 'vi': 'Bật tất cả', 'pt-BR': 'Ligar todos', 'el': 'Άνοιγμα όλων'},
     's.features.defaults': {'en': 'Back to the defaults', 'ar': 'رجّع الافتراضي', 'vi': 'Về mặc định', 'pt-BR': 'Voltar ao padrão', 'el': 'Επαναφορά προεπιλογών'},
+    # bedside mode (bedside.js)
+    'v2.bed.title': {'en': 'Bedside', 'ar': 'جنب السرير'},
+    'v2.bed.locked': {'en': 'Laptop locked since {time}', 'ar': 'اللابتوب مقفول من {time}'},
+    'v2.bed.away': {'en': 'Laptop off or away since {time}', 'ar': 'اللابتوب طافي ولا بعيد من {time}'},
+    'v2.bed.alarm': {'en': 'Alarm {time} · in {left}', 'ar': 'المنبه {time} · بعد {left}'},
+    'v2.bed.hm': {'en': '{h} h {m} min', 'ar': '{h} س و{m} د'},
+    'v2.bed.m': {'en': '{m} min', 'ar': '{m} د'},
+    'v2.bed.nextPrayer': {'en': 'Next prayer', 'ar': 'الصلاة الجاية'},
+    'v2.bed.in': {'en': 'in {left}', 'ar': 'بعد {left}'},
+    'v2.bed.noWeather': {'en': 'Weather unavailable', 'ar': 'الطقس مش متوفر توا'},
+    'v2.bed.loadingWeather': {'en': 'Loading the weather…', 'ar': 'نجيبوا في الطقس…'},
+    'v2.bed.noPlace': {'en': 'Choose your city in Settings › Weather for the prayer times', 'ar': 'اختار مدينتك من الإعدادات ← الطقس باش تطلع مواقيت الصلاة'},
+    'v2.bed.viewClock': {'en': 'Clock', 'ar': 'الساعة'},
+    'v2.bed.viewSky': {'en': 'Weather and prayer', 'ar': 'الطقس والصلاة'},
 }
