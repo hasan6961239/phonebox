@@ -745,7 +745,9 @@ html.v2set body { background: var(--v2-shell); padding-inline-start: var(--v2-ra
 html.v2set[data-v2look="glass"] body { background: radial-gradient(120% 90% at 85% 0%, #1F5F66 0%, rgba(31,95,102,0) 60%), radial-gradient(90% 80% at 0% 100%, #123F4F 0%, rgba(18,63,79,0) 65%), #0B2730; background-attachment: fixed; }
 html.v2set[data-theme="pal-studio"]::after { display: none; }
 html.v2set #hdr { margin: 10px 10px 0; margin-inline-start: 0; border-radius: var(--v2-r) var(--v2-r) 0 0; background: var(--v2-panel); padding: 14px 26px; border-bottom: 1px solid var(--line); top: 0; }
-html.v2set .layout { grid-template-columns: 240px minmax(0, 1fr); gap: 18px; padding: 20px; }
+@media (min-width: 1101px) { html.v2set .layout { grid-template-columns: 240px minmax(0, 1fr); gap: 18px; padding: 20px; } }
+/* the rail takes room: below 1100 px the index goes above the settings, as it does on a narrow window */
+@media (max-width: 1100px) { html.v2set .layout { grid-template-columns: minmax(0, 1fr); padding: 16px; } html.v2set #nav { position: static; max-height: none; } }
 html.v2set .stack-row-name { min-width: 56px; }
 html.v2set .layout { margin: 0 10px 10px; margin-inline-start: 0; max-width: none; background: var(--v2-panel); border-radius: 0 0 var(--v2-r) var(--v2-r); min-height: calc(100vh - var(--hdr-h, 61px) - 20px); }
 html.v2set[data-v2look="glass"] #hdr, html.v2set[data-v2look="glass"] .layout { -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); border: 1px solid var(--line); }
@@ -912,6 +914,15 @@ html.v2set .v2-choices { display: grid; grid-template-columns: repeat(auto-fill,
   html.v2set #hdr, html.v2set .layout { margin-inline: 0; border-radius: 0; }
   html.v2set #hdr { margin-top: 0; }
 }
+.v2-log { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.v2-log > div { border: 1px solid var(--line); border-radius: 16px; padding: 10px 14px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 10px; }
+.v2-log svg { grid-row: span 2; width: 17px; height: 17px; color: var(--accent); }
+.v2-log b { font-size: 12.5px; font-weight: 500; }
+.v2-log small { grid-column: 2; font-size: 11.5px; color: var(--muted); }
+.v2-log .btn { grid-row: 1 / span 2; grid-column: 3; }
+.v2-toast { position: fixed; bottom: 24px; inset-inline-start: calc(var(--v2-rail) + 28px); z-index: 60; background: #1D2A2F; color: #fff; border-radius: 99px; padding: 8px 10px; padding-inline-end: 18px; display: flex; align-items: center; gap: 12px; font-size: 13px; box-shadow: 0 14px 30px -14px rgba(0,0,0,.5); animation: v2rise .5s cubic-bezier(.34,1.56,.64,1) both; }
+.v2-toast button { background: rgba(255,255,255,.14); color: #fff; border: 0; border-radius: 99px; padding: 5px 12px; display: inline-flex; gap: 6px; align-items: center; cursor: pointer; font: inherit; }
+.v2-toast button svg { width: 14px; height: 14px; }
 </style>
 </head>
 <body>
@@ -1338,6 +1349,7 @@ html.v2set .v2-choices { display: grid; grid-template-columns: repeat(auto-fill,
           <button class="btn sm" id="assistKeyRemove" data-i18n="s.assist.remove" hidden>Remove the saved key</button></div>
         <div class="field" style="max-width:360px"><label for="assistModel" data-i18n="s.assist.model">Model for the API key</label><input id="assistModel" type="text" spellcheck="false" data-bind="assistant.model"></div>
         <div class="field" style="max-width:360px"><label for="assistLimit" data-i18n="v2.assist.limit">Monthly limit for the API key, in US dollars (phone and computer together)</label><input id="assistLimit" type="number" min="1" max="10000" step="1" data-type="num" data-bind="assistant.monthlyLimitUsd"><span class="hint" id="assistSpent"></span></div>
+        <div class="field" style="max-width:360px"><label for="wakeSens" data-i18n="v2.assist.sens">"Ya Claude" sensitivity: higher hears it from further away, and mishears more often</label><input id="wakeSens" type="range" min="0" max="1" step="0.05" data-type="num" data-bind="display.wakeSensitivity"></div>
         <div class="field"><label for="assistDir" data-i18n="s.assist.dir">Folder Claude Code works in (empty: your home folder)</label><input id="assistDir" type="text" spellcheck="false" data-bind="assistant.workingDirectory"></div>
       </div>
 
@@ -1364,6 +1376,7 @@ html.v2set .v2-choices { display: grid; grid-template-columns: repeat(auto-fill,
         <div class="field"><label for="v2GhToken" data-i18n="v2.data.ghToken">GitHub token (only for a private repository)</label><input id="v2GhToken" type="password" autocomplete="new-password" spellcheck="false">
           <button class="btn sm" id="v2GhTokenRemove" data-i18n="s.cloud.remove" hidden>Remove the saved token</button></div>
         <div class="field"><label for="v2Kuma" data-i18n="v2.data.kuma">Uptime Kuma status page (https://host/status/name)</label><input id="v2Kuma" type="text" spellcheck="false" data-bind="cloud.kumaUrl"></div>
+        <div class="field"><label for="v2Ntfy" data-i18n="v2.data.ntfy">ntfy topic for notifications away from home (https://ntfy.sh/a-long-secret-name)</label><input id="v2Ntfy" type="text" spellcheck="false" data-bind="cloud.ntfyUrl" placeholder="https://ntfy.sh/"></div>
         <div class="field"><label for="v2FbToken" data-i18n="v2.data.football">football-data.org key (free, for Football matches)</label><input id="v2FbToken" type="password" autocomplete="new-password" spellcheck="false">
           <button class="btn sm" id="v2FbTokenRemove" data-i18n="s.cloud.remove" hidden>Remove the saved token</button></div>
       </div>
@@ -1422,6 +1435,26 @@ html.v2set .v2-choices { display: grid; grid-template-columns: repeat(auto-fill,
         <div class="row" style="margin:4px 0 8px"><label class="switch"><input type="checkbox" data-bind="phoneMic.startMuted" aria-labelledby="phoneMicMutedLabel"><span></span></label> <span id="phoneMicMutedLabel" data-i18n="s.phoneMic.startMuted">Start muted</span></div>
         <div class="row"><button class="btn sm" id="phoneMicMute" data-i18n="s.phoneMic.toggle">Mute / unmute</button><span class="hint" id="phoneMicState"></span></div>
         <p class="hint" style="margin:6px 0 0" data-i18n="s.phoneMic.muteNote">Mute only silences the mic on this computer; while the phone mic is on, the phone keeps recording. Turn it off to stop recording.</p>
+      </div>
+
+      <div class="card" data-area="device" id="v2LayoutCard">
+        <h3 data-i18n="v2.layout.title">The new phone layout</h3>
+        <p class="hint" style="margin:0 0 12px" data-i18n="v2.layout.hint">Five destinations, as in the plan: Home, Bedside, Assistant, AI and Computer, plus My work and Prayer. Your pages are kept and only switched off, so you can turn any of them back on under Pages; Undo after Save brings everything back.</p>
+        <button type="button" class="btn primary" id="v2LayoutApply" data-i18n="v2.layout.apply">Arrange the phone this way</button>
+      </div>
+
+      <div class="card" data-area="system" id="v2PhoneToolsCard">
+        <h3 data-i18n="v2.ptools.title">The phone from the laptop</h3>
+        <p class="hint" style="margin:0 0 12px" data-i18n="v2.ptools.hint">scrcpy shows the phone's screen in a window on the laptop, with the mouse and keyboard (free, from github.com/Genymobile/scrcpy). To send files between them, LocalSend works next to PhoneBox (localsend.org).</p>
+        <button type="button" class="btn" id="v2Scrcpy" data-i18n="v2.ptools.open">Open the phone's screen (scrcpy)</button> <span class="hint" id="v2ScrcpyState"></span>
+      </div>
+
+      <div class="card" data-area="device" id="bedsideCard">
+        <h3 data-i18n="v2.bedset.title">Bedside mode</h3>
+        <p class="hint" style="margin:0 0 12px" data-i18n="v2.bedset.hint">The phone on its stand: the computer while it is here, the clock and weather while it is locked or away. Turn the mode itself on or off in Feature switches.</p>
+        <div class="field" style="max-width:300px"><label for="bedAway" data-i18n="v2.bedset.away">Seconds without the computer before the clock comes up</label><input id="bedAway" type="number" min="10" max="600" step="5" data-type="int" data-bind="display.bedsideAwaySec"></div>
+        <div class="field" style="max-width:360px"><label for="bedLocked" data-i18n="v2.bedset.locked">While the laptop is locked</label><select id="bedLocked" data-bind="display.bedsideLocked"><option value="clock" data-i18n="v2.bedset.lockedClock">Show the clock</option><option value="off" data-i18n="v2.bedset.lockedOff">Turn the screen dark (a tap shows the clock)</option></select></div>
+        <div class="field" style="max-width:360px"><label for="bedStart" data-i18n="v2.bedset.start">Opens on</label><select id="bedStart" data-bind="display.bedsideStart"><option value="clock" data-i18n="v2.bedset.startClock">The clock</option><option value="sky" data-i18n="v2.bedset.startSky">The weather and prayer times</option></select></div>
       </div>
 
       <div class="card" data-status="night.enabled" data-area="device">
@@ -8323,8 +8356,10 @@ async function doSave() {
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { toast(j.error || t('s.couldNotSave'), true); return false; }
   picsBefore.clear(); // only a save keeps the new pictures: Phone mic's Set up reads the settings again too
+  const before = saved;
   await load({ keepView: true }); // the settings were just read again: the same field stays under the pointer
   toast(t('s.savedToast'));
+  if (typeof v2RecordChange === 'function' && v2On()) v2RecordChange(before, saved);
   return true;
 }
 
@@ -9499,8 +9534,8 @@ const LAYOUT_ROWS = ['pages', 'shortcuts', 'rules'];
 // bookmarks and the tests still open the same thing. `rows` are the section-wide editors, `cards` the card slugs; a
 // card no section names falls back by its area.
 const V2_SECTIONS = [
-  { id: 'v2screens', key: 'v2.sec.screens', rows: ['pages'], guide: true, cards: ['pageSwitch'] },
-  { id: 'v2modes', key: 'v2.sec.modes', cards: ['night', 'display', 'oled', 'kiosk', 'battery', 'computerTime'], areas: ['device'] },
+  { id: 'v2screens', key: 'v2.sec.screens', rows: ['pages'], guide: true, cards: ['pageSwitch', 'v2Layout'] },
+  { id: 'v2modes', key: 'v2.sec.modes', cards: ['bedside', 'night', 'display', 'oled', 'kiosk', 'battery', 'computerTime'], areas: ['device'] },
   { id: 'v2assistant', key: 'v2.sec.assistant', cards: ['assistant', 'phoneMic'] },
   { id: 'v2ai', key: 'v2.sec.ai', areas: ['ai'] },
   { id: 'v2accounts', key: 'v2.sec.accounts', cards: ['cloud', 'v2Data', 'websites', 'weather'], areas: ['data', 'connections'] },
@@ -9796,7 +9831,7 @@ if (location.hash === '#resume=pair') {
 // The rail of the eight sections, the Overview (#overview) and the look (Teal studio, Clinical Calm, Liquid Glass Night),
 // drawn from the same settings: nothing here saves anything. A section on the rail opens its first setting and shows
 // only that section in the index; the Overview's cards and "Waiting for you" link to the settings themselves.
-const V2_ICONS = {"home": "<path d=\"M4 11.2 12 4.5l8 6.7\"/><path d=\"M6 9.6V19a1 1 0 0 0 1 1h3.5v-5.2h3V20H17a1 1 0 0 0 1-1V9.6\"/>", "layers": "<path d=\"m12 4 8.5 4.5L12 13 3.5 8.5Z\"/><path d=\"m3.5 12.5 8.5 4.5 8.5-4.5\"/><path d=\"m3.5 16 8.5 4.5 8.5-4.5\" opacity=\".5\"/>", "bed": "<path d=\"M3 18.5V7\"/><path d=\"M3 14h18v4.5\"/><path d=\"M21 14v-2.5A2.5 2.5 0 0 0 18.5 9H11v5\"/><circle cx=\"7\" cy=\"11\" r=\"1.8\"/>", "mic": "<rect x=\"9\" y=\"3.5\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5.5 11.5a6.5 6.5 0 0 0 13 0\"/><path d=\"M12 18v2.5\"/>", "spark": "<path d=\"M12 3.5c.6 3.9 2.1 5.4 6 6-3.9.6-5.4 2.1-6 6-.6-3.9-2.1-5.4-6-6 3.9-.6 5.4-2.1 6-6Z\"/><path d=\"M18.5 15.5c.3 1.6.9 2.2 2.5 2.5-1.6.3-2.2.9-2.5 2.5-.3-1.6-.9-2.2-2.5-2.5 1.6-.3 2.2-.9 2.5-2.5Z\"/>", "cloud": "<path d=\"M7.2 18.5a4.2 4.2 0 0 1-.6-8.4 5.6 5.6 0 0 1 10.9 1.4 3.5 3.5 0 0 1-.5 7Z\"/>", "bolt": "<path d=\"M13 3.5 5.5 13.5H12l-1 7 7.5-10H12Z\"/>", "palette": "<path d=\"M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.3-1.1-1.6-1.1-2.7 0-1 .8-1.6 1.8-1.6h2.2a3.8 3.8 0 0 0 3.8-3.8c0-4-3.8-7.2-8.5-7.2Z\"/><circle cx=\"8\" cy=\"11\" r=\"1\"/><circle cx=\"11\" cy=\"7.6\" r=\"1\"/><circle cx=\"15.2\" cy=\"8.4\" r=\"1\"/>", "phone": "<rect x=\"7\" y=\"3\" width=\"10\" height=\"18\" rx=\"2.2\"/><path d=\"M11 18h2\"/>", "sliders": "<path d=\"M4.5 7h9M17.5 7h2M4.5 17h3M11.5 17h8\"/><circle cx=\"15.5\" cy=\"7\" r=\"2\"/><circle cx=\"9.5\" cy=\"17\" r=\"2\"/>", "bell": "<path d=\"M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5Z\"/><path d=\"M10 20h4\"/>", "key": "<circle cx=\"8\" cy=\"15\" r=\"3.8\"/><path d=\"m10.8 12.3 8-8M16 7l2.5 2.5M13.8 9.2l2 2\"/>", "info": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 11v5M12 8v.2\"/>", "chev": "<path d=\"m14.5 6-6 6 6 6\"/>", "check": "<path d=\"m5.5 12.5 4.2 4 8.8-9\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"6.5\"/><path d=\"m16 16 4 4\"/>", "eye": "<path d=\"M2.8 12S6 5.8 12 5.8 21.2 12 21.2 12 18 18.2 12 18.2 2.8 12 2.8 12Z\"/><circle cx=\"12\" cy=\"12\" r=\"2.8\"/>", "laptop": "<rect x=\"5\" y=\"5\" width=\"14\" height=\"10\" rx=\"1.5\"/><path d=\"M3 18.5h18\"/>"};
+const V2_ICONS = {"home": "<path d=\"M4 11.2 12 4.5l8 6.7\"/><path d=\"M6 9.6V19a1 1 0 0 0 1 1h3.5v-5.2h3V20H17a1 1 0 0 0 1-1V9.6\"/>", "layers": "<path d=\"m12 4 8.5 4.5L12 13 3.5 8.5Z\"/><path d=\"m3.5 12.5 8.5 4.5 8.5-4.5\"/><path d=\"m3.5 16 8.5 4.5 8.5-4.5\" opacity=\".5\"/>", "bed": "<path d=\"M3 18.5V7\"/><path d=\"M3 14h18v4.5\"/><path d=\"M21 14v-2.5A2.5 2.5 0 0 0 18.5 9H11v5\"/><circle cx=\"7\" cy=\"11\" r=\"1.8\"/>", "mic": "<rect x=\"9\" y=\"3.5\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5.5 11.5a6.5 6.5 0 0 0 13 0\"/><path d=\"M12 18v2.5\"/>", "spark": "<path d=\"M12 3.5c.6 3.9 2.1 5.4 6 6-3.9.6-5.4 2.1-6 6-.6-3.9-2.1-5.4-6-6 3.9-.6 5.4-2.1 6-6Z\"/><path d=\"M18.5 15.5c.3 1.6.9 2.2 2.5 2.5-1.6.3-2.2.9-2.5 2.5-.3-1.6-.9-2.2-2.5-2.5 1.6-.3 2.2-.9 2.5-2.5Z\"/>", "cloud": "<path d=\"M7.2 18.5a4.2 4.2 0 0 1-.6-8.4 5.6 5.6 0 0 1 10.9 1.4 3.5 3.5 0 0 1-.5 7Z\"/>", "bolt": "<path d=\"M13 3.5 5.5 13.5H12l-1 7 7.5-10H12Z\"/>", "palette": "<path d=\"M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.3-1.1-1.6-1.1-2.7 0-1 .8-1.6 1.8-1.6h2.2a3.8 3.8 0 0 0 3.8-3.8c0-4-3.8-7.2-8.5-7.2Z\"/><circle cx=\"8\" cy=\"11\" r=\"1\"/><circle cx=\"11\" cy=\"7.6\" r=\"1\"/><circle cx=\"15.2\" cy=\"8.4\" r=\"1\"/>", "phone": "<rect x=\"7\" y=\"3\" width=\"10\" height=\"18\" rx=\"2.2\"/><path d=\"M11 18h2\"/>", "sliders": "<path d=\"M4.5 7h9M17.5 7h2M4.5 17h3M11.5 17h8\"/><circle cx=\"15.5\" cy=\"7\" r=\"2\"/><circle cx=\"9.5\" cy=\"17\" r=\"2\"/>", "bell": "<path d=\"M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5Z\"/><path d=\"M10 20h4\"/>", "key": "<circle cx=\"8\" cy=\"15\" r=\"3.8\"/><path d=\"m10.8 12.3 8-8M16 7l2.5 2.5M13.8 9.2l2 2\"/>", "info": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 11v5M12 8v.2\"/>", "chev": "<path d=\"m14.5 6-6 6 6 6\"/>", "check": "<path d=\"m5.5 12.5 4.2 4 8.8-9\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"6.5\"/><path d=\"m16 16 4 4\"/>", "eye": "<path d=\"M2.8 12S6 5.8 12 5.8 21.2 12 21.2 12 18 18.2 12 18.2 2.8 12 2.8 12Z\"/><circle cx=\"12\" cy=\"12\" r=\"2.8\"/>", "laptop": "<rect x=\"5\" y=\"5\" width=\"14\" height=\"10\" rx=\"1.5\"/><path d=\"M3 18.5h18\"/>", "undo": "<path d=\"M9 7 4.5 11.5 9 16\"/><path d=\"M4.5 11.5h10a5 5 0 0 1 0 10H12\"/>"};
 const V2_RAIL = [
   { id: 'v2screens', icon: 'layers' }, { id: 'v2modes', icon: 'bed' }, { id: 'v2assistant', icon: 'mic' }, { id: 'v2ai', icon: 'spark' },
   { id: 'v2accounts', icon: 'cloud' }, { id: 'v2alerts', icon: 'bolt' }, { id: 'v2look', icon: 'palette' }, { id: 'v2phone', icon: 'phone' },
@@ -9974,10 +10009,99 @@ function v2Overview() {
       })));
   }).catch(() => { cloud.querySelector('.v2-meters').replaceChildren(h('small', { class: 'hint' }, t('v2.ov.cloudWait'))); });
   host.replaceChildren(hero, h('div', { class: 'v2-ov' },
-    h('div', {}, h('h3', {}, t('v2.ov.sections'), h('small', {}, t('v2.ov.sectionsHint'))), h('div', { class: 'v2-cards' }, ...cards)),
+    h('div', {}, h('h3', {}, t('v2.ov.sections'), h('small', {}, t('v2.ov.sectionsHint'))), h('div', { class: 'v2-cards' }, ...cards), ...(v2HistoryBlock() || [])),
     h('aside', { class: 'v2-side' }, h('h3', { style: { visibility: 'hidden' } }, '·'), todoBox, cloud, about)));
 }
 window.addEventListener('hashchange', () => { if (location.hash === '#overview') v2Overview(); setTimeout(v2Mark, 0); });
+// ---------------------------------------------------------------- plan v2: recent changes and undo
+// Each save keeps what the settings were before it (this browser only, the last 8): the Overview lists them with a
+// "Revert" button, and the toast after a save has "Undo". Reverting saves the earlier settings again; a saved token is
+// never in these copies (the page never has it), so the agent keeps the one it has.
+const V2_HISTORY_KEY = 'pb-v2-history';
+const V2_KEY_NAMES = { display: 'v2.hist.display', pages: 'v2.hist.pages', features: 'v2.hist.features', assistant: 'v2.hist.assistant',
+  cloud: 'v2.hist.cloud', rules: 'v2.hist.rules', shortcuts: 'v2.hist.shortcuts', night: 'v2.hist.night', weather: 'v2.hist.weather', appearance: 'v2.hist.display' };
+function v2History() { try { return JSON.parse(localStorage.getItem(V2_HISTORY_KEY) || '[]'); } catch (_) { return []; } }
+function v2RecordChange(beforeJson, afterJson) {
+  let before, after;
+  try { before = JSON.parse(beforeJson); after = JSON.parse(afterJson); } catch (_) { return; }
+  const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])].filter((k) => JSON.stringify(before[k]) !== JSON.stringify(after[k]));
+  if (!keys.length) return;
+  const list = v2History();
+  list.unshift({ at: Date.now(), keys, prev: beforeJson });
+  // the oldest go first when the browser's storage is full
+  for (let n = Math.min(list.length, 8); n > 0; n--) { try { localStorage.setItem(V2_HISTORY_KEY, JSON.stringify(list.slice(0, n))); break; } catch (_) {} }
+  v2UndoToast(t('v2.hist.undoLast'), () => v2Revert(beforeJson));
+  if ($('overview')?.classList.contains('on')) v2Overview();
+}
+function v2ChangeLabel(keys) {
+  const named = [...new Set(keys.map((k) => V2_KEY_NAMES[k] && t(V2_KEY_NAMES[k])).filter(Boolean))];
+  return named.length ? named.slice(0, 2).join('، ') + (keys.length > named.length ? ' …' : '') : t('v2.hist.other', { n: keys.length });
+}
+async function v2Revert(prevJson) {
+  try { cfg = JSON.parse(prevJson); } catch (_) { return; }
+  fillDefaults(); forgetDeckPics();
+  renderPages(); renderDeck(); renderRules(); renderCalendars(); renderFeeds(); renderCameras(); renderConsole(); renderNetAdapters(); renderPhones(); renderCharge(); bindForm(); changed();
+  const before = saved;
+  const ok = await save();
+  if (ok !== false) { try { const list = v2History().filter((x) => x.prev !== prevJson); localStorage.setItem(V2_HISTORY_KEY, JSON.stringify(list)); } catch (_) {} void before; }
+}
+function v2UndoToast(text, undo) {
+  document.getElementById('v2Toast')?.remove();
+  const btn = h('button', { type: 'button' }, v2Svg('undo'), t('v2.hist.undo'));
+  const el = h('div', { id: 'v2Toast', class: 'v2-toast', role: 'status' }, btn, h('span', {}, text));
+  btn.onclick = () => { el.remove(); undo(); };
+  document.body.append(el);
+  setTimeout(() => el.remove(), 8000);
+}
+function v2HistoryBlock() {
+  const list = v2History().slice(0, 3);
+  if (!list.length) return null;
+  const when = (ms) => { const d = new Date(ms); const today = new Date().toDateString() === d.toDateString(); return (today ? t('v2.hist.today') : d.toLocaleDateString(document.documentElement.lang || undefined, { day: 'numeric', month: 'short' })) + ' ' + d.toLocaleTimeString(document.documentElement.lang || undefined, { hour: '2-digit', minute: '2-digit' }); };
+  return [h('h3', {}, t('v2.hist.title'), h('small', {}, t('v2.hist.hint'))),
+    h('div', { class: 'v2-log' }, ...list.map((x, i) => h('div', { class: 'v2-rise', style: { '--d': 10 + i } }, v2Svg('undo'),
+      h('b', {}, v2ChangeLabel(x.keys)), h('small', {}, when(x.at)),
+      h('button', { type: 'button', class: 'btn sm', onclick: () => v2Revert(x.prev) }, t('v2.hist.revert')))))];
+}
+// plan v2 section 2: the phone's five destinations as pages (the user's own pages stay, switched off)
+const V2_LAYOUT = [
+  ['v2-home', 'v2.layout.home', '🏠', [['clock', 0, 0, 4, 3], ['weather', 4, 0, 4, 3], ['lb-waiting', 8, 0, 4, 3], ['lb-sysmini', 0, 3, 4, 3], ['quotas', 4, 3, 4, 3], ['cloud-usage', 8, 3, 4, 3]]],
+  ['v2-bedside', 'v2.layout.bedside', '🛏️', [['lb-clock-ar', 0, 0, 8, 3], ['lb-next-prayer', 8, 0, 4, 3], ['lb-power-log', 0, 3, 4, 3], ['lb-sleep-sounds', 4, 3, 4, 3], ['lb-sunrise', 8, 3, 4, 3]]],
+  ['v2-assistant', 'v2.layout.assistant', '🎙️', [['assistant', 0, 0, 12, 6]]],
+  ['v2-ai', 'v2.layout.ai', '✨', [['sessions', 0, 0, 6, 6], ['quotas', 6, 0, 6, 3], ['lb-claude-cost', 6, 3, 3, 3], ['lb-claude-steps', 9, 3, 3, 3]]],
+  ['v2-computer', 'v2.layout.computer', '💻', [['shortcuts', 0, 0, 6, 3], ['media', 6, 0, 6, 3], ['power-controls', 0, 3, 4, 3], ['volume', 4, 3, 4, 3], ['trackpad', 8, 3, 4, 3]]],
+  ['v2-work', 'v2.layout.work', '📊', [['lb-apk', 0, 0, 4, 3], ['lb-deploys', 4, 0, 4, 3], ['lb-git', 8, 0, 4, 3], ['lb-domains', 0, 3, 4, 3], ['lb-today', 4, 3, 4, 3], ['websites', 8, 3, 4, 3]]],
+  ['v2-faith', 'v2.layout.faith', '🕌', [['lb-next-prayer', 0, 0, 4, 3], ['lb-ayah', 4, 0, 8, 3], ['lb-adhkar', 0, 3, 4, 3], ['lb-quran-radio', 4, 3, 4, 3], ['lb-occasions', 8, 3, 4, 3]]],
+];
+function v2ApplyLayout() {
+  const defs = new Map((catalog?.widgets || []).map((d) => [d.type, d]));
+  const made = V2_LAYOUT.map(([id, key, icon, widgets]) => ({ id, title: t(key), icon, enabled: true,
+    widgets: widgets.filter(([type]) => defs.has(type)).map(([type, x, y, w, hh], i) => ({ id: type + '-' + i, type, x, y, w, h: hh,
+      options: Object.fromEntries((defs.get(type).options || []).map((o) => [o.key, o.default])) })) }));
+  const ids = new Set(made.map((p) => p.id));
+  const kept = (cfg.pages || []).filter((p) => !ids.has(p.id)).map((p) => ({ ...p, enabled: false }));
+  cfg.pages = [...made, ...kept];
+  // the widgets these pages use have their switches on
+  cfg.features ??= {};
+  for (const p of made) for (const w of p.widgets) { const f = window.PB_FEATURES?.widgets?.[w.type]; if (f && !window.pbFeature(cfg, f)) cfg.features[f] = true; }
+  renderPages(); renderFeatures(); changed();
+  toast(t('v2.layout.done'));
+}
+$('v2LayoutApply')?.addEventListener('click', v2ApplyLayout);
+$('v2Scrcpy')?.addEventListener('click', async () => {
+  const st = $('v2ScrcpyState');
+  try {
+    const r = await (await fetch('/api/v2/scrcpy/open', { method: 'POST' })).json();
+    st.textContent = r.ok ? t('v2.ptools.opened') : t('v2.ptools.missing');
+  } catch (_) { st.textContent = t('v2.ptools.off'); }
+});
+// Ctrl+K (or Cmd+K) jumps to the settings search, as the Overview's search box says
+document.addEventListener('keydown', (e) => {
+  if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'k' || !document.documentElement.classList.contains('v2set')) return;
+  e.preventDefault();
+  if ($('overview')?.classList.contains('on')) location.hash = '#pages';
+  setTimeout(() => { const f = $('idxFilter'); f?.focus(); f?.select(); }, 0);
+});
+
 // plan v2: with the new look, a visit with no address lands on the Overview (decided once the settings are read)
 const v2NoHash = !location.hash;
 let v2Landed = false;

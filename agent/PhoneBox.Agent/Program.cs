@@ -196,6 +196,7 @@ AddMonitor<OctoPrintMonitor>(builder.Services);
 AddMonitor<WebsiteMonitor>(builder.Services);
 AddMonitor<CloudUsage>(builder.Services);
 builder.Services.AddHostedService<DailyBackup>();
+builder.Services.AddHostedService<AwayNotifier>();
 builder.Services.AddSingleton<AssistantSpend>(_ => new AssistantSpend());
 builder.Services.AddSingleton<Assistant>();
 builder.Services.AddSingleton<V2Data>();
@@ -1067,6 +1068,12 @@ app.MapPost("/api/assistant/ask", (string? text, Assistant a, ConfigStore cfg) =
 app.MapPost("/api/assistant/clear", (Assistant a) => { a.Clear(); return Results.Ok(new { ok = true }); });
 // plan v2: a reply the user confirmed on the phone for one Claude Code session (Feature switches › Claude Code sessions by
 // voice). Text for Claude Code by design, like claude.replyOnStop: it runs under that session's permission mode.
+// plan v2: a new Claude Code session the user confirmed on the phone (the assistant proposed it with [[NEWSESSION]])
+app.MapPost("/api/assistant/start", (string? project, string? text, Assistant a, ConfigStore cfg) =>
+{
+    if (!cfg.Get().ShowAssistant()) return Results.Json(new { error = "Put an Assistant widget on a page first" }, statusCode: 403);
+    return a.StartSession(project ?? "", text ?? "") ? Results.Ok(new { ok = true }) : Results.Json(new { error = "not started" }, statusCode: 409);
+});
 app.MapPost("/api/assistant/reply", (string? session, string? text, Assistant a, ConfigStore cfg) =>
 {
     if (!cfg.Get().ShowAssistant()) return Results.Json(new { error = "Put an Assistant widget on a page first" }, statusCode: 403);

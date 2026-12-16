@@ -1,7 +1,8 @@
-import { api, bridge, cfg, curPage, h, haptic, icon, online, pages, t } from '../main.js';
+import { api, approvals, bridge, cfg, curPage, decide, h, haptic, icon, online, pages, t } from '../main.js';
 import { W } from '../registry.js';
 import { dictationErrors, dictationSessions } from './dictation-session.js';
 import { addReminder } from './v2.js';
+import { localAnswer, voiceVerdict } from './v2-voice.js';
 
 // ---------------------------------------------------------------- Assistant (hasan6961239 fork)
 // A chat with Claude from the panel. The agent answers (Assistant.cs) with Claude Code on the computer (the user's own
@@ -124,6 +125,7 @@ W.assistant = {
     let local = [], localBusy = false, localId = 1e12;
     const away = () => online === false && feature('assistantApi') && (state?.backend === 'auto' || state?.backend === 'api' || !state);
     const spoken = new Set();
+    const startsDone = new Set(); // proposed new sessions answered here (started or not)
     const render = () => {
       const key = JSON.stringify(state);
       if (key === last) return;
@@ -143,6 +145,14 @@ W.assistant = {
           yes.onclick = () => { m.replyDone = true; api('/assistant/reply?session=' + encodeURIComponent(m.reply.sessionId) + '&text=' + encodeURIComponent(m.reply.text), 'POST', 8000).then(() => speak(t('v2.assist.sent', { session: m.reply.session })), () => {}); last = ''; render(); };
           no.onclick = () => { m.replyDone = true; last = ''; render(); };
           extra.push(h('div', 'as-reply', h('div', '', t('v2.assist.replyTo', { session: m.reply.session }), ' «' + m.reply.text + '»'), h('div', 'as-switch', yes, no)));
+        }
+        // plan v2: a new Claude Code session the assistant proposed starts only once confirmed here
+        if (m.start && !startsDone.has(m.id)) {
+          const yes = h('button', 'as-pill on', t('v2.assist.startYes'));
+          const no = h('button', 'as-pill', t('v2.assist.cancel'));
+          yes.onclick = () => { startsDone.add(m.id); api('/assistant/start?project=' + encodeURIComponent(m.start.project) + '&text=' + encodeURIComponent(m.start.text), 'POST', 8000).then(() => speak(t('v2.assist.started', { project: m.start.project })), () => {}); last = ''; render(); };
+          no.onclick = () => { startsDone.add(m.id); last = ''; render(); };
+          extra.push(h('div', 'as-reply', h('div', '', t('v2.assist.startAsk', { project: m.start.project }), ' «' + m.start.text + '»'), h('div', 'as-switch', yes, no)));
         }
         return h('div', 'as-msg ' + (m.role === 'user' ? 'as-me' : 'as-ai') + (m.error ? ' as-err' : '') + (m.phone ? ' as-phone' : ''), m.text, ...extra);
       });
@@ -181,6 +191,15 @@ W.assistant = {
       if (!text) return;
       haptic?.();
       input.value = '';
+      // plan v2: "allow" / "deny" answers an open approval; the time, date, next prayer and weather are answered here
+      const verdict = approvals.length ? voiceVerdict(text) : null;
+      const quick = verdict ? t(verdict === 'allow' ? 'v2.voice.allowed' : 'v2.voice.denied') : localAnswer(text);
+      if (quick) {
+        local.push({ id: localId++, role: 'user', text }, { id: localId++, role: 'assistant', text: quick, phone: true });
+        last = ''; render();
+        if (verdict) decide(verdict);
+        return;
+      }
       if (away()) {
         // the computer is away: the phone answers (a question about the time needs no one)
         local.push({ id: localId++, role: 'user', text });

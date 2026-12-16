@@ -8,7 +8,10 @@ namespace PhoneBox.Agent;
 
 /// <summary>One line of the assistant conversation shown on the phone.</summary>
 public sealed record AssistantMessage(long Id, string Role, string Text, long At, AssistantAlarm? Alarm = null, bool Error = false,
-    AssistantTimer? Timer = null, AssistantReply? Reply = null);
+    AssistantTimer? Timer = null, AssistantReply? Reply = null, AssistantStart? Start = null);
+
+/// <summary>A new Claude Code session the user asked for by voice (plan v2): it starts only once they confirm on the phone.</summary>
+public sealed record AssistantStart(string Project, string Text);
 
 /// <summary>A reminder in some minutes (plan v2): the phone starts a timer with this label in its Clock app.</summary>
 public sealed record AssistantTimer(int Minutes, string Label);
@@ -55,12 +58,16 @@ public sealed class Assistant(ConfigStore config, ILogger<Assistant> log, Assist
     internal const string LaptopInstruction =
         "When the user asks to lock the computer, mute it or turn its screens off, add one line at the very end: " +
         "[[LAPTOP lock]], [[LAPTOP mute]] or [[LAPTOP screen-off]].";
+    internal const string NewSessionInstruction =
+        "When the user asks to start a new Claude Code session in one of their projects, do not claim it started: add one " +
+        "line at the very end: [[NEWSESSION project name | the first instruction for it]], and say it waits for their confirmation.";
     internal const string TranslateInstruction =
         "When the user asks for a translation, give only the translation, in the other language (Arabic and English).";
 
     private static readonly Regex NoteLine = new(@"\[\[NOTE\s+([^\]]{1,2000})\]\]", RegexOptions.CultureInvariant);
     private static readonly Regex LaptopLine = new(@"\[\[LAPTOP\s+(lock|mute|screen-off)\s*\]\]", RegexOptions.CultureInvariant);
     private static readonly Regex TimerLine = new(@"\[\[TIMER\s+(\d{1,4})\s*([^\]]*)\]\]", RegexOptions.CultureInvariant);
+    private static readonly Regex StartLine = new(@"\[\[NEWSESSION\s+([^|\]]{1,80})\|\s*([^\]]{1,2000})\]\]", RegexOptions.CultureInvariant);
     private static readonly Regex ReplyLine = new(@"\[\[REPLY\s+([\w\-]{1,80})\s+([^\]]{1,2000})\]\]", RegexOptions.CultureInvariant);
 
     private static readonly Regex AlarmLine = new(@"\[\[ALARM\s+(\d{1,2}):(\d{2})\s*([^\]]*)\]\]", RegexOptions.CultureInvariant);
@@ -112,8 +119,9 @@ public sealed class Assistant(ConfigStore config, ILogger<Assistant> log, Assist
                 var (clean, alarm) = TakeAlarm(reply);
                 (clean, var timer) = TakeTimer(clean);
                 (clean, var sessionReply) = TakeReply(clean, KnownSessions());
+                (clean, var start) = TakeStart(clean, ProjectFolders());
                 clean = DoActions(clean);
-                Add("assistant", clean, alarm, timer: timer, reply: sessionReply);
+                Add("assistant", clean, alarm, timer: timer, reply: sessionReply, start: start);
             }
             catch (Exception e)
             {
@@ -125,11 +133,11 @@ public sealed class Assistant(ConfigStore config, ILogger<Assistant> log, Assist
         return true;
     }
 
-    private void Add(string role, string text, AssistantAlarm? alarm = null, bool error = false, AssistantTimer? timer = null, AssistantReply? reply = null)
+    private void Add(string role, string text, AssistantAlarm? alarm = null, bool error = false, AssistantTimer? timer = null, AssistantReply? reply = null, AssistantStart? start = null)
     {
         lock (_gate)
         {
-            _messages.Add(new AssistantMessage(_nextId++, role, text, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), alarm, error, timer, reply));
+            _messages.Add(new AssistantMessage(_nextId++, role, text, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), alarm, error, timer, reply, start));
             if (_messages.Count > 40) _messages.RemoveRange(0, _messages.Count - 40);
         }
     }
@@ -159,6 +167,61 @@ public sealed class Assistant(ConfigStore config, ILogger<Assistant> log, Assist
     }
 
     /// <summary>The reply without its session-reply line, and that reply when it names a session this computer has.</summary>
+    /// <summary>The project folders the user listed (Settings › Data for the new widgets), by their folder name.</summary>
+    internal IReadOnlyDictionary<string, string> ProjectFolders()
+    {
+        var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var p in config.Get().Cloud.Projects ?? [])
+        {
+            var full = Environment.ExpandEnvironmentVariables(p.Trim());
+            var name = Path.GetFileName(full.TrimEnd('/', '\\'));
+            if (name.Length > 0 && Directory.Exists(full)) d.TryAdd(name, full);
+        }
+        return d;
+    }
+
+    /// <summary>A [[NEWSESSION project | text]] line for a known project; the reply without the line.</summary>
+    internal static (string Text, AssistantStart? Start) TakeStart(string reply, IReadOnlyDictionary<string, string> projects)
+    {
+        var m = StartLine.Match(reply ?? "");
+        if (!m.Success) return (reply ?? "", null);
+        var text = StartLine.Replace(reply!, "").Trim();
+        var project = MatchProject(m.Groups[1].Value.Trim(), projects);
+        return project is null ? (text, null) : (text, new AssistantStart(project, m.Groups[2].Value.Trim()));
+    }
+
+    /// <summary>The project a spoken name means: the same name, else the one whose name contains it (or the other way).</summary>
+    internal static string? MatchProject(string said, IReadOnlyDictionary<string, string> projects)
+    {
+        if (projects.ContainsKey(said)) return projects.Keys.First(k => string.Equals(k, said, StringComparison.OrdinalIgnoreCase));
+        var norm = (string x) => new string(x.ToLowerInvariant().Where(char.IsLetterOrDigit).ToArray());
+        var s = norm(said);
+        if (s.Length == 0) return null;
+        return projects.Keys.FirstOrDefault(k => norm(k).Contains(s) || s.Contains(norm(k)));
+    }
+
+    /// <summary>Starts Claude Code in a new terminal window in the project's folder with the first instruction, once the
+    /// user confirmed it on the phone (plan v2, Feature switches › New Claude Code session by voice).</summary>
+    public bool StartSession(string project, string text)
+    {
+        text = (text ?? "").ReplaceLineEndings(" ").Replace("\"", "'").Trim();
+        if (text.Length is 0 or > 2000 || !config.Get().Feature("voiceNewSession")) return false;
+        var folders = ProjectFolders();
+        var name = MatchProject(project ?? "", folders);
+        var exe = FindClaude();
+        if (name is null || exe is null) return false;
+        var folder = folders[name];
+        try
+        {
+            System.Diagnostics.ProcessStartInfo psi = OperatingSystem.IsWindows()
+                ? new("cmd.exe", $"/c start \"Claude {name}\" /D \"{folder}\" \"{exe}\" \"{text}\"") { UseShellExecute = false, CreateNoWindow = true }
+                : new("x-terminal-emulator", $"-e \"{exe}\" \"{text}\"") { WorkingDirectory = folder, UseShellExecute = false };
+            System.Diagnostics.Process.Start(psi)?.Dispose();
+            return true;
+        }
+        catch (Exception e) { log.LogWarning("Assistant new session: {Message}", e.Message); return false; }
+    }
+
     internal static (string Text, AssistantReply? Reply) TakeReply(string reply, IReadOnlyDictionary<string, string> known)
     {
         var m = ReplyLine.Match(reply ?? "");
@@ -211,6 +274,8 @@ public sealed class Assistant(ConfigStore config, ILogger<Assistant> log, Assist
         if (cfg.Feature("voiceNotes")) sb.Append(' ').Append(NotesInstruction);
         if (cfg.Feature("voiceLaptop")) sb.Append(' ').Append(LaptopInstruction);
         if (cfg.Feature("translate")) sb.Append(' ').Append(TranslateInstruction);
+        if (cfg.Feature("voiceNewSession") && ProjectFolders().Count > 0)
+            sb.Append(' ').Append(NewSessionInstruction).Append(" The projects: ").Append(string.Join(", ", ProjectFolders().Keys)).Append('.');
         var sessionsBlock = SessionsContext();
         if (sessionsBlock.Length > 0) sb.Append("\n\n").Append(sessionsBlock);
         return sb.ToString();

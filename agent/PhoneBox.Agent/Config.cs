@@ -526,6 +526,14 @@ public sealed class DisplayConfig
     public bool ApprovalBilingual { get; set; } = true;
     /// <summary>Arabic letters in IBM Plex Sans Arabic, bundled with the app (on unless turned off); off uses the device's font.</summary>
     public bool ArabicFont { get; set; } = true;
+    /// <summary>Plan v2: how readily the phone hears "Ya Claude" (0 = only up close, 1 = from across the room; 0.5 by default).</summary>
+    public double WakeSensitivity { get; set; } = 0.5;
+    /// <summary>Plan v2 bedside mode: seconds without the computer before the bedside view comes up (10 to 600).</summary>
+    public int BedsideAwaySec { get; set; } = 30;
+    /// <summary>Plan v2 bedside mode: what the phone shows while the laptop is locked: "clock" (the bedside view) or "off" (the screen goes dark).</summary>
+    public string BedsideLocked { get; set; } = "clock";
+    /// <summary>Plan v2 bedside mode: the view it opens on, "clock" or "sky" (weather and prayer).</summary>
+    public string BedsideStart { get; set; } = "clock";
     /// <summary>Play a chime when a notification arrives, at the finish sound's volume. A notification's own "sound" wins.</summary>
     [JsonConverter(typeof(OptInBoolJsonConverter))]
     public bool NotifySound { get; set; }
@@ -2103,6 +2111,11 @@ public sealed partial class ConfigStore(string path)
         c.Cloud = CloudUsageConfig.Normalized(c.Cloud);
         c.Assistant = AssistantConfig.Normalized(c.Assistant);
         c.Features = FeatureSwitches.Normalize(c.Features);
+        // plan v2 display settings: kept inside their ranges and names
+        c.Display.WakeSensitivity = double.IsFinite(c.Display.WakeSensitivity) ? Math.Clamp(c.Display.WakeSensitivity, 0, 1) : 0.5;
+        c.Display.BedsideAwaySec = Math.Clamp(c.Display.BedsideAwaySec <= 0 ? 30 : c.Display.BedsideAwaySec, 10, 600);
+        c.Display.BedsideLocked = c.Display.BedsideLocked == "off" ? "off" : "clock";
+        c.Display.BedsideStart = c.Display.BedsideStart == "sky" ? "sky" : "clock";
         c.ComputerTime = ComputerTimeConfig.Normalized(c.ComputerTime);
         c.PhoneMic ??= new();
         var mic = c.PhoneMic;
@@ -3143,6 +3156,8 @@ public sealed class CloudUsageConfig
     public string? KumaUrl { get; set; }
     /// <summary>Plan v2 widgets: a football-data.org key (write-only).</summary>
     public string? FootballToken { get; set; }
+    /// <summary>Plan v2: the ntfy topic for notifications away from home (https://ntfy.sh/your-topic).</summary>
+    public string? NtfyUrl { get; set; }
 
     internal static CloudUsageConfig Normalized(CloudUsageConfig? c)
     {
@@ -3156,6 +3171,7 @@ public sealed class CloudUsageConfig
         c.GithubToken = Clean(c.GithubToken);
         c.KumaUrl = Clean(c.KumaUrl);
         c.FootballToken = Clean(c.FootballToken);
+        c.NtfyUrl = Clean(c.NtfyUrl);
         c.Projects = (c.Projects ?? []).Select(x => x?.Trim() ?? "").Where(x => x.Length > 0).Distinct().Take(20).ToList();
         c.Domains = (c.Domains ?? []).Select(x => x?.Trim() ?? "").Where(x => x.Length > 0).Distinct().Take(20).ToList();
         c.CloudflareDailyRequests = Math.Clamp(c.CloudflareDailyRequests <= 0 ? 100_000 : c.CloudflareDailyRequests, 1, 1_000_000_000);

@@ -146,3 +146,37 @@ public class DailyBackupTests
         finally { Directory.Delete(dir, true); }
     }
 }
+
+// Plan v2 additions on the agent: the new session proposal, the ntfy address and the new display settings.
+public class V2AgentAdditionsTests
+{
+    private static readonly Dictionary<string, string> Projects = new(StringComparer.OrdinalIgnoreCase)
+    { ["shop-site"] = "/p/shop-site", ["phonebox"] = "/p/phonebox" };
+
+    [Fact]
+    public void ASpokenProjectNameFindsItsFolder()
+    {
+        Assert.Equal("shop-site", Assistant.MatchProject("Shop Site", Projects));
+        Assert.Equal("phonebox", Assistant.MatchProject("PHONEBOX", Projects));
+        Assert.Null(Assistant.MatchProject("garden", Projects));
+    }
+
+    [Fact]
+    public void ANewSessionLineIsTakenOutAndKeptForConfirmation()
+    {
+        var (text, start) = Assistant.TakeStart("OK, waiting for you. [[NEWSESSION shop | fix the cart total]]", Projects);
+        Assert.Equal("OK, waiting for you.", text);
+        Assert.Equal("shop-site", start!.Project);
+        Assert.Equal("fix the cart total", start.Text);
+        Assert.Null(Assistant.TakeStart("[[NEWSESSION nowhere | x]]", Projects).Start);
+    }
+
+    [Theory]
+    [InlineData("https://ntfy.sh/my-secret-topic", "https://ntfy.sh/my-secret-topic")]
+    [InlineData("https://ntfy.example.org/topic?x=1", "https://ntfy.example.org/topic")]
+    [InlineData("http://ntfy.sh/topic", null)]
+    [InlineData("https://ntfy.sh/", null)]
+    [InlineData("https://ntfy.sh/a/b", null)]
+    [InlineData("", null)]
+    public void OnlyAnHttpsTopicAddressIsUsed(string url, string? expected) => Assert.Equal(expected, AwayNotifier.NtfyUrl(url));
+}

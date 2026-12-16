@@ -55,6 +55,7 @@
     <string name="bridge_access_idle">已允許通知存取權，但 Android 尚未啟動監聽服務。請再次開啟此畫面，或檢查 PhoneBox 的電池設定。</string>
     <string name="no_clock_app">找不到時鐘 App</string>
     <string name="safe_graphics_on">PhoneBox 在 15 分鐘內當機了兩次，可能是這支手機的圖形驅動程式所致。現已改用安全圖形（無模糊與玻璃效果）。你可以在頁面總覽的「圖形」中變更。</string>
+    <string name="prayer_channel">禮拜提醒</string>
     <string name="wake_channel">喚醒詞</string>
     <string name="wake_listening">正在等待「Ya Claude」</string>
 </resources>

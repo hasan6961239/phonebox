@@ -1025,3 +1025,31 @@ W['lb-phone-alarms'] = {
 // (after main.js has finished loading: this module is imported while main.js is still evaluating)
 setTimeout(() => { if (store.get('v2-guest', false) === true && feature('guestMode')) document.body.classList.add('v2-guest'); }, 0);
 void dictationErrors;
+
+// ---------------------------------------------------------------- the call to prayer with the app closed (م-18)
+// Feature switches › Call to prayer with the app closed: the next prayer times (today and tomorrow) go to the app's own
+// alarms every hour, so the notification comes even when PhoneBox is closed. Off clears them once.
+let prayerSent = '';
+function syncPrayerAlarms() {
+  if (!bridge?.setPrayerAlarms) return;
+  const on = feature('adhanClosed');
+  const c = on ? coords() : null;
+  let list = [];
+  if (c) {
+    const now = new Date();
+    for (let d = 0; d < 2; d++) {
+      const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, 12);
+      const times = computePrayerTimes(day, c.lat, c.lon, { method: 'egypt' }) || {};
+      for (const key of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']) {
+        const at = times[key] instanceof Date ? times[key].getTime() : Number(times[key]);
+        if (Number.isFinite(at) && at > Date.now()) list.push({ at, name: tp(PRAYER_NAMES[key]), text: t('v2.w.prayerNow', { name: tp(PRAYER_NAMES[key]) }) });
+      }
+    }
+    list = list.sort((a, b) => a.at - b.at).slice(0, 6);
+  }
+  const json = JSON.stringify(list);
+  if (json === prayerSent) return;
+  prayerSent = json;
+  try { bridge.setPrayerAlarms(json); } catch (_) {}
+}
+setTimeout(() => { syncPrayerAlarms(); setInterval(syncPrayerAlarms, 3_600_000); }, 5000);

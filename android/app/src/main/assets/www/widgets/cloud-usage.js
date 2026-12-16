@@ -43,15 +43,21 @@ W['cloud-usage'] = {
       if (!d || (!d.cloudflare && !d.netlify)) { body.replaceChildren(h('div', 'empty', t('w.cloud.noToken'))); return; }
       const services = Array.isArray(d.services) ? d.services : [];
       if (!services.length) { body.replaceChildren(h('div', 'empty', t('w.loading'))); return; }
+      // plan v2: when the reading was taken, so the last numbers can stay on screen while the laptop is away
+      const at = Math.max(0, ...services.map((s) => s.updatedAt || 0));
       body.replaceChildren(...services.map((s) => h('div', 'cu-svc cu-' + s.id,
         h('div', 'cu-name', s.name, s.account ? h('span', 'cu-acct', s.account) : null),
-        ...(s.error ? [h('div', 'cu-err', s.error)] : (s.meters || []).map(meter)))));
+        ...(s.error ? [h('div', 'cu-err', s.error)] : (s.meters || []).map(meter)))),
+        ...(at ? [h('div', 'cu-sub cu-updated', t('v2.w.updated', { time: when(at) }))] : []));
       for (const el of body.querySelectorAll('.cu-meter')) {
         const pct = el.querySelector('.cu-pct').textContent;
         el.querySelector('.cu-bar i').style.width = pct;
       }
     };
-    const load = () => api('/cloud-usage', 'GET', 8000).then(render, () => {});
+    // the last answer is kept on the phone and shown while the computer cannot be reached
+    const load = () => api('/cloud-usage', 'GET', 8000).then((d) => { try { localStorage.setItem('pb-cloud-last', JSON.stringify(d)); } catch (_) {} render(d); }, () => {
+      try { const kept = JSON.parse(localStorage.getItem('pb-cloud-last') || 'null'); if (kept) render(kept); } catch (_) {}
+    });
     load();
     return {
       tick() { if (Date.now() >= next) { next = Date.now() + 60_000; load(); } },

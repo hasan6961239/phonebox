@@ -4,7 +4,7 @@
 //    time it is asked for and kept there (a hash in localStorage); it is a guard against a passer-by, not a lock.
 //  - Usage alerts (Feature switches › Usage alerts at 80 % and 95 %): a chime and a spoken line when a Claude limit
 //    crosses 80 % or 95 %, with the time until it resets; once per limit and window.
-import { D, bridge, cfg, chime, h, t } from './main.js';
+import { D, api, bridge, cfg, chime, h, online, t } from './main.js';
 
 const feature = (id) => window.pbFeature?.(cfg, id) === true;
 const PIN_KEY = 'pb-v2-pin';
@@ -93,4 +93,58 @@ export function checkUsageAlerts() {
     try { bridge?.speakHaVoice?.(line, document.documentElement.lang || ''); } catch (_) {}
     window.dispatchEvent(new CustomEvent('pb-usage-alert', { detail: line }));
   }
+}
+
+// ---------------------------------------------------------------- cloud alerts (Feature switches › Cloud alerts)
+// Cloudflare requests and Netlify build minutes at 80 % and 95 % of their limit: the same chime and spoken line, once per
+// meter and period. Read from the agent's last reading every 10 minutes while the computer is there.
+const CLOUD_KEY = 'pb-v2-cloud-alerts';
+let cloudNext = 0, cloudFirst = true;
+/** The alerts due for these services' meters, as dueAlerts does for Claude's limits. */
+export function dueCloudAlerts(services, seen, levels = [95, 80]) {
+  const due = [];
+  for (const svc of services || []) for (const m of svc.meters || []) {
+    if (!(m.limit > 0) || m.kind === 'sites') continue;
+    const pct = (m.used / m.limit) * 100;
+    const level = levels.find((x) => pct >= x);
+    if (!level) continue;
+    const key = `${svc.id}|${m.kind}|${level}|${m.resetsAt || ''}`;
+    if (seen[key]) continue;
+    for (const lower of levels.filter((x) => x < level)) seen[`${svc.id}|${m.kind}|${lower}|${m.resetsAt || ''}`] = 1;
+    seen[key] = 1;
+    due.push({ name: svc.name, kind: m.kind, level });
+  }
+  return due;
+}
+export async function checkCloudAlerts() {
+  if (!feature('cloudAlerts') || online === false || Date.now() < cloudNext) return;
+  cloudNext = Date.now() + 10 * 60_000;
+  let d;
+  try { d = await api('/cloud-usage', 'GET', 8000); } catch (_) { return; }
+  let seen = {};
+  try { seen = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}'); } catch (_) {}
+  const due = dueCloudAlerts(d?.services, seen);
+  try { localStorage.setItem(CLOUD_KEY, JSON.stringify(Object.fromEntries(Object.entries(seen).slice(-60)))); } catch (_) {}
+  if (cloudFirst) { cloudFirst = false; return; }
+  for (const a of due) {
+    const line = t('v2.cloud.alert', { name: a.name, what: t(a.kind === 'build-minutes' ? 'v2.ov.cloud.minutes' : 'v2.ov.cloud.requests'), level: a.level });
+    try { chime(0.8, true); } catch (_) {}
+    try { bridge?.speakHaVoice?.(line, document.documentElement.lang || ''); } catch (_) {}
+    window.dispatchEvent(new CustomEvent('pb-usage-alert', { detail: line }));
+  }
+}
+
+// ---------------------------------------------------------------- battery heat (Feature switches › Battery heat alert)
+// A phone that lives on its charger by the bed: above 42 °C while charging, a chime and a line, at most once an hour.
+let heatAt = 0, heatNext = 0;
+export function checkBatteryHeat() {
+  if (!feature('batteryHeat') || !bridge?.battery || Date.now() < heatNext) return;
+  heatNext = Date.now() + 60_000;
+  let b;
+  try { b = JSON.parse(bridge.battery() || '{}'); } catch (_) { return; }
+  if (!b || !b.plugged || !(b.temp >= 42) || Date.now() - heatAt < 3_600_000) return;
+  heatAt = Date.now();
+  const line = t('v2.heat.alert', { temp: Math.round(b.temp) });
+  try { chime(0.8, true); } catch (_) {}
+  window.dispatchEvent(new CustomEvent('pb-usage-alert', { detail: line }));
 }

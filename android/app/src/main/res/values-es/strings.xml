@@ -55,6 +55,7 @@
     <string name="bridge_access_idle">Se permite el acceso a las notificaciones, pero Android aún no ha iniciado el receptor. Abre esta pantalla de nuevo o revisa el ajuste de batería de PhoneBox.</string>
     <string name="no_clock_app">No se encontró ninguna app de reloj</string>
     <string name="safe_graphics_on">PhoneBox se cerró por error dos veces en 15 minutos, probablemente por el controlador gráfico de este teléfono. Ahora usa gráficos seguros (sin desenfoque ni efectos de cristal). Puedes cambiarlo en Gráficos, en la vista general de páginas.</string>
+    <string name="prayer_channel">Llamada a la oración</string>
     <string name="wake_channel">Palabra de activación</string>
     <string name="wake_listening">Escuchando «Ya Claude»</string>
 </resources>

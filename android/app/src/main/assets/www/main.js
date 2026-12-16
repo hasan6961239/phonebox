@@ -26,7 +26,7 @@ import './widgets/lyrics.js';
 import './widgets/clipboard.js';
 import './widgets/prayer-times.js';
 import './widgets/v2.js';
-import { RISKY, checkUsageAlerts, pinOk } from './v2-guards.js';
+import { RISKY, checkBatteryHeat, checkCloudAlerts, checkUsageAlerts, pinOk } from './v2-guards.js';
 import { updateBedside, bedsideWantsWeather, bedsideShown, trackPower, trackNight } from './bedside.js';
 import './widgets/slack.js';
 import './widgets/trello.js';
@@ -94,7 +94,7 @@ export const $ = (id) => document.getElementById(id);
 // The native bridge (window.Android) is in every frame, sandboxed widgets included, so each call carries a key that only
 // the panel's own frames receive (MainActivity.bridgeKey). This wrapper adds it.
 const BRIDGE = ['battery', 'buzz', 'buzzAtStrength', 'haptic', 'is24Hour', 'pcs', 'connectionSettings', 'selectPc', 'forgetPc', 'setPcLook', 'setBrightness', 'setHomeScreen', 'setOrientation',
-  'setPinned', 'setVolumeKeys', 'graphics', 'setGraphics', 'setStandby', 'setHostLocked', 'setLanguage', 'transport', 'sensors', 'version', 'canListen', 'listen', 'stopListening', 'cancelListening', 'trackpad', 'canWake', 'wakePc', 'openBridge', 'openPhoneMedia', 'phoneMedia', 'phoneMediaArt', 'phoneMediaControl', 'phoneQueue', 'phoneQueuePlay', 'phoneAudio', 'phoneVolume', 'phoneMute', 'openGitHubPullRequest', 'nextAlarm', 'openAlarms', 'setTorch', 'setApprovalWatch', 'setClockTimer', 'setWakeWord',
+  'setPinned', 'setVolumeKeys', 'graphics', 'setGraphics', 'setStandby', 'setHostLocked', 'setLanguage', 'transport', 'sensors', 'version', 'canListen', 'listen', 'stopListening', 'cancelListening', 'trackpad', 'canWake', 'wakePc', 'openBridge', 'openPhoneMedia', 'phoneMedia', 'phoneMediaArt', 'phoneMediaControl', 'phoneQueue', 'phoneQueuePlay', 'phoneAudio', 'phoneVolume', 'phoneMute', 'openGitHubPullRequest', 'nextAlarm', 'openAlarms', 'setTorch', 'setApprovalWatch', 'setClockTimer', 'setWakeWord', 'setPrayerAlarms', 'setBootStart',
   'phoneApps', 'launchApp', 'updateApp', 'postHaVoice', 'cancelHaVoice', 'speakHaVoice', 'stopHaVoice', 'setClockAlarm', 'systemTheme', 'pluginRecovery'];
 export const bridge = typeof Android === 'undefined' ? null : Object.fromEntries(BRIDGE.filter((m) => typeof Android[m] === 'function')
   .map((m) => [m, (...args) => Android[m](window.__phoneboxKey || '', ...args)]));
@@ -4458,7 +4458,7 @@ export function tick() {
   }
   applyBurnIn();
   // Bedside mode (plan v2): the clock and the weather take over while the computer is locked or away
-  if (!PREVIEW) { updateBedside(now); trackPower(); trackNight(now); }
+  if (!PREVIEW) { updateBedside(now); trackPower(); trackNight(now); checkCloudAlerts(); checkBatteryHeat(); }
   document.body.classList.toggle('controls-top', (cfg.display?.controlsTop === true && !controlsSide()) || v2Nav() === 'pills');
   applyPageBar();
   if (!nightOn) { emit('tick'); updatePhotoBg(); }
@@ -4682,7 +4682,8 @@ export function applyDisplay() {
   document.body.classList.toggle('v2-approval', !!window.pbFeature?.(cfg, 'fullscreenApproval'));
   try { bridge?.setApprovalWatch?.(!!window.pbFeature?.(cfg, 'approvalOverApps')); } catch (_) {}
   // plan v2 wake word: the phone listens for "Ya Claude" / "Hey Claude" offline (WakeWordService) while the switch is on
-  try { bridge?.setWakeWord?.(!!window.pbFeature?.(cfg, 'wakeWord'), Math.min(1, Math.max(0, +(cfg.assistant?.wakeSensitivity ?? 0.5)))); } catch (_) {}
+  try { bridge?.setBootStart?.(!!window.pbFeature?.(cfg, 'bootStart')); } catch (_) {} // plan v2: back to the panel after a power cut
+  try { bridge?.setWakeWord?.(!!window.pbFeature?.(cfg, 'wakeWord'), Math.min(1, Math.max(0, +(cfg.display?.wakeSensitivity ?? 0.5)))); } catch (_) {}
   const theme = applyTheme();
   applyEInk(d.eInk === true);
   // the default teal accent was picked for the default look; the instrument theme keeps its signal orange unless the

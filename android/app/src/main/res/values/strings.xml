@@ -62,6 +62,7 @@
     <string name="bridge_send_unknown">No answer from the Mac: the text may have arrived. Check on the Mac before sending it again.</string>
     <string name="no_clock_app">No clock app found</string>
     <!-- plan v2 wake word (WakeWordService) -->
+    <string name="prayer_channel">Call to prayer</string>
     <string name="wake_channel">Wake word</string>
     <string name="wake_listening">Listening for “Ya Claude”</string>
     <!-- Shown once when PhoneBox switches to safe graphics by itself after crashes of the phone's graphics driver (SafeGraphics). -->

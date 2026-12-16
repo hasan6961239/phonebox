@@ -395,6 +395,60 @@ window.PB_FEATURES = {
    "group": "phone",
    "def": true,
    "cat": ""
+  },
+  {
+   "id": "voiceLocal",
+   "group": "voice",
+   "def": true,
+   "cat": ""
+  },
+  {
+   "id": "voiceApprove",
+   "group": "voice",
+   "def": true,
+   "cat": ""
+  },
+  {
+   "id": "voiceNewSession",
+   "group": "voice",
+   "def": true,
+   "cat": "م-10"
+  },
+  {
+   "id": "cloudAlerts",
+   "group": "work",
+   "def": true,
+   "cat": ""
+  },
+  {
+   "id": "awayNotify",
+   "group": "work",
+   "def": false,
+   "cat": "م-25"
+  },
+  {
+   "id": "adhanClosed",
+   "group": "faith",
+   "def": false,
+   "cat": "م-18"
+  },
+  {
+   "id": "scrcpy",
+   "group": "phone",
+   "def": true,
+   "cat": "م-36"
+  },
+  {
+   "id": "bootStart",
+   "group": "look",
+   "def": true,
+   "cat": ""
+  },
+  {
+   "id": "batteryHeat",
+   "group": "look",
+   "def": true,
+   "cat": ""
   }
  ],
  "widgets": {

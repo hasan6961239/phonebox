@@ -70,5 +70,14 @@ public static partial class FeatureSwitches
         ["qrCode"] = true,
         ["football"] = true,
         ["phoneAlarms"] = true,
+        ["voiceLocal"] = true,
+        ["voiceApprove"] = true,
+        ["voiceNewSession"] = true,
+        ["cloudAlerts"] = true,
+        ["awayNotify"] = false,
+        ["adhanClosed"] = false,
+        ["scrcpy"] = true,
+        ["bootStart"] = true,
+        ["batteryHeat"] = true,
     };
 }

@@ -1630,6 +1630,22 @@ class MainActivity : Activity(), SensorEventListener {
             return true
         }
 
+        /** Plan v2: start the panel after the phone turns on (StandBootReceiver), with its feature switch. */
+        @JavascriptInterface
+        fun setBootStart(key: String, on: Boolean): Boolean {
+            if (!ok(key)) return false
+            StandBootReceiver.setEnabled(applicationContext, on)
+            return true
+        }
+
+        /** Plan v2: the prayer times for the alarms that work with the app closed (PrayerAlarms); "[]" clears them. */
+        @JavascriptInterface
+        fun setPrayerAlarms(key: String, json: String): Boolean {
+            if (!ok(key) || json.length > 4000) return false
+            PrayerAlarms.schedule(applicationContext, json)
+            return true
+        }
+
         /** Plan v2 reminders by voice: a timer of [seconds] in the Clock app (1 second to 24 hours), started without its screen. */
         @JavascriptInterface
         fun setClockTimer(key: String, seconds: Int, label: String): Boolean {

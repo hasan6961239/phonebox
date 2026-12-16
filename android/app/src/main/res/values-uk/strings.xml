@@ -55,6 +55,7 @@
     <string name="bridge_access_idle">Доступ до сповіщень дозволено, але Android ще не запустив слухач. Відкрийте цей екран знову або перевірте налаштування батареї PhoneBox.</string>
     <string name="no_clock_app">Застосунок «Годинник» не знайдено</string>
     <string name="safe_graphics_on">PhoneBox аварійно закрився двічі за 15 хвилин, імовірно через графічний драйвер цього телефона. Тепер використовується безпечна графіка (без розмиття й ефектів скла). Це можна змінити в розділі «Графіка» в огляді сторінок.</string>
+    <string name="prayer_channel">Заклик до молитви</string>
     <string name="wake_channel">Слово активації</string>
     <string name="wake_listening">Чекає на «Ya Claude»</string>
 </resources>

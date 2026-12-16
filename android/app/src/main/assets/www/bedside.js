@@ -7,13 +7,15 @@
 import { $, cfg, D, t, tp, wxDeg, wxText, wxIcon, bridge, online, fmtHM, nightOn, loadWeather } from './main.js';
 import { computePrayerTimes, nextPrayer, resolveCoords } from './widgets/prayer-times.js';
 
-const AWAY_MS = 30_000;
+// how long without the computer before the bedside view comes up (Settings › Modes › Bedside, 30 s by default)
+const awayMs = () => Math.min(600, Math.max(10, Number(cfg.display?.bedsideAwaySec) || 30)) * 1000;
 const PRAYERS = [['fajr', 'Fajr'], ['dhuhr', 'Dhuhr'], ['asr', 'Asr'], ['maghrib', 'Maghrib'], ['isha', 'Isha']];
 let root = null;
 let shown = false;
 let awaySince = 0;
 let lockedSince = 0;
 let drawnMinute = '';
+let peekUntil = 0;
 
 const el = (tag, cls, text) => {
   const e = document.createElement(tag);
@@ -39,6 +41,7 @@ function build() {
     const i = Math.round(Math.abs(views.scrollLeft) / Math.max(1, views.clientWidth));
     pager.querySelectorAll('span').forEach((s, k) => s.classList.toggle('on', k === i));
   }, { passive: true });
+  root.addEventListener('click', () => { if (root.classList.contains('bs-dark')) { peekUntil = Date.now() + 15_000; root.classList.remove('bs-dark'); } });
   document.body.append(root);
 }
 
@@ -157,19 +160,25 @@ export function updateBedside(now = new Date()) {
   const locked = D.state?.sessionLocked === true && online !== false;
   if (online === false) { if (!awaySince) awaySince = Date.now(); } else awaySince = 0;
   if (locked) { if (!lockedSince) lockedSince = Date.now(); } else lockedSince = 0;
-  const away = awaySince && Date.now() - awaySince >= AWAY_MS;
+  const away = awaySince && Date.now() - awaySince >= awayMs();
   const want = bedsideOn() && (away || locked);
   if (!want) {
     if (shown) { shown = false; if (root) root.hidden = true; document.body.classList.remove('bedside-on'); }
     return;
   }
   if (!root) build();
+  // "While the laptop is locked: screen off" (Settings › Modes › Bedside): a dark screen; a tap shows the clock for 15 s
+  const dark = locked && !away && cfg.display?.bedsideLocked === 'off' && Date.now() > peekUntil;
+  if (root) root.classList.toggle('bs-dark', dark);
   if (!shown) {
     shown = true;
     drawnMinute = '';
     root.hidden = false;
+    root.classList.toggle('bs-dark', dark);
     document.body.classList.add('bedside-on');
     drawPager();
+    // the view it opens on: the clock, or the weather and prayer times
+    if (cfg.display?.bedsideStart === 'sky') requestAnimationFrame(() => { const v = root.querySelector('.bs-views'); if (v) v.scrollLeft = (document.documentElement.dir === 'rtl' ? -1 : 1) * v.clientWidth; });
     loadWeather(); // the forecast is asked for only while this view is up (PRIVACY.md), from the 14-minute cache if fresh
   }
   const minute = `${now.getHours()}:${now.getMinutes()}|${D.weather ? 1 : 0}|${online}|${locked}`;

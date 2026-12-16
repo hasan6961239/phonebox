@@ -55,6 +55,7 @@
     <string name="bridge_access_idle">Přístup k oznámením je povolen, ale Android ještě nespustil naslouchání. Otevřete tuto obrazovku znovu nebo zkontrolujte nastavení baterie PhoneBoxu.</string>
     <string name="no_clock_app">Nenašla se žádná aplikace hodin</string>
     <string name="safe_graphics_on">PhoneBox spadl dvakrát během 15 minut, pravděpodobně kvůli grafickému ovladači tohoto telefonu. Nyní používá bezpečnou grafiku (bez rozostření a efektů skla). Změnit to můžete v přehledu stránek v části Grafika.</string>
+    <string name="prayer_channel">Volání k modlitbě</string>
     <string name="wake_channel">Probouzecí slovo</string>
     <string name="wake_listening">Poslouchá „Ya Claude“</string>
 </resources>

@@ -49,7 +49,7 @@ public sealed class V2Data(ConfigStore config, SessionMonitor sessions, ILogger<
         ["temp"] = "cleanup", ["git"] = "gitStatus", ["today"] = "todaySummary", ["certs"] = "sslExpiry",
         ["claude-cost"] = "claudeCost", ["claude-steps"] = "claudeSteps", ["apk"] = "apkBuild", ["deploys"] = "deploys",
         ["lan"] = "lanDevices", ["ping"] = "netQuality", ["speed"] = "speedTest", ["traffic"] = "dataUsage",
-        ["screenshot"] = "screenshot", ["kuma"] = "uptimeKuma", ["football"] = "football", ["find-laptop"] = "findPhone", ["notes"] = "voiceNotes",
+        ["screenshot"] = "screenshot", ["kuma"] = "uptimeKuma", ["football"] = "football", ["find-laptop"] = "findPhone", ["notes"] = "voiceNotes", ["scrcpy"] = "scrcpy",
     };
 
     public bool Allowed(string kind) => Features.TryGetValue(kind, out var f) && config.Get().Feature(f);
@@ -109,6 +109,8 @@ public sealed class V2Data(ConfigStore config, SessionMonitor sessions, ILogger<
                 return new { ok = await TakeScreenshot() };
             case ("deploys", "redeploy"):
                 return await Redeploy();
+            case ("scrcpy", "open"):
+                return new { ok = OpenScrcpy() };
             case ("notes", "add"):
                 return new { ok = AddNote(Assistant.NotesFile(), arg) };
             case ("find-laptop", "ring"):
@@ -678,6 +680,19 @@ public sealed class V2Data(ConfigStore config, SessionMonitor sessions, ILogger<
             _ = PowerShell("Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; " +
                 "1..3 | ForEach-Object { [console]::beep(1200,400); [console]::beep(900,400) }; $s.Volume = 100; $s.Speak('PhoneBox')");
         else _ = Run("sh", "-c \"for i in 1 2 3; do printf '\\a'; sleep 0.5; done\"");
+    }
+
+    // ---------------------------------------------------------------- scrcpy
+    /// <summary>Starts scrcpy (Genymobile, Apache-2.0) if it is installed: the phone's screen in a window, with the
+    /// mouse and keyboard. PhoneBox does not ship it; the settings page says where to get it when it is not found.</summary>
+    private static bool OpenScrcpy()
+    {
+        var exe = OperatingSystem.IsWindows() ? "scrcpy.exe" : "scrcpy";
+        var found = (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
+            .Select(d => Path.Combine(d.Trim(), exe)).FirstOrDefault(File.Exists);
+        if (found is null) return false;
+        try { Process.Start(new ProcessStartInfo(found, "--stay-awake") { UseShellExecute = false, CreateNoWindow = true })?.Dispose(); return true; }
+        catch { return false; }
     }
 
     // ---------------------------------------------------------------- voice notes

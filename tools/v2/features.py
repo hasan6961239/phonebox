@@ -349,4 +349,31 @@ FEATURES = [
     ('phoneAlarms', 'phone', True, '', {
         'en': ('Phone alarms', 'Shows the next alarm and opens the Clock app'),
         'ar': ('منبهات الجوال', 'يعرض المنبه الجاي ويفتح تطبيق الساعة')}),
+    ('voiceLocal', 'voice', True, '', {
+        'en': ('Answers on the phone', 'The time, the date, the next prayer and the weather answered at once on the phone, without Claude'),
+        'ar': ('إجابات على الجوال', 'الساعة والتاريخ والصلاة الجاية والطقس يجاوب عليهم الجوال على طول، بدون Claude')}),
+    ('voiceApprove', 'voice', True, '', {
+        'en': ('Approve by voice', 'Saying "allow" or "deny" to the assistant answers the open Claude Code approval'),
+        'ar': ('الموافقة بالصوت', 'لما تقول للمساعد «وافق» ولا «ارفض» يجاوب على طلب الموافقة المفتوح')}),
+    ('voiceNewSession', 'voice', True, 'م-10', {
+        'en': ('New Claude Code session by voice', '"Start a session in the shop project…": it asks first, then opens Claude Code in that folder'),
+        'ar': ('جلسة Claude Code جديدة بالصوت', '«افتح جلسة في مشروع المحل…»: يسألك قبل، وبعدها يفتح Claude Code في مجلده')}),
+    ('cloudAlerts', 'work', True, '', {
+        'en': ('Cloud alerts at 80 % and 95 %', 'A chime when Cloudflare requests or Netlify build minutes reach 80 % and 95 % of the limit'),
+        'ar': ('تنبيه السحابة 80% و95%', 'رنة لما طلبات Cloudflare ولا دقايق Netlify توصل 80% و95% من الحد')}),
+    ('awayNotify', 'work', False, 'م-25', {
+        'en': ('Notifications away from home (ntfy)', 'Sends "Claude finished", approvals and a site that went down to your ntfy topic, so they reach the phone anywhere'),
+        'ar': ('إشعارات وانت برا الدار (ntfy)', 'يبعت «Claude خلص» والموافقات والموقع اللي طاح لموضوع ntfy متاعك، باش يوصلوا للجوال وين ما كنت')}),
+    ('adhanClosed', 'faith', False, 'م-18', {
+        'en': ('Call to prayer with the app closed', 'The phone schedules a notification with sound at each prayer time, even when PhoneBox is closed'),
+        'ar': ('الأذان والتطبيق مسكّر', 'الجوال يحجز إشعار بصوت في وقت كل صلاة، حتى لو PhoneBox مسكّر')}),
+    ('scrcpy', 'phone', True, 'م-36', {
+        'en': ('The phone from the laptop (scrcpy)', 'A button in Settings that opens the phone’s screen on the laptop with scrcpy, when it is installed'),
+        'ar': ('الجوال من اللابتوب (scrcpy)', 'زر في الإعدادات يفتح شاشة الجوال على اللابتوب بـ scrcpy، لو كان متثبت')}),
+    ('bootStart', 'look', True, '', {
+        'en': ('Start after the phone turns on', 'PhoneBox opens by itself after the phone restarts, after a power cut for example'),
+        'ar': ('يفتح وحده لما يشتغل الجوال', 'PhoneBox يفتح وحده بعد ما الجوال يعاود يشتغل، بعد انقطاع الكهرباء مثلًا')}),
+    ('batteryHeat', 'look', True, '', {
+        'en': ('Battery heat alert', 'A chime when the phone gets hotter than 42 °C on its charger'),
+        'ar': ('تنبيه حرارة البطارية', 'رنة لو الجوال سخن فوق 42° وهو على الشاحن')}),
 ]

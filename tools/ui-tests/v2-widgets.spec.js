@@ -90,3 +90,72 @@ test('the picker shows a new widget only while its switch is on, and hides the u
   await expect(page.locator('#palette .pal[data-type="lb-sleep-sounds"]')).toHaveCount(1);
   await expect(page.locator('#palette .pal[data-type="mqtt"]')).toHaveCount(1);
 });
+
+test('the assistant answers the time and the prayer on the phone, and "allow" answers an approval', async ({ page }) => {
+  await page.goto('/panel/');
+  const out = await page.evaluate(async () => {
+    const v = await import('/panel/widgets/v2-voice.js');
+    const g = await import('/panel/v2-guards.js');
+    const main = await import('/panel/main.js');
+    main.cfg.features = { ...(main.cfg.features || {}), voiceLocal: true, voiceApprove: true };
+    main.cfg.weather = { ...(main.cfg.weather || {}), city: 'Misrata', lat: 32.37, lon: 15.09 };
+    const seen = {};
+    return {
+      time: v.localAnswer('قداش الساعة؟', new Date(2026, 11, 16, 9, 5)),
+      prayer: v.localAnswer('امتى المغرب', new Date(2026, 11, 16, 9, 5)),
+      claude: v.localAnswer('كيف نكتب عرض سعر لزبون جديد في مصراتة؟'),
+      allow: v.voiceVerdict('وافق'), deny: v.voiceVerdict('لا ما توافقش'), other: v.voiceVerdict('شنو صار في الجلسة'),
+      cloud: g.dueCloudAlerts([{ id: 'netlify', name: 'Netlify', meters: [{ kind: 'build-minutes', used: 290, limit: 300, resetsAt: 1 }, { kind: 'sites', used: 9, limit: 10 }] }], seen).map((a) => a.kind + ':' + a.level),
+      cloudAgain: g.dueCloudAlerts([{ id: 'netlify', name: 'Netlify', meters: [{ kind: 'build-minutes', used: 299, limit: 300, resetsAt: 1 }] }], seen).length,
+    };
+  });
+  expect(out.time).toMatch(/9|09/);
+  expect(out.prayer).toBeTruthy();
+  expect(out.claude).toBeNull();
+  expect([out.allow, out.deny, out.other]).toEqual(['allow', 'deny', null]);
+  expect(out.cloud).toEqual(['build-minutes:95']);
+  expect(out.cloudAgain).toBe(0);
+});
+
+test('Arrange the phone this way makes the five destinations and keeps the old pages switched off', async ({ page }) => {
+  await page.goto('/panel/');
+  await expect.poll(() => page.evaluate(() => !!localStorage.getItem('pb-demo-config'))).toBe(true);
+  const before = await page.evaluate(() => {
+    const c = JSON.parse(localStorage.getItem('pb-demo-config'));
+    c.features = { lookV2: true };
+    localStorage.setItem('pb-demo-config', JSON.stringify(c));
+    return (c.pages || []).length;
+  });
+  await page.goto('/settings/#s/device/v2Layout');
+  await page.locator('#v2LayoutApply').click();
+  const pages = await page.evaluate(() => cfg.pages.map((p) => [p.id, p.enabled !== false, p.widgets.length]));
+  expect(pages.slice(0, 7).map((p) => p[0])).toEqual(['v2-home', 'v2-bedside', 'v2-assistant', 'v2-ai', 'v2-computer', 'v2-work', 'v2-faith']);
+  expect(pages.slice(0, 7).every((p) => p[1] && p[2] > 0)).toBe(true);
+  expect(pages.length).toBe(before + 7);
+  expect(pages.slice(7).every((p) => !p[1])).toBe(true);
+  // every widget fits the 12 × 6 grid without overlapping another
+  const overlaps = await page.evaluate(() => cfg.pages.slice(0, 7).flatMap((p) => p.widgets.flatMap((a, i) => p.widgets.slice(i + 1)
+    .filter((b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h).map((b) => p.id + ':' + a.type + '/' + b.type))
+    .concat(p.widgets.filter((w) => w.x + w.w > 12 || w.y + w.h > 6).map((w) => p.id + ':' + w.type))));
+  expect(overlaps).toEqual([]);
+});
+
+test('a save can be undone, and the Overview lists it under Recent changes', async ({ page }) => {
+  await page.goto('/panel/');
+  await expect.poll(() => page.evaluate(() => !!localStorage.getItem('pb-demo-config'))).toBe(true);
+  await page.evaluate(() => {
+    const c = JSON.parse(localStorage.getItem('pb-demo-config'));
+    c.features = { lookV2: true };
+    localStorage.setItem('pb-demo-config', JSON.stringify(c));
+  });
+  await page.goto('/settings/#s/system/features');
+  const box = page.locator('input[data-feature="sleepLog"]');
+  const was = await box.isChecked();
+  await box.setChecked(!was);
+  await page.locator('#save').click();
+  await expect(page.locator('#v2Toast')).toBeVisible();
+  await page.goto('/settings/#overview');
+  await expect(page.locator('.v2-log > div')).toHaveCount(1);
+  await page.locator('.v2-log .btn').click();
+  await expect.poll(() => page.evaluate(() => window.pbFeature(cfg, 'sleepLog'))).toBe(was);
+});
