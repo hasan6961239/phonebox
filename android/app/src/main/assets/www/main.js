@@ -2547,7 +2547,7 @@ export function buildLayout() {
   // Home Assistant address, which the dashboard widget reads once (of the address only the URL itself: the other
   // addresses to try, looked up again on the computer every few minutes, are read on each check), and the two
   // WorkBuddy switches that decide whether the sessions widget builds its light.
-  const key = JSON.stringify([next, cfg.display?.theme, cfg.shortcuts, cfg.homeAssistant?.url, cfg.display?.showSeconds, cfg.display?.hour12, h12, cfg.display?.appearance, cfg.workBuddy?.sessions, cfg.workBuddy?.showProgress, cfg.plugins, viewport.cols, viewport.rows, designed.cols, designed.rows, portrait, I18n?.getLang()]);
+  const key = JSON.stringify([next, cfg.display?.theme, window.pbFeature?.(cfg, 'lookV2'), cfg.shortcuts, cfg.homeAssistant?.url, cfg.display?.showSeconds, cfg.display?.hour12, h12, cfg.display?.appearance, cfg.workBuddy?.sessions, cfg.workBuddy?.showProgress, cfg.plugins, viewport.cols, viewport.rows, designed.cols, designed.rows, portrait, I18n?.getLang()]);
   if (key === layoutKey) { repaintWidgets(theme); return; }
   layoutKey = key;
   paintedTheme = theme;
@@ -2934,7 +2934,8 @@ export function buildDots() {
   });
   // each dot is a finger-sized button that goes to its page; the dot itself stays the small <i> inside
   const dot = (p, i) => {
-    const b = h('button', 'dot', h('i'), p.icon ? h('span', 'dot-ic', rich(p.icon)) : null, h('span', 'dot-nm', p.title || `${i + 1}`));
+    const line = v2Nav() ? v2Icon(p.icon) : null;
+    const b = h('button', 'dot', h('i'), line ? h('span', 'dot-ic', line) : p.icon ? h('span', 'dot-ic', rich(p.icon)) : null, h('span', 'dot-nm', p.title || `${i + 1}`));
     b.type = 'button';
     b.dataset.i = i;
     b.setAttribute('aria-label', `${i + 1} · ${`${p.icon || ''} ${p.title || ''}`.trim()}`);
@@ -2988,6 +2989,7 @@ export function reflowPage(pi) {
 export function updateDots() {
   $('dots').querySelectorAll('i').forEach((d, i) => d.classList.toggle('on', i === curPage));
   $('dots').querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('on', i === curPage));
+  v2Enter();
 }
 
 export let snapTimer = 0;
@@ -3536,11 +3538,72 @@ $('ovConn').addEventListener('click', (e) => { e.stopPropagation(); haptic(); cl
 let dotsHoldTimer = 0, dotsHoldStart = null, heldDots = false;
 // ---- the page bar: the dots shown as buttons with each page's icon and name (Settings › Display › Page navigation)
 /** dots (default), auto (a bar while the dots are being used), bar (always, with its own space) or hidden (none). */
-export const pageBarMode = () => (['auto', 'bar', 'hidden'].includes(cfg.display?.pageBar) ? cfg.display.pageBar : 'dots');
+// Plan v2 "New look" (Feature switches › New look, on by default): the four design-system palettes bring their own page
+// navigation on top of the page bar: a side rail (Teal studio), pills along the top (Calm light and dark) and a glass
+// dock (Night glass). Other themes keep the page navigation chosen in Settings › Display.
+const V2_NAV = { studio: 'rail', clinical: 'pills', clinicaldark: 'pills', glass: 'dock' };
+export function v2Nav() {
+  const palette = document.documentElement.dataset.palette;
+  return palette && V2_NAV[palette] && window.pbFeature?.(cfg, 'lookV2') && pages.length > 1 ? V2_NAV[palette] : '';
+}
+// The new look draws line icons for the usual page icons (an emoji or a name it does not know keeps its own icon).
+const V2_ICONS = {
+  home: 'M4 11.2 12 4.5l8 6.7M6 9.6V19a1 1 0 0 0 1 1h3.5v-5.2h3V20H17a1 1 0 0 0 1-1V9.6',
+  bed: 'M3 18.5V7M3 14h18v4.5M21 14v-2.5A2.5 2.5 0 0 0 18.5 9H11v5M5.2 11a1.8 1.8 0 1 0 3.6 0 1.8 1.8 0 1 0-3.6 0',
+  mic: 'M12 3.5a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3ZM5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5',
+  spark: 'M12 3.5c.6 3.9 2.1 5.4 6 6-3.9.6-5.4 2.1-6 6-.6-3.9-2.1-5.4-6-6 3.9-.6 5.4-2.1 6-6ZM18.5 15.5c.3 1.6.9 2.2 2.5 2.5-1.6.3-2.2.9-2.5 2.5-.3-1.6-.9-2.2-2.5-2.5 1.6-.3 2.2-.9 2.5-2.5Z',
+  laptop: 'M6.5 5h11A1.5 1.5 0 0 1 19 6.5v7a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 13.5v-7A1.5 1.5 0 0 1 6.5 5ZM3 18.5h18',
+  chart: 'M4.5 19.5h15M7.5 16v-5M12 16V7M16.5 16v-8',
+  clock: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 1 0 0-17ZM12 7.5V12l3 2',
+  music: 'M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z',
+  gear: 'M12 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6ZM12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6 18 18M6 18l1.4-1.4M16.6 7.4 18 6',
+  moon: 'M19.5 14.6A7.6 7.6 0 0 1 9.4 4.5 7.6 7.6 0 1 0 19.5 14.6Z',
+  sun: 'M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 1 0 0-7.6ZM12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4',
+  sliders: 'M4.5 7h9M17.5 7h2M4.5 17h3M11.5 17h8M15.5 5a2 2 0 1 0 0 4 2 2 0 1 0 0-4ZM9.5 15a2 2 0 1 0 0 4 2 2 0 1 0 0-4Z',
+};
+const V2_ICON_OF = {
+  '🏠': 'home', '🏡': 'home', 'home': 'home', '🛏️': 'bed', '🛏': 'bed', 'bed': 'bed', '🎙️': 'mic', '🎤': 'mic', 'mic': 'mic',
+  '✳️': 'spark', '🤖': 'spark', '✨': 'spark', '🧠': 'spark', 'ai': 'spark', '🖥️': 'laptop', '💻': 'laptop', '⚙️': 'gear',
+  '📊': 'chart', '📈': 'chart', '🎯': 'chart', '🕰️': 'clock', '🕒': 'clock', '⏰': 'clock', '🎵': 'music', '🎧': 'music',
+  '🎛️': 'sliders', '🌙': 'moon', '🌅': 'sun', '☀️': 'sun', '🧭': 'chart',
+};
+function v2Icon(icon) {
+  const name = V2_ICON_OF[(icon || '').trim()];
+  if (!name) return null;
+  const svg = makeSvg('v2-ic', V2_ICONS[name]);
+  svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', 'currentColor'); svg.setAttribute('stroke-width', '1.7');
+  svg.setAttribute('stroke-linecap', 'round'); svg.setAttribute('stroke-linejoin', 'round');
+  return svg;
+}
+// The new look's entry: the widgets of the page that comes in rise into place one after the other (70 ms apart).
+// Translate and opacity only, so an old phone's GPU keeps up; none at all with reduced motion or safe graphics.
+let v2Shown = -1;
+function v2Enter() {
+  if (!v2Nav() || curPage === v2Shown) return;
+  const first = v2Shown < 0;
+  v2Shown = curPage;
+  // with more pages than fit, the bar scrolls: keep the current page's button in view
+  $('dots').querySelector('.dot.on')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  if (first || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const page = document.querySelectorAll('#pager .page')[curPage];
+  if (!page) return;
+  page.querySelectorAll('.w').forEach((w, i) => w.style.setProperty('--v2-i', String(Math.min(i, 12))));
+  page.classList.remove('v2-enter');
+  void page.offsetWidth; // restart the animation when the same page comes back
+  page.classList.add('v2-enter');
+  clearTimeout(page.v2Timer);
+  page.v2Timer = setTimeout(() => page.classList.remove('v2-enter'), 1600);
+}
+export const pageBarMode = () => (v2Nav() ? 'bar' : ['auto', 'bar', 'hidden'].includes(cfg.display?.pageBar) ? cfg.display.pageBar : 'dots');
 /** The edge the dots and the Allow / Deny buttons are stacked on: left, right, or '' (bottom or top). */
 const controlsSide = () => (['left', 'right'].includes(cfg.display?.controlsSide) ? cfg.display.controlsSide : '');
 /** Left or right when chosen; otherwise the bar goes where the controls are, so it stays within reach. */
-const pageBarSide = () => (['left', 'right'].includes(cfg.display?.pageBarSide) ? cfg.display.pageBarSide : controlsSide() || 'bottom');
+const pageBarSide = () => {
+  const look = v2Nav();
+  // the rail stands on the side a line starts from: the right in Arabic, the left in English
+  if (look) return look === 'rail' ? (document.documentElement.dir === 'rtl' ? 'right' : 'left') : 'bottom';
+  return ['left', 'right'].includes(cfg.display?.pageBarSide) ? cfg.display.pageBarSide : controlsSide() || 'bottom';
+};
 let pageBarKey = '', pageBarTimer = 0, pageBarOpen = false;
 /** In "auto" mode, opens the bar and closes it again 5 s after the last touch on it. */
 function showPageBar() {
@@ -3558,7 +3621,9 @@ export function applyPageBar() {
   const mode = pageBarMode(), side = pageBarSide(), edge = controlsSide();
   const docked = mode === 'bar' && pages.length > 1;
   const shown = docked || (mode === 'auto' && pageBarOpen);
-  const key = `${mode}|${side}|${docked}|${shown}|${edge}`;
+  const look = v2Nav();
+  document.documentElement.dataset.look = look;
+  const key = `${mode}|${side}|${docked}|${shown}|${edge}|${look}`;
   if (key === pageBarKey) return;
   const [wasMode, wasSide, wasDocked] = pageBarKey.split('|');
   const reflow = (wasDocked === 'true') !== docked || (docked && (wasMode !== mode || wasSide !== side));
@@ -4384,7 +4449,7 @@ export function tick() {
     else { navQueue.push({ kind: 'home', at: Date.now(), priority: -1 }); pump(); }
   }
   applyBurnIn();
-  document.body.classList.toggle('controls-top', cfg.display?.controlsTop === true && !controlsSide());
+  document.body.classList.toggle('controls-top', (cfg.display?.controlsTop === true && !controlsSide()) || v2Nav() === 'pills');
   applyPageBar();
   if (!nightOn) { emit('tick'); updatePhotoBg(); }
   // AOD can stay up for hours: a timer or Pomodoro set before it must still go off (alarmWake lights the screen)

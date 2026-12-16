@@ -218,6 +218,8 @@ body.pagebar-docked #dots.pagebar:not(.pb-vertical) {
 }
 body.pagebar-docked.controls-top #dots.pagebar:not(.pb-vertical) { top: 0; bottom: auto; border-width: 0 0 1px; }
 body.pagebar-docked.pagebar-left #pager { margin-left: var(--pb-w); }
+/* right to left, a block sits against the right edge: a bar docked there pushes the pages off it */
+html[dir="rtl"] body.pagebar-docked.pagebar-right #pager { margin-right: var(--pb-w); }
 body.pagebar-docked.pagebar-left #pager, body.pagebar-docked.pagebar-right #pager { width: calc(100vw - var(--pb-w)); }
 body.pagebar-docked.pagebar-left .page, body.pagebar-docked.pagebar-right .page { flex-basis: calc(100vw - var(--pb-w)); padding-bottom: 10px; }
 body.pagebar-docked #dots.pagebar.pb-vertical {

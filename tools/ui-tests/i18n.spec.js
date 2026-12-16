@@ -109,8 +109,12 @@ test('every translated key is really translated, and the rest fall back to Engli
     const I18n = window.PhoneBoxI18n;
     const S = I18n.STRINGS;
     const en = S.en;
+    // the hasan6961239 fork's own features (locale-zz-v2.js, window.PB_V2_KEYS) are written in English and Arabic,
+    // the languages of the person they are made for; the other languages show them in English
+    const forkOnly = (lang, k) => lang !== 'ar' && (window.PB_V2_KEYS || []).includes(k);
     const gaps = I18n.LANGUAGES.flatMap(({ code: lang }) =>
       lang === 'en' ? [] : Object.keys(en)
+        .filter((k) => !forkOnly(lang, k))
         .filter((k) => typeof S[lang]?.[k] !== 'string' || !S[lang][k].trim())
         .map((k) => `${lang}:${k}`));
     // a key whose text is identical to English is either a name that is not translated (Wi-Fi, USB, Client secret) or
@@ -160,7 +164,7 @@ test(`the ${lang} dictionary is complete`, async ({ page }) => {
   await page.goto('/panel/');
   const gaps = await page.evaluate((lang) => {
     const S = window.PhoneBoxI18n.STRINGS;
-    return Object.keys(S.en).filter((k) => !(k in S[lang]));
+    return Object.keys(S.en).filter((k) => !(k in S[lang]) && !(window.PB_V2_KEYS || []).includes(k)); // fork-only keys: see above
   }, lang);
   expect(gaps).toEqual([]);
 });
@@ -171,7 +175,7 @@ test('the Greek dictionary and widget catalog are complete', async ({ page }) =>
   const out = await page.evaluate(async () => {
     const I18n = window.PhoneBoxI18n;
     const S = I18n.STRINGS;
-    const missing = Object.keys(S.en).filter((k) => !(k in S.el));
+    const missing = Object.keys(S.en).filter((k) => !(k in S.el) && !(window.PB_V2_KEYS || []).includes(k)); // fork-only keys: see above
     I18n.setLang('el');
     return {
       missing,
