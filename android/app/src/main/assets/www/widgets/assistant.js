@@ -12,6 +12,9 @@ import { localAnswer, voiceVerdict } from './v2-voice.js';
 // session can be announced.
 
 const seenAlarms = new Set(); // message ids whose alarm was already set (one per panel, whatever the widget count)
+// message ids already read aloud, one per panel too: with an assistant on two neighbouring pages both are on screen
+// together, and each would read the same reply
+const spoken = new Set();
 
 export function backendLabel(b) { return b === 'api' ? t('w.assist.api') : b === 'auto' ? t('v2.assist.pillAuto') : t('w.assist.code'); }
 
@@ -124,7 +127,6 @@ W.assistant = {
     // the minutes the computer is away: answered from the phone, kept here (plan v2)
     let local = [], localBusy = false, localId = 1e12;
     const away = () => online === false && feature('assistantApi') && (state?.backend === 'auto' || state?.backend === 'api' || !state);
-    const spoken = new Set();
     const startsDone = new Set(); // proposed new sessions answered here (started or not)
     const render = () => {
       const key = JSON.stringify(state);
@@ -186,6 +188,15 @@ W.assistant = {
       render();
       if (Date.now() - keySynced > 10 * 60_000) { keySynced = Date.now(); syncPhoneKey(); }
     }, () => { last = ''; render(); });
+    // While Claude is thinking, poll on this widget's own timer as well: the panel's tick stops on the night screen
+    // (main.js tick(): no emit('tick') while nightOn) and reaches only the pages next to the one showing, and a question
+    // asked by voice at the bedside must still get its answer on screen and read aloud. At most 10 minutes.
+    let chaseTimer = 0;
+    const chase = (left = 400) => {
+      clearTimeout(chaseTimer);
+      if (!alive || left <= 0) return;
+      chaseTimer = setTimeout(() => { if (alive) load().then(() => { if (state?.busy) chase(left - 1); }); }, 1500);
+    };
     const ask = async (text) => {
       text = String(text || '').trim();
       if (!text) return;
@@ -218,6 +229,7 @@ W.assistant = {
       render();
       try { await api('/assistant/ask?text=' + encodeURIComponent(text), 'POST', 8000); } catch (_) {}
       next = 0;
+      chase();
     };
     send.onclick = () => ask(input.value);
     input.onkeydown = (e) => { if (e.key === 'Enter') ask(input.value); };
@@ -257,10 +269,17 @@ W.assistant = {
     };
     window.addEventListener('pb-session-finished', finished);
     load();
+    // the poll for the reply: every 1.5 s while Claude is thinking, else every 8 s
+    const poll = () => { const busy = state?.busy; if (Date.now() >= next) { next = Date.now() + (busy ? 1500 : 8000); load(); } };
     return {
-      tick() { const busy = state?.busy; if (Date.now() >= next) { next = Date.now() + (busy ? 1500 : 8000); load(); } },
+      // The panel delivers its once-a-second tick as update('tick') (emit() and setActive() in main.js call
+      // inst.update(kind)). With only a tick() method the poll never ran: a reply showed only when the widget was built
+      // again (where firstLoad marks it as already read, so it was never spoken) or after a tap on a pill.
+      update(kind) { if (kind === 'tick') poll(); },
+      tick: poll,
       destroy() {
         alive = false;
+        clearTimeout(chaseTimer);
         window.removeEventListener('pb-session-finished', finished);
         window.removeEventListener('pb-wake', wake);
         if (session) { try { bridge.cancelListening(session); } catch (_) {} dictationSessions.delete(session); }
