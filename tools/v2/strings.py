@@ -26,4 +26,18 @@ STRINGS = {
     'v2.bed.noPlace': {'en': 'Choose your city in Settings › Weather for the prayer times', 'ar': 'اختار مدينتك من الإعدادات ← الطقس باش تطلع مواقيت الصلاة'},
     'v2.bed.viewClock': {'en': 'Clock', 'ar': 'الساعة'},
     'v2.bed.viewSky': {'en': 'Weather and prayer', 'ar': 'الطقس والصلاة'},
+    # assistant (Assistant.cs, assistant.js)
+    'v2.assist.auto': {'en': 'Automatic: Claude Code here, the phone’s key while this computer is away', 'ar': 'تلقائي: Claude Code هنا، ومفتاح الجوال لما الكمبيوتر بعيد'},
+    'v2.assist.limit': {'en': 'Monthly limit for the API key, in US dollars (phone and computer together)', 'ar': 'حد الصرف الشهري لمفتاح API بالدولار (الجوال والكمبيوتر مع بعض)'},
+    'v2.assist.spent': {'en': '${spent} of ${limit} spent this month', 'ar': 'صرفت {spent}$ من {limit}$ هذا الشهر'},
+    'v2.assist.pillAuto': {'en': 'Auto', 'ar': 'تلقائي'},
+    'v2.assist.onPhone': {'en': 'From the phone (the laptop is away)', 'ar': 'من الجوال (اللابتوب بعيد)'},
+    'v2.assist.limitReached': {'en': 'This month’s limit (${limit}) is reached', 'ar': 'وصلت حد الشهر ({limit}$)'},
+    'v2.assist.noKey': {'en': 'The laptop is away and the phone has no API key yet: turn on “Assistant without the laptop” and open the assistant once while the laptop is on', 'ar': 'اللابتوب بعيد والجوال ما عندهوش مفتاح: شغّل «المساعد بدون اللابتوب» وافتح المساعد مرة واللابتوب شغال'},
+    'v2.assist.timer': {'en': 'Reminder in {minutes} min', 'ar': 'تذكير بعد {minutes} د'},
+    'v2.assist.replyTo': {'en': 'Send to {session}?', 'ar': 'نبعته لـ {session}؟'},
+    'v2.assist.send': {'en': 'Send', 'ar': 'ابعت'},
+    'v2.assist.cancel': {'en': 'Cancel', 'ar': 'لا'},
+    'v2.assist.sent': {'en': 'Sent to {session}', 'ar': 'تبعت لـ {session}'},
+    'v2.assist.listening': {'en': 'Listening…', 'ar': 'سامعك…'},
 }

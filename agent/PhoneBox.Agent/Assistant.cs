@@ -7,7 +7,14 @@ using System.Text.RegularExpressions;
 namespace PhoneBox.Agent;
 
 /// <summary>One line of the assistant conversation shown on the phone.</summary>
-public sealed record AssistantMessage(long Id, string Role, string Text, long At, AssistantAlarm? Alarm = null, bool Error = false);
+public sealed record AssistantMessage(long Id, string Role, string Text, long At, AssistantAlarm? Alarm = null, bool Error = false,
+    AssistantTimer? Timer = null, AssistantReply? Reply = null);
+
+/// <summary>A reminder in some minutes (plan v2): the phone starts a timer with this label in its Clock app.</summary>
+public sealed record AssistantTimer(int Minutes, string Label);
+
+/// <summary>A reply the user dictated for one Claude Code session (plan v2): sent only after the user confirms it on the phone.</summary>
+public sealed record AssistantReply(string SessionId, string Session, string Text);
 
 /// <summary>An alarm the assistant was asked to set; the phone puts it in its Clock app.</summary>
 public sealed record AssistantAlarm(int Hour, int Minute, string Label);
@@ -21,8 +28,9 @@ public sealed record AssistantAlarm(int Hour, int Minute, string Label);
 ///    to api.anthropic.com.
 /// Answers are kept in memory only (the last 40 lines), never written to disk or the log.
 /// </summary>
-public sealed class Assistant(ConfigStore config, ILogger<Assistant> log)
+public sealed class Assistant(ConfigStore config, ILogger<Assistant> log, AssistantSpend? spend = null, SessionMonitor? sessions = null)
 {
+    private readonly AssistantSpend _spend = spend ?? new AssistantSpend();
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(3) };
     private readonly object _gate = new();
     private readonly List<AssistantMessage> _messages = [];
@@ -33,7 +41,17 @@ public sealed class Assistant(ConfigStore config, ILogger<Assistant> log)
     internal const string AlarmInstruction =
         "You are the voice and chat assistant on the user's desk panel. Answer briefly and in the user's language " +
         "(often Libyan Arabic). When the user asks for an alarm or a reminder at a time, add one line at the very end: " +
-        "[[ALARM HH:MM short label]] with a 24-hour time, and say in words that you set it.";
+        "[[ALARM HH:MM short label]] with a 24-hour time, and say in words that you set it. When the user asks to be " +
+        "reminded in some minutes or hours, add instead: [[TIMER minutes short label]] (minutes as a whole number).";
+
+    internal const string SessionsInstruction =
+        "Below are the Claude Code sessions on the user's computer, each with an id, a name, its project, its state and its " +
+        "last messages. When the user asks what happened in one (by its name or project, even roughly), answer from these " +
+        "lines in two or three short sentences. When the user asks to tell a session something, do not claim it was sent: " +
+        "add one line at the very end: [[REPLY session-id the text to send]], and say that it waits for their confirmation.";
+
+    private static readonly Regex TimerLine = new(@"\[\[TIMER\s+(\d{1,4})\s*([^\]]*)\]\]", RegexOptions.CultureInvariant);
+    private static readonly Regex ReplyLine = new(@"\[\[REPLY\s+([\w\-]{1,80})\s+([^\]]{1,2000})\]\]", RegexOptions.CultureInvariant);
 
     private static readonly Regex AlarmLine = new(@"\[\[ALARM\s+(\d{1,2}):(\d{2})\s*([^\]]*)\]\]", RegexOptions.CultureInvariant);
 
@@ -41,13 +59,20 @@ public sealed class Assistant(ConfigStore config, ILogger<Assistant> log)
     {
         var c = config.Get().Assistant;
         lock (_gate)
+        {
+            // the voice command log (plan v2): what was said and answered is kept a day, in memory only
+            var dayAgo = DateTimeOffset.UtcNow.AddDays(-1).ToUnixTimeMilliseconds();
+            _messages.RemoveAll(m => m.At < dayAgo);
             return new
             {
                 backend = c.Backend,
                 apiKeySet = !string.IsNullOrWhiteSpace(c.ApiKey),
+                limitUsd = c.MonthlyLimitUsd,
+                spentUsd = Math.Round(_spend.ThisMonth(), 2),
                 busy = _busy > 0,
                 messages = _messages.ToList(),
             };
+        }
     }
 
     public void Clear()
@@ -68,9 +93,14 @@ public sealed class Assistant(ConfigStore config, ILogger<Assistant> log)
             try
             {
                 var c = config.Get().Assistant;
-                var reply = c.Backend == "api" ? await ApiAsync(c, CancellationToken.None) : await ClaudeCodeAsync(c, text);
+                // "auto": Claude Code when it is installed here, the API key otherwise (the phone uses its own key while
+                // this computer is away)
+                var useApi = c.Backend == "api" || (c.Backend == "auto" && FindClaude() is null);
+                var reply = useApi ? await ApiAsync(c, CancellationToken.None) : await ClaudeCodeAsync(c, text);
                 var (clean, alarm) = TakeAlarm(reply);
-                Add("assistant", clean, alarm);
+                (clean, var timer) = TakeTimer(clean);
+                (clean, var sessionReply) = TakeReply(clean, KnownSessions());
+                Add("assistant", clean, alarm, timer: timer, reply: sessionReply);
             }
             catch (Exception e)
             {
@@ -82,11 +112,11 @@ public sealed class Assistant(ConfigStore config, ILogger<Assistant> log)
         return true;
     }
 
-    private void Add(string role, string text, AssistantAlarm? alarm = null, bool error = false)
+    private void Add(string role, string text, AssistantAlarm? alarm = null, bool error = false, AssistantTimer? timer = null, AssistantReply? reply = null)
     {
         lock (_gate)
         {
-            _messages.Add(new AssistantMessage(_nextId++, role, text, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), alarm, error));
+            _messages.Add(new AssistantMessage(_nextId++, role, text, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), alarm, error, timer, reply));
             if (_messages.Count > 40) _messages.RemoveRange(0, _messages.Count - 40);
         }
     }
@@ -103,6 +133,126 @@ public sealed class Assistant(ConfigStore config, ILogger<Assistant> log)
         var label = m.Groups[3].Value.Trim();
         return (text, new AssistantAlarm(hour, minute, label.Length > 60 ? label[..60] : label));
     }
+
+    /// <summary>The reply without its timer line, and the reminder it asks for (1 minute to 3 days), if any.</summary>
+    internal static (string Text, AssistantTimer? Timer) TakeTimer(string reply)
+    {
+        var m = TimerLine.Match(reply ?? "");
+        if (!m.Success) return ((reply ?? "").Trim(), null);
+        var text = TimerLine.Replace(reply!, "").Trim();
+        if (!int.TryParse(m.Groups[1].Value, out var minutes) || minutes < 1 || minutes > 4320) return (text, null);
+        var label = m.Groups[2].Value.Trim();
+        return (text, new AssistantTimer(minutes, label.Length > 60 ? label[..60] : label));
+    }
+
+    /// <summary>The reply without its session-reply line, and that reply when it names a session this computer has.</summary>
+    internal static (string Text, AssistantReply? Reply) TakeReply(string reply, IReadOnlyDictionary<string, string> known)
+    {
+        var m = ReplyLine.Match(reply ?? "");
+        if (!m.Success) return ((reply ?? "").Trim(), null);
+        var text = ReplyLine.Replace(reply!, "").Trim();
+        var id = m.Groups[1].Value;
+        return known.TryGetValue(id, out var name) ? (text, new AssistantReply(id, name, m.Groups[2].Value.Trim())) : (text, null);
+    }
+
+    /// <summary>The Claude Code sessions the monitor sees now: id → name.</summary>
+    private IReadOnlyDictionary<string, string> KnownSessions() =>
+        (sessions?.Snapshot() ?? []).Where(x => x.Tool == "claude").GroupBy(x => x.Id).ToDictionary(g => g.Key, g => SessionName(g.First()));
+
+    private static string SessionName(AgentSession x) =>
+        !string.IsNullOrWhiteSpace(x.Title) ? x.Title! : !string.IsNullOrWhiteSpace(x.Name) ? x.Name : x.Project;
+
+    /// <summary>The sessions block of the system prompt (Feature switches › Claude Code sessions by voice): each Claude Code
+    /// session's id, name, project and state, and, with Settings › Claude Code › Show the conversation on the phone, its
+    /// last three messages (shortened). Empty when the switch is off or there is no session.</summary>
+    internal string SessionsContext()
+    {
+        var cfg = config.Get();
+        if (sessions is null || !cfg.Feature("voiceSessions")) return "";
+        var list = sessions.Snapshot().Where(x => x.Tool == "claude").Take(12).ToList();
+        if (list.Count == 0) return "";
+        var sb = new StringBuilder(SessionsInstruction).Append("\n\nSessions:\n");
+        foreach (var x in list)
+        {
+            sb.Append("- id ").Append(x.Id).Append(" · ").Append(SessionName(x)).Append(" · project ").Append(x.Project)
+              .Append(" · ").Append(x.Status).Append(x.WaitingFor is { Length: > 0 } w ? " (waiting for " + w + ")" : "").Append('\n');
+            if (!cfg.Claude.ShareConversation) continue;
+            try
+            {
+                var file = ClaudeTranscript.FindFile(x.Id);
+                if (file is null) continue;
+                foreach (var msg in ClaudeTranscript.Read(file).Messages.TakeLast(3))
+                    sb.Append("    ").Append(msg.Role).Append(": ").Append(msg.Text.Length > 400 ? msg.Text[..400] + "…" : msg.Text).Append('\n');
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        }
+        return sb.ToString();
+    }
+
+    /// <summary>The system prompt: the alarm and timer rules, and the sessions when that feature is on.</summary>
+    private string SystemPrompt()
+    {
+        var sessionsBlock = SessionsContext();
+        return sessionsBlock.Length == 0 ? AlarmInstruction : AlarmInstruction + "\n\n" + sessionsBlock;
+    }
+
+    /// <summary>Sends a reply the user confirmed on the phone to one Claude Code session, as if typed in its terminal:
+    /// `claude -p "text" --resume id` in the session's own folder. The answer's first lines come back in the chat.</summary>
+    public bool SendToSession(string sessionId, string text)
+    {
+        text = (text ?? "").Trim();
+        if (text.Length == 0 || text.Length > 2000 || !config.Get().Feature("voiceSessions")) return false;
+        var known = KnownSessions();
+        if (!known.TryGetValue(sessionId ?? "", out var name)) return false;
+        var exe = FindClaude();
+        if (exe is null) return false;
+        var cwd = SessionFolder(sessionId!);
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                var psi = new ProcessStartInfo(exe)
+                {
+                    RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = true,
+                    UseShellExecute = false, CreateNoWindow = true, StandardOutputEncoding = Encoding.UTF8,
+                    WorkingDirectory = cwd ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                };
+                foreach (var a in new[] { "-p", text, "--output-format", "json", "--resume", sessionId! }) psi.ArgumentList.Add(a);
+                using var p = Process.Start(psi) ?? throw new AssistantException("Claude Code did not start");
+                p.StandardInput.Close();
+                var outTask = p.StandardOutput.ReadToEndAsync();
+                using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(30));
+                try { await p.WaitForExitAsync(cts.Token); } catch (OperationCanceledException) { try { p.Kill(true); } catch { } }
+                var (reply, _, error) = ParseClaudeJson(await outTask);
+                var said = error ?? reply ?? "";
+                Add("assistant", name + ": " + (said.Length > 600 ? said[..600] + "…" : said), error: error is not null);
+            }
+            catch (Exception e) { log.LogWarning("Assistant reply to a session: {Message}", e.Message); Add("assistant", name + ": did not answer", error: true); }
+        });
+        return true;
+    }
+
+    /// <summary>The folder a Claude Code session works in, from the "cwd" of its transcript (null when unknown).</summary>
+    private static string? SessionFolder(string sessionId)
+    {
+        try
+        {
+            var file = ClaudeTranscript.FindFile(sessionId);
+            if (file is null) return null;
+            foreach (var line in File.ReadLines(file).Take(50))
+            {
+                if (!line.Contains("\"cwd\"", StringComparison.Ordinal)) continue;
+                using var doc = JsonDocument.Parse(line);
+                if (doc.RootElement.TryGetProperty("cwd", out var cwd) && cwd.GetString() is { } dir && Directory.Exists(dir)) return dir;
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { }
+        return null;
+    }
+
+    /// <summary>The phone reports what its own API calls cost (it calls the API itself while this computer is away).</summary>
+    public decimal AddPhoneSpend(decimal usd) => _spend.Add(usd);
+    public decimal SpentThisMonth() => _spend.ThisMonth();
 
     // ---------------------------------------------------------------- Claude Code on this computer
     /// <summary>The Claude Code CLI: on PATH, else where its installer puts it (~/.local/bin).</summary>
@@ -132,7 +282,7 @@ public sealed class Assistant(ConfigStore config, ILogger<Assistant> log)
         psi.ArgumentList.Add("--output-format");
         psi.ArgumentList.Add("json");
         psi.ArgumentList.Add("--append-system-prompt");
-        psi.ArgumentList.Add(AlarmInstruction);
+        psi.ArgumentList.Add(SystemPrompt());
         string? session;
         lock (_gate) session = _claudeSession;
         if (session is not null) { psi.ArgumentList.Add("--resume"); psi.ArgumentList.Add(session); }
@@ -174,16 +324,19 @@ public sealed class Assistant(ConfigStore config, ILogger<Assistant> log)
     private async Task<string> ApiAsync(AssistantConfig c, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(c.ApiKey)) throw new AssistantException("Add an Anthropic API key in Settings › General › Assistant");
+        if (!_spend.Allowed(c.MonthlyLimitUsd)) throw new AssistantException($"This month's API limit (${c.MonthlyLimitUsd}) is reached");
         List<(string Role, string Text)> lines;
         lock (_gate) lines = _messages.Where(m => !m.Error).TakeLast(20).Select(m => (m.Role == "user" ? "user" : "assistant", m.Text)).ToList();
         var history = ApiHistory(lines);
-        var body = JsonSerializer.Serialize(new { model = c.Model, max_tokens = 1024, system = AlarmInstruction, messages = history });
+        var body = JsonSerializer.Serialize(new { model = c.Model, max_tokens = 1024, system = SystemPrompt(), messages = history });
         using var req = new HttpRequestMessage(HttpMethod.Post, "https://api.anthropic.com/v1/messages")
         { Content = new StringContent(body, Encoding.UTF8, "application/json") };
         req.Headers.Add("x-api-key", c.ApiKey!.Trim());
         req.Headers.Add("anthropic-version", "2023-06-01");
         using var r = await Http.SendAsync(req, ct);
         var json = await r.Content.ReadAsStringAsync(ct);
+        var (inTok, outTok) = ParseUsage(json);
+        _spend.Add(AssistantSpend.Cost(c.Model, inTok, outTok));
         return ParseApi((int)r.StatusCode, json);
     }
 
@@ -200,6 +353,19 @@ public sealed class Assistant(ConfigStore config, ILogger<Assistant> log)
         return merged.Select(m => (object)new { role = m.Role, content = m.Text }).ToList();
     }
 
+    /// <summary>The input and output tokens an API answer reports (cache reads and writes count as input).</summary>
+    internal static (long In, long Out) ParseUsage(string json)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(string.IsNullOrWhiteSpace(json) ? "{}" : json);
+            if (!doc.RootElement.TryGetProperty("usage", out var u) || u.ValueKind != JsonValueKind.Object) return (0, 0);
+            long N(string k) => u.TryGetProperty(k, out var v) && v.TryGetInt64(out var n) ? n : 0;
+            return (N("input_tokens") + N("cache_read_input_tokens") + N("cache_creation_input_tokens"), N("output_tokens"));
+        }
+        catch (JsonException) { return (0, 0); }
+    }
+
     internal static string ParseApi(int status, string json)
     {
         using var doc = JsonDocument.Parse(string.IsNullOrWhiteSpace(json) ? "{}" : json);
@@ -209,6 +375,8 @@ public sealed class Assistant(ConfigStore config, ILogger<Assistant> log)
             var msg = root.TryGetProperty("error", out var e) && e.TryGetProperty("message", out var m) ? m.GetString() : null;
             throw new AssistantException(status is 401 or 403 ? "The Anthropic API did not accept the key" : "Anthropic API: " + (msg ?? status.ToString()));
         }
+        if (root.TryGetProperty("stop_reason", out var stop) && stop.GetString() == "refusal")
+            throw new AssistantException("Claude declined to answer that");
         var sb = new StringBuilder();
         if (root.TryGetProperty("content", out var content) && content.ValueKind == JsonValueKind.Array)
             foreach (var block in content.EnumerateArray())

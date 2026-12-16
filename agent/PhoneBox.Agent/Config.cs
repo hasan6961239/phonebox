@@ -3170,8 +3170,11 @@ public sealed class CloudUsageConfig
 /// <summary>The phone assistant: which back end answers, and the API key for the "api" one (write-only).</summary>
 public sealed class AssistantConfig
 {
-    /// <summary>"claude-code" (Claude Code on this computer, the user's plan) or "api" (Anthropic API key, pay per use).</summary>
+    /// <summary>"claude-code" (Claude Code on this computer, the user's plan), "api" (Anthropic API key, pay per use) or
+    /// "auto" (plan v2: Claude Code while this computer is there, the phone's own API calls while it is away).</summary>
     public string Backend { get; set; } = "claude-code";
+    /// <summary>The most the API back end may cost in a month, phone and computer together (plan v2; Hasan chose $50).</summary>
+    public decimal MonthlyLimitUsd { get; set; } = 50;
     public string? ApiKey { get; set; }
     /// <summary>The model the API back end asks for.</summary>
     public string Model { get; set; } = "claude-sonnet-5-5";
@@ -3181,7 +3184,8 @@ public sealed class AssistantConfig
     internal static AssistantConfig Normalized(AssistantConfig? c)
     {
         c ??= new();
-        c.Backend = c.Backend == "api" ? "api" : "claude-code";
+        c.Backend = c.Backend is "api" or "auto" ? c.Backend : "claude-code";
+        c.MonthlyLimitUsd = c.MonthlyLimitUsd is > 0 and <= 10000 ? decimal.Round(c.MonthlyLimitUsd, 2) : 50;
         c.ApiKey = string.IsNullOrWhiteSpace(c.ApiKey) ? null : c.ApiKey.Trim();
         c.Model = string.IsNullOrWhiteSpace(c.Model) ? "claude-sonnet-5-5" : c.Model.Trim();
         c.WorkingDirectory = string.IsNullOrWhiteSpace(c.WorkingDirectory) ? null : c.WorkingDirectory.Trim();

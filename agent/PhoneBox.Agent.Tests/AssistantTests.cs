@@ -64,3 +64,57 @@ public class AssistantTests
         finally { Directory.Delete(home, true); }
     }
 }
+
+/// <summary>Plan v2: timers, replies to sessions, the monthly spending and the API's token counts.</summary>
+public class AssistantV2Tests
+{
+    [Fact]
+    public void ATimerLineIsTakenOutOfTheReply()
+    {
+        var (text, timer) = Assistant.TakeTimer("تمام، نفكّرك بعد ساعة.\n[[TIMER 60 كلّم أحمد]]");
+        Assert.Equal("تمام، نفكّرك بعد ساعة.", text);
+        Assert.Equal(new AssistantTimer(60, "كلّم أحمد"), timer);
+        Assert.Null(Assistant.TakeTimer("[[TIMER 0 never]]").Timer);
+    }
+
+    [Fact]
+    public void AReplyNeedsASessionThisComputerHas()
+    {
+        var known = new Dictionary<string, string> { ["abc-123"] = "المتوسط" };
+        var (text, reply) = Assistant.TakeReply("يستنى تأكيدك.\n[[REPLY abc-123 كمّل بس ما تبعتش الإيميل]]", known);
+        Assert.Equal("يستنى تأكيدك.", text);
+        Assert.Equal(new AssistantReply("abc-123", "المتوسط", "كمّل بس ما تبعتش الإيميل"), reply);
+        Assert.Null(Assistant.TakeReply("[[REPLY other hi]]", known).Reply);
+    }
+
+    [Fact]
+    public void TheMonthlySpendStopsAtTheLimitAndStartsAgainNextMonth()
+    {
+        var path = Path.Combine(Path.GetTempPath(), "pb-spend-" + Guid.NewGuid() + ".json");
+        try
+        {
+            var dec = new DateTimeOffset(2026, 12, 20, 12, 0, 0, TimeSpan.Zero);
+            var spend = new AssistantSpend(path);
+            spend.Add(30m, dec);
+            Assert.True(spend.Allowed(50m, dec));
+            spend.Add(25m, dec);
+            Assert.False(spend.Allowed(50m, dec));
+            Assert.Equal(55m, new AssistantSpend(path).ThisMonth(dec)); // kept across restarts
+            Assert.True(new AssistantSpend(path).Allowed(50m, dec.AddMonths(1)));
+            Assert.Equal(55m, spend.Add(500m, dec)); // one report above $100 is not believed
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
+    public void TheCostFollowsTheModelsPrices()
+    {
+        Assert.Equal(0.012m, AssistantSpend.Cost("claude-sonnet-5-5", 1000, 1000));
+        Assert.Equal(0.0006m, AssistantSpend.Cost("claude-haiku-5-5", 1000, 1000));
+        Assert.Equal((1500L, 20L), Assistant.ParseUsage("{\"usage\":{\"input_tokens\":1000,\"cache_read_input_tokens\":500,\"output_tokens\":20}}"));
+    }
+
+    [Fact]
+    public void ARefusalIsShownAsSuch() =>
+        Assert.Throws<AssistantException>(() => Assistant.ParseApi(200, "{\"stop_reason\":\"refusal\",\"content\":[]}"));
+}

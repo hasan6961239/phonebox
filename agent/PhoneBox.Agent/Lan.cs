@@ -231,6 +231,11 @@ public static class Lan
         || path == "/api/octoprint"
         // the Website status widget: each site's id, name and last result (read-only; never the address; /api/websites/test stays local)
         || path == "/api/websites"
+        // hasan6961239 fork: the Cloud usage widget's readings (read-only; never a token), and the Assistant widget's
+        // conversation, question, back end switch and Clear (Program.cs answers only while an Assistant widget is on an
+        // enabled page). /api/assistant/phone-key gives the paired phone the stored API key, only while the "Assistant
+        // without the laptop" feature switch is on (Hasan chose to keep the key on the phone, within a monthly limit)
+        || path == "/api/cloud-usage" || path.StartsWithSegments("/api/assistant")
         // the Task board widget: card titles, due dates, board, list and label names (read-only; never the key, the token or a
         // link), and opening a card on the PC by id, which the agent checks against the widget's own option and its own list
         || path == "/api/trello" || path == "/api/trello/open"

@@ -71,3 +71,9 @@ body.v2-approval #approval .ap-tool { font-size: 22px; }
 body.v2-approval #approval .ap-foot { margin-top: auto; gap: 10px; }
 body.v2-approval #approval .ap-btn { min-height: 64px; font-size: 20px; border-radius: 18px; flex: 1; }
 body.v2-approval #approval .ap-time { flex-basis: 100%; }
+
+/* --- the assistant (plan v2): a reply waiting for confirmation, and the note while the phone answers itself --- */
+.as-reply { margin-top: 6px; padding: 6px 8px; border-radius: 10px; background: rgba(127, 127, 127, .12); font-size: 11.5px; }
+.as-reply .as-switch { margin-top: 5px; }
+.as-note { font-size: 11px; color: var(--muted); text-align: center; padding: 2px 0 4px; }
+.as-msg.as-phone { border-inline-start: 2px solid var(--accent); }

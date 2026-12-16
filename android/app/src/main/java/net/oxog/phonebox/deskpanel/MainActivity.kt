@@ -1613,6 +1613,22 @@ class MainActivity : Activity(), SensorEventListener {
             return true
         }
 
+        /** Plan v2 reminders by voice: a timer of [seconds] in the Clock app (1 second to 24 hours), started without its screen. */
+        @JavascriptInterface
+        fun setClockTimer(key: String, seconds: Int, label: String): Boolean {
+            if (!ok(key) || seconds !in 1..86400) return false
+            val intent = Intent(AlarmClock.ACTION_SET_TIMER)
+                .putExtra(AlarmClock.EXTRA_LENGTH, seconds)
+                .putExtra(AlarmClock.EXTRA_MESSAGE, label.take(60))
+                .putExtra(AlarmClock.EXTRA_SKIP_UI, true)
+            runOnUiThread {
+                try { startActivity(intent) }
+                catch (_: android.content.ActivityNotFoundException) { Toast.makeText(this@MainActivity, R.string.no_clock_app, Toast.LENGTH_SHORT).show() }
+                catch (_: SecurityException) { }
+            }
+            return true
+        }
+
         /**
          * Screen pinning (lock task without a device owner): Home and Recents stay on the panel until it is unpinned
          * (Back + Overview held together, or turning the setting off). Android asks once to confirm.

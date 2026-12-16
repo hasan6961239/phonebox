@@ -195,6 +195,7 @@ builder.Services.AddSingleton<BambuCamera>();
 AddMonitor<OctoPrintMonitor>(builder.Services);
 AddMonitor<WebsiteMonitor>(builder.Services);
 AddMonitor<CloudUsage>(builder.Services);
+builder.Services.AddSingleton<AssistantSpend>(_ => new AssistantSpend());
 builder.Services.AddSingleton<Assistant>();
 AddMonitor<TrelloMonitor>(builder.Services);
 AddMonitor<GiteaMonitor>(builder.Services);
@@ -1062,13 +1063,36 @@ app.MapPost("/api/assistant/ask", (string? text, Assistant a, ConfigStore cfg) =
     return a.Ask(text ?? "") ? Results.Ok(new { ok = true }) : Results.Json(new { error = "busy" }, statusCode: 409);
 });
 app.MapPost("/api/assistant/clear", (Assistant a) => { a.Clear(); return Results.Ok(new { ok = true }); });
+// plan v2: a reply the user confirmed on the phone for one Claude Code session (Feature switches › Claude Code sessions by
+// voice). Text for Claude Code by design, like claude.replyOnStop: it runs under that session's permission mode.
+app.MapPost("/api/assistant/reply", (string? session, string? text, Assistant a, ConfigStore cfg) =>
+{
+    if (!cfg.Get().ShowAssistant()) return Results.Json(new { error = "Put an Assistant widget on a page first" }, statusCode: 403);
+    return a.SendToSession(session ?? "", text ?? "") ? Results.Ok(new { ok = true }) : Results.Json(new { error = "not sent" }, statusCode: 409);
+});
+// plan v2 "Assistant without the laptop": the paired phone keeps the API key, to ask the API itself while this computer
+// is away, within the monthly limit; it reports what its calls cost when it is back. Only with the feature switch on and
+// an Assistant widget on an enabled page.
+app.MapGet("/api/assistant/phone-key", (Assistant a, ConfigStore cfg, HttpResponse res) =>
+{
+    res.Headers.CacheControl = "no-store";
+    var c = cfg.Get();
+    if (!c.ShowAssistant() || !c.Feature("assistantApi")) return Results.Json(new { error = "off" }, statusCode: 403);
+    return Results.Json(new { key = c.Assistant.ApiKey, model = c.Assistant.Model, limitUsd = c.Assistant.MonthlyLimitUsd, spentUsd = a.SpentThisMonth() });
+});
+app.MapPost("/api/assistant/spend", (decimal? usd, Assistant a, ConfigStore cfg) =>
+{
+    var c = cfg.Get();
+    if (!c.ShowAssistant() || !c.Feature("assistantApi") || usd is not > 0) return Results.Json(new { error = "off" }, statusCode: 403);
+    return Results.Json(new { spentUsd = a.AddPhoneSpend(usd.Value) });
+});
 app.MapPost("/api/assistant/backend", (string backend, ConfigStore cfg) =>
 {
     if (!cfg.Get().ShowAssistant()) return Results.Json(new { error = "Put an Assistant widget on a page first" }, statusCode: 403);
     // the whole stored config (secrets included, so nothing is lost) with only the back end changed
     var node = JsonSerializer.SerializeToNode(cfg.Get(), ConfigStore.WriteOpts)!.AsObject();
     if (node["assistant"] is not System.Text.Json.Nodes.JsonObject assistant) node["assistant"] = assistant = new System.Text.Json.Nodes.JsonObject();
-    assistant["backend"] = backend == "api" ? "api" : "claude-code";
+    assistant["backend"] = backend is "api" or "auto" ? backend : "claude-code";
     var error = cfg.Save(node.ToJsonString());
     return error is null ? Results.Ok(new { ok = true, backend = cfg.Get().Assistant.Backend }) : Results.Json(new { error }, statusCode: 500);
 });

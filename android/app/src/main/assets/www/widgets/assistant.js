@@ -1,4 +1,4 @@
-import { api, bridge, curPage, h, haptic, icon, pages, t } from '../main.js';
+import { api, bridge, cfg, curPage, h, haptic, icon, online, pages, t } from '../main.js';
 import { W } from '../registry.js';
 import { dictationErrors, dictationSessions } from './dictation-session.js';
 
@@ -11,7 +11,91 @@ import { dictationErrors, dictationSessions } from './dictation-session.js';
 
 const seenAlarms = new Set(); // message ids whose alarm was already set (one per panel, whatever the widget count)
 
-export function backendLabel(b) { return b === 'api' ? t('w.assist.api') : t('w.assist.code'); }
+export function backendLabel(b) { return b === 'api' ? t('w.assist.api') : b === 'auto' ? t('v2.assist.pillAuto') : t('w.assist.code'); }
+
+// ---- plan v2: the assistant without the laptop (Feature switches › Assistant without the laptop) ----
+// While the computer is away the phone asks the Anthropic API itself, with the key the agent handed it
+// (/api/assistant/phone-key, paired phones only, only with the switch on), within the monthly limit shared with the
+// computer. The conversation of those minutes stays in this panel's memory; what the calls cost is kept here until the
+// computer is back and then added to its monthly count.
+const KEY_STORE = 'pb-assist-key', SPEND_STORE = 'pb-assist-spend';
+const feature = (id) => !!window.pbFeature?.(cfg, id);
+const month = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
+function phoneKey() { try { return JSON.parse(localStorage.getItem(KEY_STORE) || 'null'); } catch (_) { return null; } }
+function phoneSpend() {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(SPEND_STORE) || 'null'); } catch (_) {}
+  return s && s.month === month() ? s : { month: month(), usd: 0, unreported: 0 };
+}
+const saveSpend = (s) => { try { localStorage.setItem(SPEND_STORE, JSON.stringify(s)); } catch (_) {} };
+// dollars per million input / output tokens, as in AssistantSpend.cs
+function price(model) {
+  const m = String(model || '');
+  if (m.startsWith('claude-haiku-5')) return [0.1, 0.5];
+  if (m.startsWith('claude-haiku')) return [1, 5];
+  if (m.startsWith('claude-sonnet-5')) return [2, 10];
+  if (m.startsWith('claude-sonnet')) return [3, 15];
+  if (m.startsWith('claude-opus-5-5')) return [4, 20];
+  if (m.startsWith('claude-fable-5-2')) return [8, 40];
+  if (m.startsWith('claude-fable')) return [10, 50];
+  return [5, 25];
+}
+async function syncPhoneKey() {
+  if (!feature('assistantApi')) { try { localStorage.removeItem(KEY_STORE); } catch (_) {} return; }
+  try {
+    const k = await api('/assistant/phone-key', 'GET', 6000);
+    if (k && k.key) localStorage.setItem(KEY_STORE, JSON.stringify({ key: k.key, model: k.model, limitUsd: k.limitUsd, spentUsd: k.spentUsd || 0 }));
+    else localStorage.removeItem(KEY_STORE);
+  } catch (e) { if (/403/.test(String(e?.message || e))) try { localStorage.removeItem(KEY_STORE); } catch (_) {} }
+  const s = phoneSpend();
+  if (s.unreported > 0) {
+    try { await api('/assistant/spend?usd=' + s.unreported.toFixed(6), 'POST', 6000); s.unreported = 0; saveSpend(s); } catch (_) {}
+  }
+}
+const PHONE_SYSTEM = 'You are the voice and chat assistant on the user\'s bedside phone, while their computer is away. Answer ' +
+  'briefly and in the user\'s language (often Libyan Arabic). When the user asks for an alarm at a time, add one line at the very ' +
+  'end: [[ALARM HH:MM short label]] with a 24-hour time; to be reminded in some minutes or hours, add [[TIMER minutes short label]].';
+async function askFromPhone(history) {
+  const k = phoneKey();
+  if (!k?.key) throw new Error(t('v2.assist.noKey'));
+  const s = phoneSpend();
+  const limit = Number(k.limitUsd) || 50;
+  if ((Number(k.spentUsd) || 0) + s.unreported >= limit) throw new Error(t('v2.assist.limitReached', { limit }));
+  const messages = [];
+  for (const m of history) {
+    const role = m.role === 'user' ? 'user' : 'assistant';
+    if (!messages.length && role !== 'user') continue;
+    if (messages.length && messages[messages.length - 1].role === role) messages[messages.length - 1].content += '\n\n' + m.text;
+    else messages.push({ role, content: m.text });
+  }
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-api-key': k.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+    body: JSON.stringify({ model: k.model || 'claude-sonnet-5-5', max_tokens: 1024, system: PHONE_SYSTEM + ' Now: ' + new Date().toString(), messages }),
+  });
+  const j = await r.json().catch(() => ({}));
+  const u = j.usage || {};
+  const [pin, pout] = price(k.model);
+  const cost = (((u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0)) * pin + (u.output_tokens || 0) * pout) / 1e6;
+  if (cost > 0) { s.usd += cost; s.unreported += cost; saveSpend(s); }
+  if (!r.ok) throw new Error(j?.error?.message || ('HTTP ' + r.status));
+  if (j.stop_reason === 'refusal') throw new Error('Claude declined to answer that');
+  return (j.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('');
+}
+// [[ALARM HH:MM label]] and [[TIMER minutes label]] lines, as the agent's Assistant.TakeAlarm / TakeTimer read them
+function takeLines(text) {
+  let alarm = null, timer = null;
+  text = text.replace(/\[\[ALARM\s+(\d{1,2}):(\d{2})\s*([^\]]*)\]\]/, (_, hh, mm, label) => {
+    if (+hh < 24 && +mm < 60) alarm = { hour: +hh, minute: +mm, label: label.trim().slice(0, 60) };
+    return '';
+  });
+  text = text.replace(/\[\[TIMER\s+(\d{1,4})\s*([^\]]*)\]\]/, (_, min, label) => {
+    if (+min >= 1 && +min <= 4320) timer = { minutes: +min, label: label.trim().slice(0, 60) };
+    return '';
+  });
+  return { text: text.trim(), alarm, timer };
+}
+const seenTimers = new Set();
 
 function hm(a) { return `${String(a.hour).padStart(2, '0')}:${String(a.minute).padStart(2, '0')}`; }
 
@@ -23,7 +107,8 @@ W.assistant = {
     const speak = (text) => { if (o.speak !== false && bridge?.speakHaVoice && text) try { bridge.speakHaVoice(text.slice(0, 600), lang); } catch (_) {} };
     const pillCode = h('button', 'as-pill', t('w.assist.code'));
     const pillApi = h('button', 'as-pill', t('w.assist.api'));
-    const switcher = h('div', 'as-switch', pillCode, pillApi);
+    const pillAuto = h('button', 'as-pill', t('v2.assist.pillAuto'));
+    const switcher = h('div', 'as-switch', pillCode, pillApi, pillAuto);
     const clear = h('button', 'as-clear', t('w.assist.clear'));
     const list = h('div', 'as-list');
     const input = h('input', 'as-input');
@@ -34,24 +119,45 @@ W.assistant = {
     box.append(h('div', 'as-head', h('span', 'w-title', t('w.assist.title')), switcher, clear), list, h('div', 'as-bar', input, mic, send));
 
     let state = null, last = '', next = 0, firstLoad = true, session = 0, alive = true;
+    // the minutes the computer is away: answered from the phone, kept here (plan v2)
+    let local = [], localBusy = false, localId = 1e12;
+    const away = () => online === false && feature('assistantApi') && (state?.backend === 'auto' || state?.backend === 'api' || !state);
     const spoken = new Set();
     const render = () => {
       const key = JSON.stringify(state);
       if (key === last) return;
       last = key;
       const s = state || { messages: [] };
-      pillCode.classList.toggle('on', s.backend !== 'api');
+      pillCode.classList.toggle('on', s.backend !== 'api' && s.backend !== 'auto');
       pillApi.classList.toggle('on', s.backend === 'api');
-      const rows = (s.messages || []).map((m) => h('div', 'as-msg ' + (m.role === 'user' ? 'as-me' : 'as-ai') + (m.error ? ' as-err' : ''),
-        m.text, m.alarm ? h('div', 'as-alarm', '⏰ ' + t('w.assist.alarm', { time: hm(m.alarm) })) : null));
-      if (s.busy) rows.push(h('div', 'as-msg as-ai as-wait', t('w.assist.thinking')));
+      pillAuto.classList.toggle('on', s.backend === 'auto');
+      const all = [...(s.messages || []), ...local];
+      const rows = all.map((m) => {
+        const extra = [];
+        if (m.alarm) extra.push(h('div', 'as-alarm', '⏰ ' + t('w.assist.alarm', { time: hm(m.alarm) })));
+        if (m.timer) extra.push(h('div', 'as-alarm', '⏳ ' + t('v2.assist.timer', { minutes: m.timer.minutes })));
+        if (m.reply && !m.replyDone) {
+          const yes = h('button', 'as-pill on', t('v2.assist.send'));
+          const no = h('button', 'as-pill', t('v2.assist.cancel'));
+          yes.onclick = () => { m.replyDone = true; api('/assistant/reply?session=' + encodeURIComponent(m.reply.sessionId) + '&text=' + encodeURIComponent(m.reply.text), 'POST', 8000).then(() => speak(t('v2.assist.sent', { session: m.reply.session })), () => {}); last = ''; render(); };
+          no.onclick = () => { m.replyDone = true; last = ''; render(); };
+          extra.push(h('div', 'as-reply', h('div', '', t('v2.assist.replyTo', { session: m.reply.session }), ' «' + m.reply.text + '»'), h('div', 'as-switch', yes, no)));
+        }
+        return h('div', 'as-msg ' + (m.role === 'user' ? 'as-me' : 'as-ai') + (m.error ? ' as-err' : '') + (m.phone ? ' as-phone' : ''), m.text, ...extra);
+      });
+      if (s.busy || localBusy) rows.push(h('div', 'as-msg as-ai as-wait', t('w.assist.thinking')));
+      if (away()) rows.unshift(h('div', 'as-note', t('v2.assist.onPhone')));
       if (!rows.length) rows.push(h('div', 'empty', t('w.assist.empty')));
       list.replaceChildren(...rows);
       list.scrollTop = list.scrollHeight;
       // replies that arrived while this panel watched: read aloud once, alarms set once
-      for (const m of s.messages || []) {
+      for (const m of all) {
         if (m.role !== 'assistant') continue;
-        if (firstLoad) { spoken.add(m.id); if (m.alarm) seenAlarms.add(m.id); continue; }
+        if (firstLoad) { spoken.add(m.id); if (m.alarm) seenAlarms.add(m.id); if (m.timer) seenTimers.add(m.id); continue; }
+        if (m.timer && !seenTimers.has(m.id)) {
+          seenTimers.add(m.id);
+          try { bridge?.setClockTimer?.(m.timer.minutes * 60, m.timer.label || t('w.assist.title')); } catch (_) {}
+        }
         if (!spoken.has(m.id)) { spoken.add(m.id); if (!m.error) speak(m.text); }
         if (m.alarm && !seenAlarms.has(m.id)) {
           seenAlarms.add(m.id);
@@ -60,12 +166,31 @@ W.assistant = {
       }
       firstLoad = false;
     };
-    const load = () => api('/assistant', 'GET', 6000).then((d) => { state = d; render(); }, () => {});
+    let keySynced = 0;
+    const load = () => api('/assistant', 'GET', 6000).then((d) => {
+      state = d;
+      render();
+      if (Date.now() - keySynced > 10 * 60_000) { keySynced = Date.now(); syncPhoneKey(); }
+    }, () => { last = ''; render(); });
     const ask = async (text) => {
       text = String(text || '').trim();
       if (!text) return;
       haptic?.();
       input.value = '';
+      if (away()) {
+        // the computer is away: the phone answers (a question about the time needs no one)
+        local.push({ id: localId++, role: 'user', text });
+        localBusy = true; last = ''; render();
+        try {
+          const history = [...(state?.messages || []).filter((m) => !m.error), ...local].slice(-20);
+          const r = takeLines(await askFromPhone(history));
+          local.push({ id: localId++, role: 'assistant', text: r.text, alarm: r.alarm, timer: r.timer, phone: true });
+        } catch (e) {
+          local.push({ id: localId++, role: 'assistant', text: String(e?.message || e), error: true, phone: true });
+        }
+        localBusy = false; last = ''; render();
+        return;
+      }
       state = { ...(state || {}), busy: true, messages: [...(state?.messages || []), { id: -Date.now(), role: 'user', text }] };
       render();
       try { await api('/assistant/ask?text=' + encodeURIComponent(text), 'POST', 8000); } catch (_) {}
@@ -77,6 +202,7 @@ W.assistant = {
     const choose = (b) => api('/assistant/backend?backend=' + b, 'POST', 6000).then(load, () => {});
     pillCode.onclick = () => choose('claude-code');
     pillApi.onclick = () => choose('api');
+    pillAuto.onclick = () => choose('auto');
 
     // the mic: one utterance through the phone's recognizer, sent as soon as it is final
     const onSpeech = (kind, text, id) => {
@@ -98,7 +224,11 @@ W.assistant = {
     };
     if (!bridge?.listen) mic.hidden = true;
 
+    // the wake word (plan v2): "Ya Claude" or "Hey Claude" heard by the phone opens the mic of the first assistant
+    const wake = () => { if (!session && !document.querySelector('.as-mic.on')) mic.click(); };
+    window.addEventListener('pb-wake', wake);
     const finished = (e) => {
+      if (!feature('sessionDoneVoice')) return;
       if (o.speakFinished === false || pages[curPage] !== page && o.speakFinishedAnywhere === false) return;
       speak(t('w.assist.finished', { name: e.detail?.name || '' }));
     };
@@ -109,6 +239,7 @@ W.assistant = {
       destroy() {
         alive = false;
         window.removeEventListener('pb-session-finished', finished);
+        window.removeEventListener('pb-wake', wake);
         if (session) { try { bridge.cancelListening(session); } catch (_) {} dictationSessions.delete(session); }
       },
     };

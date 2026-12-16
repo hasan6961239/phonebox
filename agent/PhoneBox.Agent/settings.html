@@ -1140,10 +1140,11 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
       <div class="card" data-area="connections" id="assistantCard">
         <h3 data-i18n="s.assist.title">Assistant</h3>
         <p class="hint" style="margin:0 0 12px" data-i18n="s.assist.hint">The Assistant widget chats with Claude from the phone. Claude Code answers with your own plan (its tools ask for permission on the phone as usual); an API key is paid per use. The key stays on this computer and goes only to Anthropic.</p>
-        <div class="field" style="max-width:360px"><label for="assistBackend" data-i18n="s.assist.backend">Answers from</label><select id="assistBackend" data-bind="assistant.backend"><option value="claude-code" data-i18n="s.assist.code">Claude Code on this computer (your plan)</option><option value="api" data-i18n="s.assist.api">Anthropic API key (pay per use)</option></select></div>
+        <div class="field" style="max-width:360px"><label for="assistBackend" data-i18n="s.assist.backend">Answers from</label><select id="assistBackend" data-bind="assistant.backend"><option value="claude-code" data-i18n="s.assist.code">Claude Code on this computer (your plan)</option><option value="api" data-i18n="s.assist.api">Anthropic API key (pay per use)</option><option value="auto" data-i18n="v2.assist.auto">Automatic: Claude Code here, the phone's key while this computer is away</option></select></div>
         <div class="field"><label for="assistKey" data-i18n="s.assist.key">Anthropic API key</label><input id="assistKey" type="password" autocomplete="new-password" spellcheck="false">
           <button class="btn sm" id="assistKeyRemove" data-i18n="s.assist.remove" hidden>Remove the saved key</button></div>
         <div class="field" style="max-width:360px"><label for="assistModel" data-i18n="s.assist.model">Model for the API key</label><input id="assistModel" type="text" spellcheck="false" data-bind="assistant.model"></div>
+        <div class="field" style="max-width:360px"><label for="assistLimit" data-i18n="v2.assist.limit">Monthly limit for the API key, in US dollars (phone and computer together)</label><input id="assistLimit" type="number" min="1" max="10000" step="1" data-type="num" data-bind="assistant.monthlyLimitUsd"><span class="hint" id="assistSpent"></span></div>
         <div class="field"><label for="assistDir" data-i18n="s.assist.dir">Folder Claude Code works in (empty: your home folder)</label><input id="assistDir" type="text" spellcheck="false" data-bind="assistant.workingDirectory"></div>
       </div>
 
@@ -5142,6 +5143,10 @@ function renderAssistKey() {
   $('assistKey').value = typeof cfg.assistant.apiKey === 'string' ? cfg.assistant.apiKey : '';
   $('assistKey').placeholder = saved ? '••••••••' : '';
   $('assistKeyRemove').hidden = !saved;
+  // plan v2: this month's API spending against the limit (the agent's count, the phone's calls included)
+  fetch('/api/assistant').then((r) => r.ok ? r.json() : null).then((a) => {
+    if (a && typeof a.spentUsd === 'number') $('assistSpent').textContent = t('v2.assist.spent', { spent: a.spentUsd.toFixed(2), limit: a.limitUsd });
+  }, () => {});
 }
 $('assistKey').oninput = () => {
   if ($('assistKey').value) cfg.assistant.apiKey = $('assistKey').value;
@@ -7957,6 +7962,7 @@ function fillDefaults() {
   cfg.ollama ??= {};
   cfg.cloud ??= {};
   cfg.assistant ??= {};
+  cfg.assistant.monthlyLimitUsd ??= 50;
   cfg.zai ??= {};
   cfg.minimax ??= {};
   cfg.klipper ??= { enabled: false, printers: [] };
