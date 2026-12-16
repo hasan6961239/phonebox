@@ -2,6 +2,35 @@
 
 ## Unreleased
 
+## 0.11.6 — 2026-12-16
+
+The hasan6961239 fork's plan v2 (docs/plan-v2), built in one go. Every new feature has its own switch in
+**Settings › Feature switches**; the ones that need the phone itself to be tried (the wake word, reading aloud with the
+phone's voice) or that send data to a new place start off.
+
+- **Feature switches**: one list of every new feature (tools/v2/features.py), shared by the phone, the settings page and
+  the agent, with "turn all on" and "back to the defaults".
+- **The new look**: a side rail (Soft Teal Studio), top pills (Clinical Calm) or a glass dock (Liquid Glass Night), line
+  icons and short entry motion; the settings page in eight sections, with the widgets this user has no use for hidden.
+- **Arabic**: IBM Plex Sans Arabic on the phone and the settings page (OFL, shipped in the app), and clearer Arabic names.
+- **Bedside mode**: the clock, the Gregorian and Hijri dates, the next alarm, the weather and the next prayer while the
+  laptop is locked or away; brightness from the room's light, a sunrise alarm, a sleep log, a power-cut log and a
+  morning brief read aloud.
+- **Assistant**: "Ya Claude" / "Hey Claude" heard offline on the phone (sherpa-onnx, Apache-2.0, fetched at build time
+  with a pinned SHA-256), an automatic mode (Claude Code here, the phone's own API key while the laptop is away), a
+  monthly spending limit ($50 by default), replies sent to a Claude Code session by its name, voice notes, timers and
+  reminders, translation, and the laptop locked, muted or its screen turned off by voice.
+- **Approvals over other apps**: a Claude Code approval brings the panel to the front, full screen.
+- **49 new widgets** (tools/v2/widgets.py): prayer and Quran (next prayer, verse of the day, adhkar, Quran radio,
+  occasions, Hijri calendar), Libya (dinar rate, dust, sea, weather by the hour, city status), work (waiting for you,
+  Claude Code cost, APK build, latest deploys, projects in git, certificates, today's work, Uptime Kuma, Claude's steps),
+  the computer (disk health, laptop battery, devices on the Wi-Fi, speed and quality, Windows updates, gaming, fans,
+  system at a glance, cleanup, data plan, screenshot), bedside (sleep sounds, sleep log, power cuts, sunrise, morning
+  brief, find my phone or laptop, Arabic-digit clock, the week) and personal (reminders, voice notes, habits, expenses,
+  QR code, guest mode, football, translate, phone alarms). Their computer readings come from /api/v2 (V2Data.cs).
+- **PIN for sensitive actions**, **usage alerts at 80 % and 95 %**, a **voice command log** kept a day and a
+  **daily settings backup** kept 14 days.
+
 ## 0.11.5 — 2026-12-15
 
 - **AI sessions: OpenCode in a terminal (#1759)**: with **Show OpenCode sessions** on, sessions of OpenCode run in a

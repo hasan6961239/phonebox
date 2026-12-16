@@ -2,7 +2,9 @@
 # tools/v2/build.py turns this into the panel's features.js, the agent's FeatureSwitches.g.cs and the strings in
 # locale-zz-v2.js, so the three never disagree. Every label and hint is in English, Arabic and the three languages whose
 # dictionaries the UI tests keep complete (Vietnamese, Brazilian Portuguese, Greek); the others fall back to English.
-# Defaults: on for what Hasan approved, off for what needs his phone to test, sends data out or is a new idea.
+# Defaults: on, except what needs Hasan's phone to be tried first (the wake word, the sunrise light), what acts on the
+# laptop by voice, and the PIN (it asks him to make one). A widget's switch only shows it in the picker: nothing is
+# fetched until the widget is on a page.
 
 GROUPS = [
     ('look', {'en': 'Look and modes', 'ar': 'الشكل والأوضاع', 'vi': 'Giao diện và chế độ', 'pt-BR': 'Aparência e modos', 'el': 'Εμφάνιση και λειτουργίες'}),
@@ -41,13 +43,13 @@ FEATURES = [
         'vi': ('Báo thức bình minh', 'Màn hình sáng dần trong 15 phút trước giờ báo thức'),
         'pt-BR': ('Alarme nascer do sol', 'A tela clareia aos poucos por 15 minutos antes do alarme'),
         'el': ('Ξυπνητήρι ανατολής', 'Η οθόνη φωτίζει σιγά σιγά για 15 λεπτά πριν το ξυπνητήρι')}),
-    ('sleepSounds', 'look', False, 'م-11', {
+    ('sleepSounds', 'look', True, 'م-11', {
         'en': ('Sleep sounds', 'Rain, sea, wind or fan on the phone, fading out after a timer'),
         'ar': ('أصوات النوم', 'مطر، بحر، ريح ولا مروحة على الجوال، وتخفت بعد مؤقت'),
         'vi': ('Âm thanh ngủ', 'Mưa, biển, gió hoặc quạt trên điện thoại, nhỏ dần sau hẹn giờ'),
         'pt-BR': ('Sons para dormir', 'Chuva, mar, vento ou ventilador no celular, sumindo após um timer'),
         'el': ('Ήχοι ύπνου', 'Βροχή, θάλασσα, αέρας ή ανεμιστήρας στο τηλέφωνο, που σβήνουν μετά από χρονόμετρο')}),
-    ('sleepLog', 'look', False, 'م-14', {
+    ('sleepLog', 'look', True, 'م-14', {
         'en': ('Sleep log', 'From the dim clock until the first touch in the morning, for the last 7 days'),
         'ar': ('سجل النوم', 'من الساعة الخافتة لين أول لمسة الصبح، لآخر 7 أيام'),
         'vi': ('Nhật ký ngủ', 'Từ đồng hồ mờ đến lần chạm đầu tiên buổi sáng, trong 7 ngày qua'),
@@ -59,7 +61,7 @@ FEATURES = [
         'vi': ('Nhật ký mất điện', 'Điện thoại đang sạc ghi lại lúc mất điện và lúc có điện lại'),
         'pt-BR': ('Registro de quedas de energia', 'O celular no carregador anota quando a energia caiu e voltou'),
         'el': ('Καταγραφή διακοπών ρεύματος', 'Το τηλέφωνο στον φορτιστή σημειώνει πότε κόπηκε και πότε ήρθε το ρεύμα')}),
-    ('easternDigits', 'look', False, 'م-39', {
+    ('easternDigits', 'look', True, 'م-39', {
         'en': ('Arabic-Indic digits', 'Show numbers as ٠١٢٣ instead of 0123'),
         'ar': ('الأرقام الهندية', 'الأرقام تطلع ٠١٢٣ بدل 0123'),
         'vi': ('Chữ số Ả Rập-Ấn', 'Hiện số dạng ٠١٢٣ thay vì 0123'),
@@ -107,13 +109,13 @@ FEATURES = [
         'vi': ('Nhật ký lệnh thoại', '20 câu gần nhất bạn nói và câu trả lời, xóa sau một ngày'),
         'pt-BR': ('Histórico de comandos de voz', 'As últimas 20 coisas que você disse e as respostas, apagadas após um dia'),
         'el': ('Ιστορικό φωνητικών εντολών', 'Τα τελευταία 20 που είπατε και οι απαντήσεις, διαγράφονται μετά από μια μέρα')}),
-    ('voiceNotes', 'voice', False, 'م-06', {
+    ('voiceNotes', 'voice', True, 'م-06', {
         'en': ('Voice notes', 'Say an idea; it is saved as text in a file on the laptop'),
         'ar': ('ملاحظات صوتية', 'تقول الفكرة وتنحفظ نص في ملف على اللابتوب'),
         'vi': ('Ghi chú giọng nói', 'Nói một ý tưởng; nó được lưu thành văn bản trên laptop'),
         'pt-BR': ('Notas de voz', 'Diga uma ideia; ela é salva como texto num arquivo no notebook'),
         'el': ('Φωνητικές σημειώσεις', 'Πείτε μια ιδέα· αποθηκεύεται ως κείμενο σε αρχείο στο laptop')}),
-    ('translate', 'voice', False, 'م-08', {
+    ('translate', 'voice', True, 'م-08', {
         'en': ('Spoken translation', '“Translate: …” Arabic ↔ English, written and spoken'),
         'ar': ('الترجمة بالصوت', '«ترجملي: …» عربي ↔ إنجليزي، مكتوب ومسموع'),
         'vi': ('Dịch bằng giọng nói', '“Dịch: …” Ả Rập ↔ Anh, viết và đọc'),
@@ -149,115 +151,115 @@ FEATURES = [
         'vi': ('Cảnh báo mức dùng 80 % và 95 %', 'Chuông khi mức dùng Claude đạt 80 % và 95 %, kèm thời gian đến khi đặt lại'),
         'pt-BR': ('Alertas de uso em 80 % e 95 %', 'Um aviso quando o uso do Claude chega a 80 % e 95 %, com o tempo até reiniciar'),
         'el': ('Ειδοποιήσεις χρήσης στο 80 % και 95 %', 'Ήχος όταν η χρήση του Claude φτάσει 80 % και 95 %, με τον χρόνο ως την επαναφορά')}),
-    ('claudeCost', 'work', False, 'م-19', {
+    ('claudeCost', 'work', True, 'م-19', {
         'en': ('Claude Code cost', 'Tokens and an estimated cost per day and project, read from Claude Code’s files on the laptop'),
         'ar': ('تكلفة Claude Code', 'التوكنز وتكلفة تقديرية لكل يوم ومشروع، من ملفات Claude Code على اللابتوب'),
         'vi': ('Chi phí Claude Code', 'Token và chi phí ước tính theo ngày và dự án, đọc từ tệp của Claude Code trên laptop'),
         'pt-BR': ('Custo do Claude Code', 'Tokens e custo estimado por dia e projeto, lidos dos arquivos do Claude Code no notebook'),
         'el': ('Κόστος Claude Code', 'Tokens και εκτιμώμενο κόστος ανά ημέρα και έργο, από τα αρχεία του Claude Code στο laptop')}),
-    ('apkBuild', 'work', False, 'م-21', {
+    ('apkBuild', 'work', True, 'م-21', {
         'en': ('APK build with a QR code', 'When GitHub Actions finishes: passed or failed, and a QR code to download the APK'),
         'ar': ('بناء APK برمز QR', 'لما GitHub Actions يخلص: نجح ولا فشل، ورمز QR ينزّل منه الـ APK'),
         'vi': ('Bản dựng APK với mã QR', 'Khi GitHub Actions xong: thành công hay lỗi, và mã QR để tải APK'),
         'pt-BR': ('Build do APK com QR code', 'Quando o GitHub Actions termina: passou ou falhou, e um QR code para baixar o APK'),
         'el': ('Build APK με κωδικό QR', 'Όταν τελειώσει το GitHub Actions: επιτυχία ή αποτυχία, και QR για λήψη του APK')}),
-    ('gitStatus', 'work', False, 'م-22', {
+    ('gitStatus', 'work', True, 'م-22', {
         'en': ('Projects in git', 'Projects with unsaved or unpushed changes'),
         'ar': ('المشاريع في git', 'المشاريع اللي فيها تعديلات ما تحفظتش ولا ما ترفعتش'),
         'vi': ('Dự án trong git', 'Dự án có thay đổi chưa lưu hoặc chưa đẩy lên'),
         'pt-BR': ('Projetos no git', 'Projetos com mudanças não salvas ou não enviadas'),
         'el': ('Έργα στο git', 'Έργα με αλλαγές που δεν αποθηκεύτηκαν ή δεν ανέβηκαν')}),
-    ('sslExpiry', 'work', False, 'م-23', {
+    ('sslExpiry', 'work', True, 'م-23', {
         'en': ('Domain and certificate expiry', 'A warning 14 days before a site’s domain or certificate ends'),
         'ar': ('انتهاء الدومين والشهادة', 'تنبيه قبل 14 يوم من انتهاء دومين ولا شهادة موقع'),
         'vi': ('Hết hạn tên miền và chứng chỉ', 'Cảnh báo 14 ngày trước khi tên miền hoặc chứng chỉ hết hạn'),
         'pt-BR': ('Vencimento de domínio e certificado', 'Um aviso 14 dias antes de o domínio ou certificado de um site vencer'),
         'el': ('Λήξη τομέα και πιστοποιητικού', 'Ειδοποίηση 14 ημέρες πριν λήξει τομέας ή πιστοποιητικό')}),
-    ('deploys', 'work', False, 'م-24', {
+    ('deploys', 'work', True, 'م-24', {
         'en': ('Latest deploys', 'The last Netlify and Cloudflare Pages deploys and whether they passed'),
         'ar': ('النشر الأخير', 'آخر نشر في Netlify وCloudflare Pages ونجح ولا لا'),
         'vi': ('Lần triển khai gần nhất', 'Lần triển khai Netlify và Cloudflare Pages gần nhất và kết quả'),
         'pt-BR': ('Últimos deploys', 'Os últimos deploys no Netlify e no Cloudflare Pages e se passaram'),
         'el': ('Τελευταίες αναπτύξεις', 'Οι τελευταίες αναπτύξεις σε Netlify και Cloudflare Pages και αν πέτυχαν')}),
-    ('dataUsage', 'pc', False, 'م-53', {
+    ('dataUsage', 'pc', True, 'م-53', {
         'en': ('Internet bundle usage', 'How much internet the laptop used today and this month'),
         'ar': ('استهلاك باقة الإنترنت', 'قداش استهلك اللابتوب من الإنترنت اليوم والشهر'),
         'vi': ('Dung lượng internet đã dùng', 'Laptop đã dùng bao nhiêu dữ liệu hôm nay và tháng này'),
         'pt-BR': ('Uso do pacote de internet', 'Quanto de internet o notebook usou hoje e neste mês'),
         'el': ('Χρήση πακέτου ίντερνετ', 'Πόσα δεδομένα χρησιμοποίησε το laptop σήμερα και αυτόν τον μήνα')}),
-    ('diskHealth', 'pc', False, 'م-27', {
+    ('diskHealth', 'pc', True, 'م-27', {
         'en': ('Disk health', 'The disk’s health and temperature, with a warning before it fails'),
         'ar': ('صحة الهارد', 'حالة الهارد وحرارته، وتنبيه قبل ما يخرب'),
         'vi': ('Sức khỏe ổ đĩa', 'Tình trạng và nhiệt độ ổ đĩa, cảnh báo trước khi hỏng'),
         'pt-BR': ('Saúde do disco', 'Saúde e temperatura do disco, com aviso antes de falhar'),
         'el': ('Υγεία δίσκου', 'Η κατάσταση και η θερμοκρασία του δίσκου, με προειδοποίηση πριν χαλάσει')}),
-    ('laptopBattery', 'pc', False, 'م-28', {
+    ('laptopBattery', 'pc', True, 'م-28', {
         'en': ('Laptop battery health', 'The battery’s real capacity against its design capacity'),
         'ar': ('صحة بطارية اللابتوب', 'السعة الحقيقية للبطارية مقارنة بالأصلية'),
         'vi': ('Sức khỏe pin laptop', 'Dung lượng thực của pin so với thiết kế'),
         'pt-BR': ('Saúde da bateria do notebook', 'A capacidade real da bateria frente à de fábrica'),
         'el': ('Υγεία μπαταρίας laptop', 'Η πραγματική χωρητικότητα της μπαταρίας σε σχέση με την αρχική')}),
-    ('windowsUpdates', 'pc', False, 'م-31', {
+    ('windowsUpdates', 'pc', True, 'م-31', {
         'en': ('Windows updates', 'Updates waiting and whether a restart is needed'),
         'ar': ('تحديثات ويندوز', 'فيه تحديثات تستنى؟ ولازم إعادة تشغيل؟'),
         'vi': ('Cập nhật Windows', 'Bản cập nhật đang chờ và có cần khởi động lại không'),
         'pt-BR': ('Atualizações do Windows', 'Atualizações pendentes e se é preciso reiniciar'),
         'el': ('Ενημερώσεις Windows', 'Ενημερώσεις σε αναμονή και αν χρειάζεται επανεκκίνηση')}),
-    ('netQuality', 'pc', False, 'م-56', {
+    ('netQuality', 'pc', True, 'م-56', {
         'en': ('Internet quality', 'Ping and packet loss through the day'),
         'ar': ('جودة الإنترنت', 'البنق وضياع الحزم على مدار اليوم'),
         'vi': ('Chất lượng internet', 'Ping và mất gói trong ngày'),
         'pt-BR': ('Qualidade da internet', 'Ping e perda de pacotes ao longo do dia'),
         'el': ('Ποιότητα ίντερνετ', 'Ping και απώλεια πακέτων μέσα στη μέρα')}),
-    ('fanSpeed', 'pc', False, 'م-34', {
+    ('fanSpeed', 'pc', True, 'م-34', {
         'en': ('Fan speed', 'The laptop’s fan speeds, when LibreHardwareMonitor reports them'),
         'ar': ('سرعة المراوح', 'سرعة مراوح اللابتوب، لما LibreHardwareMonitor يعطيها'),
         'vi': ('Tốc độ quạt', 'Tốc độ quạt laptop, khi LibreHardwareMonitor cung cấp'),
         'pt-BR': ('Velocidade das ventoinhas', 'As velocidades das ventoinhas, quando o LibreHardwareMonitor as informa'),
         'el': ('Ταχύτητα ανεμιστήρων', 'Οι στροφές των ανεμιστήρων, όταν τις δίνει το LibreHardwareMonitor')}),
-    ('adhan', 'faith', False, 'م-40', {
+    ('adhan', 'faith', True, 'م-40', {
         'en': ('Adhan and prayer reminders', 'The adhan at prayer time and a reminder before it'),
         'ar': ('الأذان وتذكير الصلاة', 'الأذان في وقت الصلاة وتذكير قبلها'),
         'vi': ('Adhan và nhắc giờ cầu nguyện', 'Tiếng adhan đúng giờ cầu nguyện và lời nhắc trước đó'),
         'pt-BR': ('Adhan e lembretes de oração', 'O adhan na hora da oração e um lembrete antes'),
         'el': ('Adhan και υπενθυμίσεις προσευχής', 'Το adhan την ώρα της προσευχής και υπενθύμιση πριν')}),
-    ('adhkar', 'faith', False, 'م-41', {
+    ('adhkar', 'faith', True, 'م-41', {
         'en': ('Morning and evening adhkar', 'After Fajr and Asr, with a tap counter'),
         'ar': ('أذكار الصباح والمساء', 'بعد الفجر والعصر، مع عدّاد بلمسة'),
         'vi': ('Adhkar sáng và tối', 'Sau Fajr và Asr, với bộ đếm chạm'),
         'pt-BR': ('Adhkar da manhã e da noite', 'Depois do Fajr e do Asr, com contador de toques'),
         'el': ('Adhkar πρωινά και βραδινά', 'Μετά το Fajr και το Asr, με μετρητή αγγίγματος')}),
-    ('ayahOfDay', 'faith', False, 'م-43', {
+    ('ayahOfDay', 'faith', True, 'م-43', {
         'en': ('Verse of the day', 'A verse each day with its recitation (alquran.cloud)'),
         'ar': ('آية اليوم', 'آية كل يوم مع تلاوتها (alquran.cloud)'),
         'vi': ('Câu kinh trong ngày', 'Mỗi ngày một câu kinh kèm lời đọc (alquran.cloud)'),
         'pt-BR': ('Versículo do dia', 'Um versículo por dia com sua recitação (alquran.cloud)'),
         'el': ('Στίχος της ημέρας', 'Ένας στίχος κάθε μέρα με την απαγγελία του (alquran.cloud)')}),
-    ('quranRadio', 'faith', False, 'م-42', {
+    ('quranRadio', 'faith', True, 'م-42', {
         'en': ('Quran radio', 'Live Quran radio stations (mp3quran.net)'),
         'ar': ('إذاعة القرآن', 'إذاعات قرآن مباشرة (mp3quran.net)'),
         'vi': ('Đài Kinh Qur’an', 'Các đài Kinh Qur’an trực tiếp (mp3quran.net)'),
         'pt-BR': ('Rádio do Alcorão', 'Rádios do Alcorão ao vivo (mp3quran.net)'),
         'el': ('Ραδιόφωνο Κορανίου', 'Ζωντανοί σταθμοί Κορανίου (mp3quran.net)')}),
-    ('hijriEvents', 'faith', False, 'م-44', {
+    ('hijriEvents', 'faith', True, 'م-44', {
         'en': ('Ramadan and Eid countdown', 'Days left to Ramadan, Eid and Arafah, by the Hijri calendar'),
         'ar': ('عدّاد رمضان والمناسبات', 'كم باقي على رمضان والعيد وعرفة، بالتقويم الهجري'),
         'vi': ('Đếm ngược Ramadan và Eid', 'Số ngày đến Ramadan, Eid và Arafah theo lịch Hijri'),
         'pt-BR': ('Contagem para o Ramadã e o Eid', 'Dias até o Ramadã, o Eid e Arafah, pelo calendário hijri'),
         'el': ('Αντίστροφη μέτρηση Ραμαζανιού και Eid', 'Μέρες ως το Ραμαζάνι, το Eid και την Arafah, με το ημερολόγιο Χίτζρα')}),
-    ('dust', 'libya', False, 'م-45', {
+    ('dust', 'libya', True, 'م-45', {
         'en': ('Dust and ghibli alert', 'When desert dust is high where you are (Open-Meteo)'),
         'ar': ('تنبيه الغبار والقبلي', 'لما الغبار الجاي من الصحرا يكون عالي عندك (Open-Meteo)'),
         'vi': ('Cảnh báo bụi và gió ghibli', 'Khi bụi sa mạc cao ở nơi bạn ở (Open-Meteo)'),
         'pt-BR': ('Alerta de poeira e ghibli', 'Quando a poeira do deserto estiver alta onde você está (Open-Meteo)'),
         'el': ('Ειδοποίηση σκόνης και γκίμπλι', 'Όταν η σκόνη της ερήμου είναι υψηλή εκεί που είστε (Open-Meteo)')}),
-    ('sea', 'libya', False, 'م-46', {
+    ('sea', 'libya', True, 'م-46', {
         'en': ('The sea today', 'Wave height today and tomorrow (Open-Meteo)'),
         'ar': ('البحر اليوم', 'ارتفاع الموج اليوم وبكرة (Open-Meteo)'),
         'vi': ('Biển hôm nay', 'Độ cao sóng hôm nay và ngày mai (Open-Meteo)'),
         'pt-BR': ('O mar hoje', 'Altura das ondas hoje e amanhã (Open-Meteo)'),
         'el': ('Η θάλασσα σήμερα', 'Ύψος κύματος σήμερα και αύριο (Open-Meteo)')}),
-    ('lydRate', 'libya', False, 'م-47', {
+    ('lydRate', 'libya', True, 'م-47', {
         'en': ('Dinar exchange rate', 'The official US dollar and euro rates against the Libyan dinar, once a day'),
         'ar': ('سعر الدينار', 'السعر الرسمي للدولار واليورو مقابل الدينار، مرة في اليوم'),
         'vi': ('Tỷ giá dinar', 'Tỷ giá chính thức đô la Mỹ và euro so với dinar Libya, mỗi ngày một lần'),
@@ -269,13 +271,13 @@ FEATURES = [
         'vi': ('Ẩn tiện ích không dùng', 'Ẩn 22 tiện ích không phù hợp (máy in 3D, Home Assistant, Plex…) khỏi danh sách'),
         'pt-BR': ('Ocultar widgets sem uso', 'Oculta da lista os 22 widgets que não se aplicam aqui (impressoras 3D, Home Assistant, Plex…)'),
         'el': ('Απόκρυψη αχρησιμοποίητων widgets', 'Κρύβει από τη λίστα τα 22 widgets που δεν ταιριάζουν εδώ (3D εκτυπωτές, Home Assistant, Plex…)')}),
-    ('findPhone', 'phone', False, 'م-16', {
+    ('findPhone', 'phone', True, 'م-16', {
         'en': ('Find my phone', 'Ring the phone loudly from the laptop, even when it is silent'),
         'ar': ('لقّى جوالي', 'يرن الجوال بصوت عالي من اللابتوب حتى لو صامت'),
         'vi': ('Tìm điện thoại', 'Đổ chuông điện thoại thật to từ laptop, kể cả khi đang im lặng'),
         'pt-BR': ('Encontrar meu celular', 'Faz o celular tocar alto pelo notebook, mesmo no silencioso'),
         'el': ('Βρες το τηλέφωνο', 'Κάνει το τηλέφωνο να χτυπήσει δυνατά από το laptop, ακόμη και στο αθόρυβο')}),
-    ('guestMode', 'phone', False, 'م-38', {
+    ('guestMode', 'phone', True, 'م-38', {
         'en': ('Guest mode', 'One tap hides sessions, notifications and messages while someone is around'),
         'ar': ('وضع الضيوف', 'لمسة وحدة تخبّي الجلسات والإشعارات والرسايل لما يكون فيه حد'),
         'vi': ('Chế độ khách', 'Một chạm ẩn phiên, thông báo và tin nhắn khi có người khác'),
@@ -299,49 +301,49 @@ FEATURES = [
     ('hourlyWeather', 'libya', True, '', {
         'en': ('Weather by the hour', 'A 12-hour chart of the temperature and rain (Open-Meteo, from the phone)'),
         'ar': ('الطقس بالساعة', 'رسم 12 ساعة للحرارة والمطر (Open-Meteo، من الجوال)')}),
-    ('cityStatus', 'libya', False, 'م-48', {
+    ('cityStatus', 'libya', True, 'م-48', {
         'en': ('City status (Libya Streets)', 'A card that opens the live map of fuel, power and cash reports in your city'),
         'ar': ('حالة المدينة (شوارع ليبيا)', 'بطاقة تفتح خريطة بلاغات الوقود والكهرباء والكاش في مدينتك')}),
-    ('todaySummary', 'work', False, 'م-20', {
+    ('todaySummary', 'work', True, 'م-20', {
         'en': ('Today’s work', 'The commits of the day in each project folder'),
         'ar': ('ملخص الشغل اليوم', 'الـcommits متاع اليوم في كل مجلد مشروع')}),
-    ('uptimeKuma', 'work', False, '', {
+    ('uptimeKuma', 'work', True, '', {
         'en': ('Uptime Kuma', 'Shows the monitors of an Uptime Kuma status page'),
         'ar': ('Uptime Kuma', 'يعرض المراقبات من صفحة حالة Uptime Kuma')}),
     ('claudeSteps', 'work', True, 'م-54', {
         'en': ('Claude’s steps', 'The task list of the open Claude Code session'),
         'ar': ('خطوات Claude', 'قائمة مهام جلسة Claude Code المفتوحة')}),
-    ('lanDevices', 'pc', False, 'م-29', {
+    ('lanDevices', 'pc', True, 'م-29', {
         'en': ('Devices on the Wi-Fi', 'The computer lists the devices it sees on the network (its ARP table)'),
         'ar': ('الأجهزة على الواي فاي', 'الكمبيوتر يعرض الأجهزة اللي يشوفها على الشبكة (جدول ARP)')}),
-    ('speedTest', 'pc', False, 'م-30', {
+    ('speedTest', 'pc', True, 'م-30', {
         'en': ('Internet speed test', 'Measures the download speed on request (about 10 MB from Cloudflare)'),
         'ar': ('قياس سرعة الإنترنت', 'يقيس سرعة التحميل لما تطلب (حوالي 10 ميجا من Cloudflare)')}),
-    ('gaming', 'pc', False, 'م-33', {
+    ('gaming', 'pc', True, 'م-33', {
         'en': ('Gaming card', 'The graphics card’s load and temperature while you play'),
         'ar': ('بطاقة الألعاب', 'حمل كرت الشاشة وحرارته وقت اللعب')}),
     ('sysMini', 'pc', True, '', {
         'en': ('System at a glance', 'A small system card for the bedside'),
         'ar': ('النظام في بطاقة', 'بطاقة صغيرة للنظام لجنب السرير')}),
-    ('cleanup', 'pc', False, 'م-32', {
+    ('cleanup', 'pc', True, 'م-32', {
         'en': ('One-tap cleanup', 'Empties the computer’s temporary folder when you tap (asks first)'),
         'ar': ('تنظيف بضغطة', 'يفضي المجلد المؤقت في الكمبيوتر لما تضغط (يسألك قبل)')}),
-    ('screenshot', 'pc', False, 'م-55', {
+    ('screenshot', 'pc', True, 'م-55', {
         'en': ('Screenshot from the phone', 'Takes a picture of the laptop’s screen when you tap; it stays on the computer'),
         'ar': ('لقطة شاشة من الجوال', 'يصوّر شاشة اللابتوب لما تضغط؛ الصورة تقعد في الكمبيوتر')}),
     ('weekGlance', 'look', True, '', {
         'en': ('The week at a glance', 'Seven days of weather, appointments and Friday prayer'),
         'ar': ('الأسبوع في نظرة', 'سبع أيام فيها الطقس والمواعيد وصلاة الجمعة')}),
-    ('habits', 'phone', False, '', {
+    ('habits', 'phone', True, '', {
         'en': ('Daily habits', 'Tick habits each day; kept on the phone only'),
         'ar': ('العادات اليومية', 'علّم على العادات كل يوم؛ تتسجل في الجوال بس')}),
-    ('expenses', 'phone', False, '', {
+    ('expenses', 'phone', True, '', {
         'en': ('Expenses', 'Note spending in dinars; kept on the phone only'),
         'ar': ('المصاريف', 'سجّل المصروف بالدينار؛ يتسجل في الجوال بس')}),
     ('qrCode', 'phone', True, 'م-37', {
         'en': ('QR code', 'Shows a large QR code for a link or the Wi-Fi'),
         'ar': ('رمز QR', 'يعرض رمز QR كبير لرابط ولا للواي فاي')}),
-    ('football', 'phone', False, '', {
+    ('football', 'phone', True, '', {
         'en': ('Football matches', 'Results and fixtures from football-data.org (needs a free key)'),
         'ar': ('مباريات الكورة', 'النتايج والمواعيد من football-data.org (يحتاج مفتاح مجاني)')}),
     ('phoneAlarms', 'phone', True, '', {

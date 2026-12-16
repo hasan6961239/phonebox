@@ -39,13 +39,13 @@ window.PB_FEATURES = {
   {
    "id": "sleepSounds",
    "group": "look",
-   "def": false,
+   "def": true,
    "cat": "م-11"
   },
   {
    "id": "sleepLog",
    "group": "look",
-   "def": false,
+   "def": true,
    "cat": "م-14"
   },
   {
@@ -57,7 +57,7 @@ window.PB_FEATURES = {
   {
    "id": "easternDigits",
    "group": "look",
-   "def": false,
+   "def": true,
    "cat": "م-39"
   },
   {
@@ -105,13 +105,13 @@ window.PB_FEATURES = {
   {
    "id": "voiceNotes",
    "group": "voice",
-   "def": false,
+   "def": true,
    "cat": "م-06"
   },
   {
    "id": "translate",
    "group": "voice",
-   "def": false,
+   "def": true,
    "cat": "م-08"
   },
   {
@@ -147,115 +147,115 @@ window.PB_FEATURES = {
   {
    "id": "claudeCost",
    "group": "work",
-   "def": false,
+   "def": true,
    "cat": "م-19"
   },
   {
    "id": "apkBuild",
    "group": "work",
-   "def": false,
+   "def": true,
    "cat": "م-21"
   },
   {
    "id": "gitStatus",
    "group": "work",
-   "def": false,
+   "def": true,
    "cat": "م-22"
   },
   {
    "id": "sslExpiry",
    "group": "work",
-   "def": false,
+   "def": true,
    "cat": "م-23"
   },
   {
    "id": "deploys",
    "group": "work",
-   "def": false,
+   "def": true,
    "cat": "م-24"
   },
   {
    "id": "dataUsage",
    "group": "pc",
-   "def": false,
+   "def": true,
    "cat": "م-53"
   },
   {
    "id": "diskHealth",
    "group": "pc",
-   "def": false,
+   "def": true,
    "cat": "م-27"
   },
   {
    "id": "laptopBattery",
    "group": "pc",
-   "def": false,
+   "def": true,
    "cat": "م-28"
   },
   {
    "id": "windowsUpdates",
    "group": "pc",
-   "def": false,
+   "def": true,
    "cat": "م-31"
   },
   {
    "id": "netQuality",
    "group": "pc",
-   "def": false,
+   "def": true,
    "cat": "م-56"
   },
   {
    "id": "fanSpeed",
    "group": "pc",
-   "def": false,
+   "def": true,
    "cat": "م-34"
   },
   {
    "id": "adhan",
    "group": "faith",
-   "def": false,
+   "def": true,
    "cat": "م-40"
   },
   {
    "id": "adhkar",
    "group": "faith",
-   "def": false,
+   "def": true,
    "cat": "م-41"
   },
   {
    "id": "ayahOfDay",
    "group": "faith",
-   "def": false,
+   "def": true,
    "cat": "م-43"
   },
   {
    "id": "quranRadio",
    "group": "faith",
-   "def": false,
+   "def": true,
    "cat": "م-42"
   },
   {
    "id": "hijriEvents",
    "group": "faith",
-   "def": false,
+   "def": true,
    "cat": "م-44"
   },
   {
    "id": "dust",
    "group": "libya",
-   "def": false,
+   "def": true,
    "cat": "م-45"
   },
   {
    "id": "sea",
    "group": "libya",
-   "def": false,
+   "def": true,
    "cat": "م-46"
   },
   {
    "id": "lydRate",
    "group": "libya",
-   "def": false,
+   "def": true,
    "cat": "م-47"
   },
   {
@@ -267,13 +267,13 @@ window.PB_FEATURES = {
   {
    "id": "findPhone",
    "group": "phone",
-   "def": false,
+   "def": true,
    "cat": "م-16"
   },
   {
    "id": "guestMode",
    "group": "phone",
-   "def": false,
+   "def": true,
    "cat": "م-38"
   },
   {
@@ -303,19 +303,19 @@ window.PB_FEATURES = {
   {
    "id": "cityStatus",
    "group": "libya",
-   "def": false,
+   "def": true,
    "cat": "م-48"
   },
   {
    "id": "todaySummary",
    "group": "work",
-   "def": false,
+   "def": true,
    "cat": "م-20"
   },
   {
    "id": "uptimeKuma",
    "group": "work",
-   "def": false,
+   "def": true,
    "cat": ""
   },
   {
@@ -327,19 +327,19 @@ window.PB_FEATURES = {
   {
    "id": "lanDevices",
    "group": "pc",
-   "def": false,
+   "def": true,
    "cat": "م-29"
   },
   {
    "id": "speedTest",
    "group": "pc",
-   "def": false,
+   "def": true,
    "cat": "م-30"
   },
   {
    "id": "gaming",
    "group": "pc",
-   "def": false,
+   "def": true,
    "cat": "م-33"
   },
   {
@@ -351,13 +351,13 @@ window.PB_FEATURES = {
   {
    "id": "cleanup",
    "group": "pc",
-   "def": false,
+   "def": true,
    "cat": "م-32"
   },
   {
    "id": "screenshot",
    "group": "pc",
-   "def": false,
+   "def": true,
    "cat": "م-55"
   },
   {
@@ -369,13 +369,13 @@ window.PB_FEATURES = {
   {
    "id": "habits",
    "group": "phone",
-   "def": false,
+   "def": true,
    "cat": ""
   },
   {
    "id": "expenses",
    "group": "phone",
-   "def": false,
+   "def": true,
    "cat": ""
   },
   {
@@ -387,7 +387,7 @@ window.PB_FEATURES = {
   {
    "id": "football",
    "group": "phone",
-   "def": false,
+   "def": true,
    "cat": ""
   },
   {
