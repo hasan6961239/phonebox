@@ -13,16 +13,16 @@ html[dir="rtl"] .w.lb .w-title { letter-spacing: 0; }
 .lb-note { font-size: .75em; }
 .lb-cd { font-variant-numeric: tabular-nums; opacity: .8; }
 .lb-err { color: var(--bad, #e5484d); font-size: .85em; }
-.lb-bar { height: 6px; border-radius: 3px; background: color-mix(in srgb, currentColor 14%, transparent); overflow: hidden; }
+.lb-bar { height: 6px; border-radius: 3px; background: rgba(128, 128, 128, 0.2); background: color-mix(in srgb, currentColor 14%, transparent); overflow: hidden; }
 .lb-bar i { display: block; height: 100%; background: var(--accent, #2bb3a3); border-radius: inherit; }
 .lb-bar.lb-crit i { background: var(--bad, #e5484d); }
-.lb-btn { border: 0; border-radius: 12px; padding: 8px 12px; background: color-mix(in srgb, var(--accent, #2bb3a3) 18%, transparent); color: inherit; font: inherit; cursor: pointer; }
+.lb-btn { border: 0; border-radius: 12px; padding: 8px 12px; background: rgba(43, 179, 163, 0.18); background: color-mix(in srgb, var(--accent, #2bb3a3) 18%, transparent); color: inherit; font: inherit; cursor: pointer; }
 .lb-btn.on { background: var(--accent, #2bb3a3); color: var(--on-accent, #fff); }
 .lb-btn:disabled { opacity: .5; }
 .lb-btn.lb-mini { padding: 4px 8px; }
 .lb-btn.lb-round { width: 48px; height: 48px; border-radius: 50%; font-size: 20px; }
 .lb-btn.lb-huge { font-size: clamp(16px, 4vh, 24px); padding: 12px; min-height: 64px; }
-.lb-tag { font-size: .75em; padding: 2px 8px; border-radius: 99px; background: color-mix(in srgb, currentColor 12%, transparent); white-space: nowrap; }
+.lb-tag { font-size: .75em; padding: 2px 8px; border-radius: 99px; background: rgba(128, 128, 128, 0.17); background: color-mix(in srgb, currentColor 12%, transparent); white-space: nowrap; }
 .lb-tag.lb-warn, .lb-warnc { color: var(--warn, #f5a524); }
 .lb-tag.lb-ok { color: var(--good, #30a46c); }
 .lb-tag.lb-approval { color: var(--warn, #f5a524); }
@@ -38,7 +38,7 @@ html[dir="rtl"] .w.lb .w-title { letter-spacing: 0; }
 .lb-qrw .lb-qr { width: auto; height: 85%; }
 .lb-ayah-text { font-family: "PB Arabic", serif; font-size: clamp(16px, 4.5vh, 26px); line-height: 1.8; direction: rtl; text-align: center; }
 .lb-dhikr { font-family: "PB Arabic", serif; font-size: clamp(15px, 4vh, 22px); text-align: center; direction: rtl; }
-.lb-tap { flex: 1; border: 0; border-radius: 16px; background: color-mix(in srgb, var(--accent, #2bb3a3) 16%, transparent); color: inherit; font: inherit; }
+.lb-tap { flex: 1; border: 0; border-radius: 16px; background: rgba(43, 179, 163, 0.16); background: color-mix(in srgb, var(--accent, #2bb3a3) 16%, transparent); color: inherit; font: inherit; }
 .lb-count { font-size: clamp(22px, 8vh, 48px); font-variant-numeric: tabular-nums; }
 .lb-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
 .lb-cal-day { display: flex; flex-direction: column; align-items: center; border-radius: 6px; padding: 2px 0; }
@@ -65,7 +65,7 @@ html[dir="rtl"] .w.lb .w-title { letter-spacing: 0; }
 .lb-clock-t { font-size: clamp(40px, 22vh, 140px); line-height: 1; font-variant-numeric: tabular-nums; }
 .lb-clock-d { opacity: .75; font-size: clamp(14px, 4vh, 24px); }
 .lb-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; height: 100%; }
-.lb-day { display: flex; flex-direction: column; gap: 2px; padding: 4px; border-radius: 8px; background: color-mix(in srgb, currentColor 6%, transparent); min-width: 0; overflow: hidden; }
+.lb-day { display: flex; flex-direction: column; gap: 2px; padding: 4px; border-radius: 8px; background: rgba(128, 128, 128, 0.08); background: color-mix(in srgb, currentColor 6%, transparent); min-width: 0; overflow: hidden; }
 .lb-day.on { outline: 2px solid var(--accent, #2bb3a3); }
 .lb-day b { font-size: .8em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lb-day small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .7em; }
@@ -88,10 +88,10 @@ body.v2-guest .w-lb-claude-cost, body.v2-guest .w-lb-screenshot, body.v2-guest .
 }
 
 /* PIN for sensitive actions (v2-guards.js) */
-.v2-pin { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(0, 0, 0, .6); }
+.v2-pin { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 60; display: grid; place-items: center; background: rgba(0, 0, 0, .6); }
 .v2-pin-card { background: var(--card, #1b1f24); border: 1px solid var(--line, #333); border-radius: 18px; padding: 18px 22px; min-width: 260px; text-align: center; display: flex; flex-direction: column; gap: 10px; }
 .v2-pin-card h3 { margin: 0; font-size: 28px; }
 .v2-pin-in { font-size: 28px; letter-spacing: .4em; text-align: center; padding: 8px; border-radius: 10px; border: 1px solid var(--line, #444); background: transparent; color: inherit; }
 .v2-pin-row { display: flex; gap: 10px; }
-.v2-pin-row button { flex: 1; padding: 10px; border: 0; border-radius: 10px; font: inherit; color: inherit; background: color-mix(in srgb, currentColor 12%, transparent); }
+.v2-pin-row button { flex: 1; padding: 10px; border: 0; border-radius: 10px; font: inherit; color: inherit; background: rgba(128, 128, 128, 0.17); background: color-mix(in srgb, currentColor 12%, transparent); }
 .v2-pin-ok { background: var(--accent, #2bb3a3) !important; color: var(--on-accent, #fff) !important; }
