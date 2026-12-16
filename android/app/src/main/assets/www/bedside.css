@@ -57,3 +57,8 @@ body.bedside-on:not(.night) #wake { z-index: 26; }
 /* "While the laptop is locked: screen off": nothing but black until a tap */
 html #bedside.bs-dark { background: #000 !important; }
 #bedside.bs-dark > * { visibility: hidden; }
+
+/* the way to the app's connection screen, at the bottom corner of the bedside view */
+#bedside .bs-connect { position: absolute; bottom: 10px; right: 12px; border: 0; border-radius: 99px; padding: 6px 14px; font: inherit; font-size: 12px; color: inherit; background: rgba(255, 255, 255, .12); opacity: .75; }
+#bedside.bs-dark .bs-connect { visibility: visible; opacity: .35; }
+html[dir="rtl"] #bedside .bs-connect { right: auto; left: 12px; }

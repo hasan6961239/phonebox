@@ -20,12 +20,23 @@ android {
         applicationId = "net.oxog.phonebox.deskpanel"
         minSdk = 21 // Android 5.0; see CONTRIBUTING.md before changing it
         targetSdk = 35
-        versionCode = 82
-        versionName = "0.11.7"
+        versionCode = 83
+        versionName = "0.11.8"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
+        // hasan6961239 fork: the debug builds CI makes are signed with this fixed debug key (a plain debug key, not a
+        // secret), so each new build installs over the last one; a runner's own debug key changes with every run.
+        getByName("debug") {
+            val fixed = file("fork-debug.keystore")
+            if (fixed.exists()) {
+                storeFile = fixed
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+        }
         val storeFile = signingValue("PHONEBOX_STORE_FILE")
         if (storeFile != null && file(storeFile).exists()) {
             create("release") {

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.11.8 — 2026-12-16
+
+- **Bedside mode before the first pairing**: the bedside clock no longer covers the app's "not connected" screen on a
+  phone that has never reached a computer, so Paste a pairing link stays in reach; the bedside view also has a
+  Connection button that opens the app's connection screen.
+- **Updates install over each other**: the phone app built here is signed with one fixed debug key, so the next builds
+  install over this one without uninstalling (this one still needs the earlier build removed first).
+
 ## 0.11.7 — 2026-12-16
 
 Plan v2, completed: what build 13 (0.11.6) still lacked.

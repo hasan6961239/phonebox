@@ -4,7 +4,7 @@
 // next alarm, and, a swipe away, the weather and the prayer times. Both come from the phone itself (the weather from
 // Open-Meteo, the prayer times computed offline), so they need no computer. At night the night screen (dim clock)
 // covers it as before. Built with textContent only; nothing here reaches the network on its own.
-import { $, cfg, D, t, tp, wxDeg, wxText, wxIcon, bridge, online, fmtHM, nightOn, loadWeather } from './main.js';
+import { $, cfg, D, t, tp, wxDeg, wxText, wxIcon, bridge, online, fmtHM, nightOn, loadWeather, pairedPcs } from './main.js';
 import { computePrayerTimes, nextPrayer, resolveCoords } from './widgets/prayer-times.js';
 
 // how long without the computer before the bedside view comes up (Settings › Modes › Bedside, 30 s by default)
@@ -42,6 +42,13 @@ function build() {
     pager.querySelectorAll('span').forEach((s, k) => s.classList.toggle('on', k === i));
   }, { passive: true });
   root.addEventListener('click', () => { if (root.classList.contains('bs-dark')) { peekUntil = Date.now() + 15_000; root.classList.remove('bs-dark'); } });
+  // the way to the app's connection screen (Paste a pairing link, the computers) from above the clock
+  if (bridge?.connectionSettings) {
+    const link = el('button', 'bs-connect', t('v2.bed.connect'));
+    link.type = 'button';
+    link.addEventListener('click', (e) => { e.stopPropagation(); try { bridge.connectionSettings(); } catch (_) {} });
+    root.append(link);
+  }
   document.body.append(root);
 }
 
@@ -161,7 +168,11 @@ export function updateBedside(now = new Date()) {
   if (online === false) { if (!awaySince) awaySince = Date.now(); } else awaySince = 0;
   if (locked) { if (!lockedSince) lockedSince = Date.now(); } else lockedSince = 0;
   const away = awaySince && Date.now() - awaySince >= awayMs();
-  const want = bedsideOn() && (away || locked);
+  // not before the phone has reached a computer once: until then the panel's own "not connected" screen (and its
+  // Paste a pairing link) must stay in reach
+  if (online === true) { try { localStorage.setItem('pb-ever-connected', '1'); } catch (_) {} }
+  const everConnected = !bridge || pairedPcs().length > 0 || localStorage.getItem('pb-ever-connected') === '1';
+  const want = bedsideOn() && everConnected && (away || locked);
   if (!want) {
     if (shown) { shown = false; if (root) root.hidden = true; document.body.classList.remove('bedside-on'); }
     return;
