@@ -40,4 +40,13 @@ STRINGS = {
     'v2.assist.cancel': {'en': 'Cancel', 'ar': 'لا'},
     'v2.assist.sent': {'en': 'Sent to {session}', 'ar': 'تبعت لـ {session}'},
     'v2.assist.listening': {'en': 'Listening…', 'ar': 'سامعك…'},
+    # morning brief (bedside.js)
+    'v2.brief.morning': {'en': 'Good morning', 'ar': 'صباح الخير'},
+    'v2.brief.hello': {'en': 'Hello', 'ar': 'أهلين'},
+    'v2.brief.weather': {'en': 'The weather: {desc}, {hi}° and {lo}° at night.', 'ar': 'الجو اليوم {desc}، {hi} درجة، وفي الليل {lo}.'},
+    'v2.brief.prayer': {'en': 'Next prayer: {name} at {time}.', 'ar': 'الصلاة الجاية {name} الساعة {time}.'},
+    'v2.brief.power': {'en': 'The power went off {n} times last night, {min} minutes in all.', 'ar': 'الكهرباء طفت {n} مرات في الليل، {min} دقيقة في المجموع.'},
+    'v2.brief.noPower': {'en': 'No power cuts last night.', 'ar': 'الكهرباء ما طفتش في الليل.'},
+    'v2.brief.waiting': {'en': '{n} Claude Code sessions are waiting for you.', 'ar': 'فيه {n} جلسات Claude Code تستنى فيك.'},
+    'v2.brief.tap': {'en': 'Tap to close', 'ar': 'المس باش تسكّر'},
 }

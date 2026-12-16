@@ -21,8 +21,6 @@ public static partial class FeatureSwitches
         ["morningBrief"] = true,
         ["sessionDoneVoice"] = true,
         ["voiceLog"] = true,
-        ["readNotifications"] = false,
-        ["whatsapp"] = false,
         ["voiceNotes"] = false,
         ["translate"] = false,
         ["voiceLaptop"] = false,

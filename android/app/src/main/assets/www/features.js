@@ -103,18 +103,6 @@ window.PB_FEATURES = {
    "cat": "م-03"
   },
   {
-   "id": "readNotifications",
-   "group": "voice",
-   "def": false,
-   "cat": "م-04"
-  },
-  {
-   "id": "whatsapp",
-   "group": "voice",
-   "def": false,
-   "cat": ""
-  },
-  {
    "id": "voiceNotes",
    "group": "voice",
    "def": false,

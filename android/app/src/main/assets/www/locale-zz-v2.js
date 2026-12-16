@@ -41,10 +41,6 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
    "s.feat.sessionDoneVoice.hint": "The phone says the name of a Claude Code session when it finishes",
    "s.feat.voiceLog": "Voice command log",
    "s.feat.voiceLog.hint": "The last 20 things you said and the answers, deleted after a day",
-   "s.feat.readNotifications": "Read notifications aloud",
-   "s.feat.readNotifications.hint": "The phone reads its own notifications aloud, without sending them to Claude",
-   "s.feat.whatsapp": "WhatsApp from notifications",
-   "s.feat.whatsapp.hint": "Read and answer WhatsApp messages from their notifications only; nothing is kept. Off until Hasan decides",
    "s.feat.voiceNotes": "Voice notes",
    "s.feat.voiceNotes.hint": "Say an idea; it is saved as text in a file on the laptop",
    "s.feat.translate": "Spoken translation",
@@ -138,7 +134,15 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
    "v2.assist.send": "Send",
    "v2.assist.cancel": "Cancel",
    "v2.assist.sent": "Sent to {session}",
-   "v2.assist.listening": "Listening…"
+   "v2.assist.listening": "Listening…",
+   "v2.brief.morning": "Good morning",
+   "v2.brief.hello": "Hello",
+   "v2.brief.weather": "The weather: {desc}, {hi}° and {lo}° at night.",
+   "v2.brief.prayer": "Next prayer: {name} at {time}.",
+   "v2.brief.power": "The power went off {n} times last night, {min} minutes in all.",
+   "v2.brief.noPower": "No power cuts last night.",
+   "v2.brief.waiting": "{n} Claude Code sessions are waiting for you.",
+   "v2.brief.tap": "Tap to close"
   }
  },
  "ar": {
@@ -180,10 +184,6 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
    "s.feat.sessionDoneVoice.hint": "الجوال يقول اسم جلسة Claude Code لما تخلص",
    "s.feat.voiceLog": "سجل الأوامر الصوتية",
    "s.feat.voiceLog.hint": "آخر 20 حاجة قلتها والردود، تنمسح بعد يوم",
-   "s.feat.readNotifications": "اقرالي الإشعارات",
-   "s.feat.readNotifications.hint": "الجوال يقرا إشعاراته بالصوت، بدون ما يبعتها لـ Claude",
-   "s.feat.whatsapp": "الواتساب من الإشعارات",
-   "s.feat.whatsapp.hint": "يقرا ويرد على رسايل الواتساب من الإشعارات بس، وما يخزن حتى شي. مطفي لين حسن يقرر",
    "s.feat.voiceNotes": "ملاحظات صوتية",
    "s.feat.voiceNotes.hint": "تقول الفكرة وتنحفظ نص في ملف على اللابتوب",
    "s.feat.translate": "الترجمة بالصوت",
@@ -277,7 +277,15 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
    "v2.assist.send": "ابعت",
    "v2.assist.cancel": "لا",
    "v2.assist.sent": "تبعت لـ {session}",
-   "v2.assist.listening": "سامعك…"
+   "v2.assist.listening": "سامعك…",
+   "v2.brief.morning": "صباح الخير",
+   "v2.brief.hello": "أهلين",
+   "v2.brief.weather": "الجو اليوم {desc}، {hi} درجة، وفي الليل {lo}.",
+   "v2.brief.prayer": "الصلاة الجاية {name} الساعة {time}.",
+   "v2.brief.power": "الكهرباء طفت {n} مرات في الليل، {min} دقيقة في المجموع.",
+   "v2.brief.noPower": "الكهرباء ما طفتش في الليل.",
+   "v2.brief.waiting": "فيه {n} جلسات Claude Code تستنى فيك.",
+   "v2.brief.tap": "المس باش تسكّر"
   }
  },
  "vi": {
@@ -319,10 +327,6 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
    "s.feat.sessionDoneVoice.hint": "Điện thoại đọc tên phiên Claude Code khi nó kết thúc",
    "s.feat.voiceLog": "Nhật ký lệnh thoại",
    "s.feat.voiceLog.hint": "20 câu gần nhất bạn nói và câu trả lời, xóa sau một ngày",
-   "s.feat.readNotifications": "Đọc to thông báo",
-   "s.feat.readNotifications.hint": "Điện thoại đọc to thông báo của nó, không gửi cho Claude",
-   "s.feat.whatsapp": "WhatsApp từ thông báo",
-   "s.feat.whatsapp.hint": "Đọc và trả lời tin WhatsApp chỉ từ thông báo; không lưu gì. Tắt cho đến khi Hasan quyết định",
    "s.feat.voiceNotes": "Ghi chú giọng nói",
    "s.feat.voiceNotes.hint": "Nói một ý tưởng; nó được lưu thành văn bản trên laptop",
    "s.feat.translate": "Dịch bằng giọng nói",
@@ -432,10 +436,6 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
    "s.feat.sessionDoneVoice.hint": "O celular diz o nome da sessão do Claude Code quando ela termina",
    "s.feat.voiceLog": "Histórico de comandos de voz",
    "s.feat.voiceLog.hint": "As últimas 20 coisas que você disse e as respostas, apagadas após um dia",
-   "s.feat.readNotifications": "Ler notificações em voz alta",
-   "s.feat.readNotifications.hint": "O celular lê as próprias notificações em voz alta, sem enviá-las ao Claude",
-   "s.feat.whatsapp": "WhatsApp pelas notificações",
-   "s.feat.whatsapp.hint": "Ler e responder mensagens do WhatsApp só pelas notificações; nada é guardado. Desligado até Hasan decidir",
    "s.feat.voiceNotes": "Notas de voz",
    "s.feat.voiceNotes.hint": "Diga uma ideia; ela é salva como texto num arquivo no notebook",
    "s.feat.translate": "Tradução falada",
@@ -545,10 +545,6 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
    "s.feat.sessionDoneVoice.hint": "Το τηλέφωνο λέει το όνομα της συνεδρίας Claude Code όταν τελειώσει",
    "s.feat.voiceLog": "Ιστορικό φωνητικών εντολών",
    "s.feat.voiceLog.hint": "Τα τελευταία 20 που είπατε και οι απαντήσεις, διαγράφονται μετά από μια μέρα",
-   "s.feat.readNotifications": "Ανάγνωση ειδοποιήσεων",
-   "s.feat.readNotifications.hint": "Το τηλέφωνο διαβάζει φωναχτά τις ειδοποιήσεις του, χωρίς να τις στέλνει στο Claude",
-   "s.feat.whatsapp": "WhatsApp από ειδοποιήσεις",
-   "s.feat.whatsapp.hint": "Ανάγνωση και απάντηση σε μηνύματα WhatsApp μόνο από ειδοποιήσεις· δεν κρατιέται τίποτα. Κλειστό μέχρι να αποφασίσει ο Hasan",
    "s.feat.voiceNotes": "Φωνητικές σημειώσεις",
    "s.feat.voiceNotes.hint": "Πείτε μια ιδέα· αποθηκεύεται ως κείμενο σε αρχείο στο laptop",
    "s.feat.translate": "Φωνητική μετάφραση",
@@ -621,4 +617,4 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
  }
 }));
 // The keys of this pack: written in English and Arabic; other languages show them in English (see tools/v2/build.py).
-window.PB_V2_KEYS = ["s.feat.adhan", "s.feat.adhan.hint", "s.feat.adhkar", "s.feat.adhkar.hint", "s.feat.apkBuild", "s.feat.apkBuild.hint", "s.feat.approvalOverApps", "s.feat.approvalOverApps.hint", "s.feat.assistantApi", "s.feat.assistantApi.hint", "s.feat.ayahOfDay", "s.feat.ayahOfDay.hint", "s.feat.bedside", "s.feat.bedside.hint", "s.feat.claudeCost", "s.feat.claudeCost.hint", "s.feat.dailyBackup", "s.feat.dailyBackup.hint", "s.feat.dataUsage", "s.feat.dataUsage.hint", "s.feat.deploys", "s.feat.deploys.hint", "s.feat.diskHealth", "s.feat.diskHealth.hint", "s.feat.dust", "s.feat.dust.hint", "s.feat.easternDigits", "s.feat.easternDigits.hint", "s.feat.fanSpeed", "s.feat.fanSpeed.hint", "s.feat.findPhone", "s.feat.findPhone.hint", "s.feat.fullscreenApproval", "s.feat.fullscreenApproval.hint", "s.feat.gitStatus", "s.feat.gitStatus.hint", "s.feat.guestMode", "s.feat.guestMode.hint", "s.feat.hideUnusedWidgets", "s.feat.hideUnusedWidgets.hint", "s.feat.hijriEvents", "s.feat.hijriEvents.hint", "s.feat.laptopBattery", "s.feat.laptopBattery.hint", "s.feat.lookV2", "s.feat.lookV2.hint", "s.feat.lydRate", "s.feat.lydRate.hint", "s.feat.morningBrief", "s.feat.morningBrief.hint", "s.feat.netQuality", "s.feat.netQuality.hint", "s.feat.pinLock", "s.feat.pinLock.hint", "s.feat.powerLog", "s.feat.powerLog.hint", "s.feat.quranRadio", "s.feat.quranRadio.hint", "s.feat.readNotifications", "s.feat.readNotifications.hint", "s.feat.roomLight", "s.feat.roomLight.hint", "s.feat.sea", "s.feat.sea.hint", "s.feat.sessionDoneVoice", "s.feat.sessionDoneVoice.hint", "s.feat.sleepLog", "s.feat.sleepLog.hint", "s.feat.sleepSounds", "s.feat.sleepSounds.hint", "s.feat.sslExpiry", "s.feat.sslExpiry.hint", "s.feat.sunriseAlarm", "s.feat.sunriseAlarm.hint", "s.feat.translate", "s.feat.translate.hint", "s.feat.usageAlerts", "s.feat.usageAlerts.hint", "s.feat.voiceLaptop", "s.feat.voiceLaptop.hint", "s.feat.voiceLog", "s.feat.voiceLog.hint", "s.feat.voiceNotes", "s.feat.voiceNotes.hint", "s.feat.voiceReminders", "s.feat.voiceReminders.hint", "s.feat.voiceSessions", "s.feat.voiceSessions.hint", "s.feat.waitingList", "s.feat.waitingList.hint", "s.feat.wakeWord", "s.feat.wakeWord.hint", "s.feat.whatsapp", "s.feat.whatsapp.hint", "s.feat.windowsUpdates", "s.feat.windowsUpdates.hint", "s.featg.faith", "s.featg.libya", "s.featg.look", "s.featg.pc", "s.featg.phone", "s.featg.voice", "s.featg.work", "s.features.allOn", "s.features.defaults", "s.features.hint", "s.features.new", "s.features.on", "s.features.title", "v2.assist.auto", "v2.assist.cancel", "v2.assist.limit", "v2.assist.limitReached", "v2.assist.listening", "v2.assist.noKey", "v2.assist.onPhone", "v2.assist.pillAuto", "v2.assist.replyTo", "v2.assist.send", "v2.assist.sent", "v2.assist.spent", "v2.assist.timer", "v2.bed.alarm", "v2.bed.away", "v2.bed.hm", "v2.bed.in", "v2.bed.loadingWeather", "v2.bed.locked", "v2.bed.m", "v2.bed.nextPrayer", "v2.bed.noPlace", "v2.bed.noWeather", "v2.bed.title", "v2.bed.viewClock", "v2.bed.viewSky"];
+window.PB_V2_KEYS = ["s.feat.adhan", "s.feat.adhan.hint", "s.feat.adhkar", "s.feat.adhkar.hint", "s.feat.apkBuild", "s.feat.apkBuild.hint", "s.feat.approvalOverApps", "s.feat.approvalOverApps.hint", "s.feat.assistantApi", "s.feat.assistantApi.hint", "s.feat.ayahOfDay", "s.feat.ayahOfDay.hint", "s.feat.bedside", "s.feat.bedside.hint", "s.feat.claudeCost", "s.feat.claudeCost.hint", "s.feat.dailyBackup", "s.feat.dailyBackup.hint", "s.feat.dataUsage", "s.feat.dataUsage.hint", "s.feat.deploys", "s.feat.deploys.hint", "s.feat.diskHealth", "s.feat.diskHealth.hint", "s.feat.dust", "s.feat.dust.hint", "s.feat.easternDigits", "s.feat.easternDigits.hint", "s.feat.fanSpeed", "s.feat.fanSpeed.hint", "s.feat.findPhone", "s.feat.findPhone.hint", "s.feat.fullscreenApproval", "s.feat.fullscreenApproval.hint", "s.feat.gitStatus", "s.feat.gitStatus.hint", "s.feat.guestMode", "s.feat.guestMode.hint", "s.feat.hideUnusedWidgets", "s.feat.hideUnusedWidgets.hint", "s.feat.hijriEvents", "s.feat.hijriEvents.hint", "s.feat.laptopBattery", "s.feat.laptopBattery.hint", "s.feat.lookV2", "s.feat.lookV2.hint", "s.feat.lydRate", "s.feat.lydRate.hint", "s.feat.morningBrief", "s.feat.morningBrief.hint", "s.feat.netQuality", "s.feat.netQuality.hint", "s.feat.pinLock", "s.feat.pinLock.hint", "s.feat.powerLog", "s.feat.powerLog.hint", "s.feat.quranRadio", "s.feat.quranRadio.hint", "s.feat.roomLight", "s.feat.roomLight.hint", "s.feat.sea", "s.feat.sea.hint", "s.feat.sessionDoneVoice", "s.feat.sessionDoneVoice.hint", "s.feat.sleepLog", "s.feat.sleepLog.hint", "s.feat.sleepSounds", "s.feat.sleepSounds.hint", "s.feat.sslExpiry", "s.feat.sslExpiry.hint", "s.feat.sunriseAlarm", "s.feat.sunriseAlarm.hint", "s.feat.translate", "s.feat.translate.hint", "s.feat.usageAlerts", "s.feat.usageAlerts.hint", "s.feat.voiceLaptop", "s.feat.voiceLaptop.hint", "s.feat.voiceLog", "s.feat.voiceLog.hint", "s.feat.voiceNotes", "s.feat.voiceNotes.hint", "s.feat.voiceReminders", "s.feat.voiceReminders.hint", "s.feat.voiceSessions", "s.feat.voiceSessions.hint", "s.feat.waitingList", "s.feat.waitingList.hint", "s.feat.wakeWord", "s.feat.wakeWord.hint", "s.feat.windowsUpdates", "s.feat.windowsUpdates.hint", "s.featg.faith", "s.featg.libya", "s.featg.look", "s.featg.pc", "s.featg.phone", "s.featg.voice", "s.featg.work", "s.features.allOn", "s.features.defaults", "s.features.hint", "s.features.new", "s.features.on", "s.features.title", "v2.assist.auto", "v2.assist.cancel", "v2.assist.limit", "v2.assist.limitReached", "v2.assist.listening", "v2.assist.noKey", "v2.assist.onPhone", "v2.assist.pillAuto", "v2.assist.replyTo", "v2.assist.send", "v2.assist.sent", "v2.assist.spent", "v2.assist.timer", "v2.bed.alarm", "v2.bed.away", "v2.bed.hm", "v2.bed.in", "v2.bed.loadingWeather", "v2.bed.locked", "v2.bed.m", "v2.bed.nextPrayer", "v2.bed.noPlace", "v2.bed.noWeather", "v2.bed.title", "v2.bed.viewClock", "v2.bed.viewSky", "v2.brief.hello", "v2.brief.morning", "v2.brief.noPower", "v2.brief.power", "v2.brief.prayer", "v2.brief.tap", "v2.brief.waiting", "v2.brief.weather"];

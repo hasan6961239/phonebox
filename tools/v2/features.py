@@ -15,6 +15,7 @@ GROUPS = [
 ]
 
 # (id, group, default, catalogue id, {lang: (label, hint)})
+# Not here on purpose: reading WhatsApp and the phone's notifications aloud (Hasan has not decided; see the plan).
 FEATURES = [
     ('lookV2', 'look', True, '', {
         'en': ('New look', 'The redesigned phone: a side rail, top pills or glass, by theme, with the new icons and motion'),
@@ -106,18 +107,6 @@ FEATURES = [
         'vi': ('Nhật ký lệnh thoại', '20 câu gần nhất bạn nói và câu trả lời, xóa sau một ngày'),
         'pt-BR': ('Histórico de comandos de voz', 'As últimas 20 coisas que você disse e as respostas, apagadas após um dia'),
         'el': ('Ιστορικό φωνητικών εντολών', 'Τα τελευταία 20 που είπατε και οι απαντήσεις, διαγράφονται μετά από μια μέρα')}),
-    ('readNotifications', 'voice', False, 'م-04', {
-        'en': ('Read notifications aloud', 'The phone reads its own notifications aloud, without sending them to Claude'),
-        'ar': ('اقرالي الإشعارات', 'الجوال يقرا إشعاراته بالصوت، بدون ما يبعتها لـ Claude'),
-        'vi': ('Đọc to thông báo', 'Điện thoại đọc to thông báo của nó, không gửi cho Claude'),
-        'pt-BR': ('Ler notificações em voz alta', 'O celular lê as próprias notificações em voz alta, sem enviá-las ao Claude'),
-        'el': ('Ανάγνωση ειδοποιήσεων', 'Το τηλέφωνο διαβάζει φωναχτά τις ειδοποιήσεις του, χωρίς να τις στέλνει στο Claude')}),
-    ('whatsapp', 'voice', False, '', {
-        'en': ('WhatsApp from notifications', 'Read and answer WhatsApp messages from their notifications only; nothing is kept. Off until Hasan decides'),
-        'ar': ('الواتساب من الإشعارات', 'يقرا ويرد على رسايل الواتساب من الإشعارات بس، وما يخزن حتى شي. مطفي لين حسن يقرر'),
-        'vi': ('WhatsApp từ thông báo', 'Đọc và trả lời tin WhatsApp chỉ từ thông báo; không lưu gì. Tắt cho đến khi Hasan quyết định'),
-        'pt-BR': ('WhatsApp pelas notificações', 'Ler e responder mensagens do WhatsApp só pelas notificações; nada é guardado. Desligado até Hasan decidir'),
-        'el': ('WhatsApp από ειδοποιήσεις', 'Ανάγνωση και απάντηση σε μηνύματα WhatsApp μόνο από ειδοποιήσεις· δεν κρατιέται τίποτα. Κλειστό μέχρι να αποφασίσει ο Hasan')}),
     ('voiceNotes', 'voice', False, 'م-06', {
         'en': ('Voice notes', 'Say an idea; it is saved as text in a file on the laptop'),
         'ar': ('ملاحظات صوتية', 'تقول الفكرة وتنحفظ نص في ملف على اللابتوب'),

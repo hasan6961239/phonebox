@@ -50,6 +50,16 @@ public sealed class Assistant(ConfigStore config, ILogger<Assistant> log, Assist
         "lines in two or three short sentences. When the user asks to tell a session something, do not claim it was sent: " +
         "add one line at the very end: [[REPLY session-id the text to send]], and say that it waits for their confirmation.";
 
+    internal const string NotesInstruction =
+        "When the user dictates a note or an idea to keep, add one line at the very end: [[NOTE the note]], and say it is saved.";
+    internal const string LaptopInstruction =
+        "When the user asks to lock the computer, mute it or turn its screens off, add one line at the very end: " +
+        "[[LAPTOP lock]], [[LAPTOP mute]] or [[LAPTOP screen-off]].";
+    internal const string TranslateInstruction =
+        "When the user asks for a translation, give only the translation, in the other language (Arabic and English).";
+
+    private static readonly Regex NoteLine = new(@"\[\[NOTE\s+([^\]]{1,2000})\]\]", RegexOptions.CultureInvariant);
+    private static readonly Regex LaptopLine = new(@"\[\[LAPTOP\s+(lock|mute|screen-off)\s*\]\]", RegexOptions.CultureInvariant);
     private static readonly Regex TimerLine = new(@"\[\[TIMER\s+(\d{1,4})\s*([^\]]*)\]\]", RegexOptions.CultureInvariant);
     private static readonly Regex ReplyLine = new(@"\[\[REPLY\s+([\w\-]{1,80})\s+([^\]]{1,2000})\]\]", RegexOptions.CultureInvariant);
 
@@ -100,6 +110,7 @@ public sealed class Assistant(ConfigStore config, ILogger<Assistant> log, Assist
                 var (clean, alarm) = TakeAlarm(reply);
                 (clean, var timer) = TakeTimer(clean);
                 (clean, var sessionReply) = TakeReply(clean, KnownSessions());
+                clean = DoActions(clean);
                 Add("assistant", clean, alarm, timer: timer, reply: sessionReply);
             }
             catch (Exception e)
@@ -189,12 +200,54 @@ public sealed class Assistant(ConfigStore config, ILogger<Assistant> log, Assist
         return sb.ToString();
     }
 
-    /// <summary>The system prompt: the alarm and timer rules, and the sessions when that feature is on.</summary>
+    /// <summary>The system prompt: the alarm and timer rules, the rules of the features that are on (notes, the
+    /// laptop, translation) and the sessions when that feature is on.</summary>
     private string SystemPrompt()
     {
+        var cfg = config.Get();
+        var sb = new StringBuilder(AlarmInstruction);
+        if (cfg.Feature("voiceNotes")) sb.Append(' ').Append(NotesInstruction);
+        if (cfg.Feature("voiceLaptop")) sb.Append(' ').Append(LaptopInstruction);
+        if (cfg.Feature("translate")) sb.Append(' ').Append(TranslateInstruction);
         var sessionsBlock = SessionsContext();
-        return sessionsBlock.Length == 0 ? AlarmInstruction : AlarmInstruction + "\n\n" + sessionsBlock;
+        if (sessionsBlock.Length > 0) sb.Append("\n\n").Append(sessionsBlock);
+        return sb.ToString();
     }
+
+    /// <summary>The notes and laptop actions a reply asks for, each only with its feature switch on; returns the reply
+    /// without those lines. A note goes at the end of "PhoneBox notes.md" in the user's Documents folder.</summary>
+    internal string DoActions(string reply)
+    {
+        var cfg = config.Get();
+        var note = NoteLine.Match(reply);
+        if (note.Success)
+        {
+            reply = NoteLine.Replace(reply, "").Trim();
+            if (cfg.Feature("voiceNotes"))
+                try
+                {
+                    var file = NotesFile();
+                    File.AppendAllText(file, $"- {DateTime.Now:yyyy-MM-dd HH:mm} {note.Groups[1].Value.Trim()}{Environment.NewLine}");
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { log.LogWarning("Assistant note: {Message}", e.Message); }
+        }
+        var laptop = LaptopLine.Match(reply);
+        if (laptop.Success)
+        {
+            reply = LaptopLine.Replace(reply, "").Trim();
+            if (cfg.Feature("voiceLaptop"))
+            {
+                var cmd = laptop.Groups[1].Value switch { "lock" => "builtin:lock", "mute" => "builtin:mute", _ => "builtin:monitor-off" };
+                try { Shortcuts.Execute(new Shortcut { Id = "assistant", Label = "assistant", Cmd = cmd }, log, cfg); }
+                catch (Exception e) { log.LogWarning("Assistant laptop action: {Message}", e.Message); }
+            }
+        }
+        return reply;
+    }
+
+    internal static string NotesFile() =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) is { Length: > 0 } docs ? docs
+            : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "PhoneBox notes.md");
 
     /// <summary>Sends a reply the user confirmed on the phone to one Claude Code session, as if typed in its terminal:
     /// `claude -p "text" --resume id` in the session's own folder. The answer's first lines come back in the chat.</summary>

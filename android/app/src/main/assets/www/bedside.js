@@ -252,8 +252,67 @@ function trackSunrise(now) {
   try { bridge?.setBrightness?.(Math.max(0.03, level)); } catch (_) {}
 }
 
-/** Once a second from the panel's tick(), with the bedside view: the sleep log and the sunrise light. */
+// Morning brief (Feature switches › Morning brief, on): when the night screen goes off in the morning, a card with the
+// weather, the next prayer, the night's power cuts and the Claude Code sessions waiting, read aloud once with the phone's
+// text to speech. Made on the phone from what it already has: no request of its own, nothing sent anywhere.
+const BRIEF_KEY = 'pb-brief-day';
+let wasNight = null;
+let briefEl = null;
+function briefLines(now) {
+  const lines = [];
+  const w = D.weather;
+  if (w && w.current) {
+    const d = w.daily || {};
+    lines.push(t('v2.brief.weather', { desc: wxText(w.current.weather_code), hi: d.temperature_2m_max ? wxDeg(d.temperature_2m_max[0]) : wxDeg(w.current.temperature_2m), lo: d.temperature_2m_min ? wxDeg(d.temperature_2m_min[0]) : wxDeg(w.current.temperature_2m) }));
+  }
+  const coords = resolveCoords(null, cfg.weather);
+  if (coords) {
+    const next = nextPrayer(now, coords.lat, coords.lon, prayerOptions());
+    if (next) lines.push(t('v2.brief.prayer', { name: tp(next.label), time: fmtHM(next.time) }));
+  }
+  if (window.pbFeature?.(cfg, 'powerLog')) {
+    const since = now.getTime() - 12 * 3_600_000;
+    const cuts = powerCuts().filter((c) => c.from >= since);
+    if (cuts.length) {
+      const min = Math.round(cuts.reduce((sum, c) => sum + ((c.to || now.getTime()) - c.from), 0) / 60_000);
+      lines.push(t('v2.brief.power', { n: cuts.length, min }));
+    } else lines.push(t('v2.brief.noPower'));
+  }
+  const sessions = (D.work?.sessions || []).filter((x) => x.status === 'waiting');
+  if (sessions.length) lines.push(t('v2.brief.waiting', { n: sessions.length }));
+  return lines;
+}
+function showBrief(now) {
+  const lines = briefLines(now);
+  if (!lines.length) return;
+  if (!briefEl) {
+    briefEl = el('div', 'bs-brief');
+    briefEl.id = 'morningBrief';
+    briefEl.addEventListener('click', () => { briefEl.hidden = true; });
+    document.body.append(briefEl);
+  }
+  const hello = t(now.getHours() < 12 ? 'v2.brief.morning' : 'v2.brief.hello');
+  const card = el('div', 'bs-brief-card');
+  card.append(el('h2', '', hello), ...lines.map((l) => el('p', '', l)), el('small', '', t('v2.brief.tap')));
+  briefEl.replaceChildren(card);
+  briefEl.hidden = false;
+  try { bridge?.speakHaVoice?.([hello, ...lines].join('. ').slice(0, 600), document.documentElement.lang || ''); } catch (_) {}
+}
+function trackBrief(now) {
+  const night = nightOn === true;
+  const ended = wasNight === true && !night;
+  wasNight = night;
+  if (!ended || !window.pbFeature?.(cfg, 'morningBrief')) return;
+  const hour = now.getHours();
+  if (hour < 4 || hour >= 12) return;
+  const day = now.toDateString();
+  try { if (localStorage.getItem(BRIEF_KEY) === day) return; localStorage.setItem(BRIEF_KEY, day); } catch (_) {}
+  showBrief(now);
+}
+
+/** Once a second from the panel's tick(), with the bedside view: the sleep log, the sunrise light, the morning brief. */
 export function trackNight(now = new Date()) {
   trackSleep(now);
   trackSunrise(now);
+  trackBrief(now);
 }
