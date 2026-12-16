@@ -200,6 +200,7 @@ export function trackPower() {
   powerAt = now;
   let b;
   try { b = JSON.parse(bridge.battery() || '{}'); } catch (_) { return; }
+  if (!b || typeof b !== 'object') return; // an older app answers null
   const source = b.plugged ? (b.source || 'ac') : '';
   if (lastSource === null) { lastSource = source; return; }
   const cuts = powerCuts();

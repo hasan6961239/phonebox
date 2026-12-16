@@ -44,3 +44,5 @@ html.safe-gfx .bs-card { -webkit-backdrop-filter: none; backdrop-filter: none; }
 .bs-sunrise-light { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 32; pointer-events: none;
   background: radial-gradient(120% 90% at 50% 110%, #F2C46B 0%, #F17463 45%, #8E5C8A 80%, #2a1f3a 100%); transition: opacity 10s linear; }
 .bs-sunrise-light[hidden] { display: none; }
+/* the Wake the PC control stays reachable over the bedside clock (the night screen already lets it through) */
+body.bedside-on:not(.night) #wake { z-index: 26; }
