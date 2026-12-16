@@ -43,7 +43,8 @@ public sealed class CloudUsage(ConfigStore config, ILogger<CloudUsage> log) : Ba
                 var keys = string.Join("|", QuotaMonitor.Fingerprint(c.CloudflareToken ?? ""), c.CloudflareAccountId, c.CloudflareDailyRequests,
                     QuotaMonitor.Fingerprint(c.NetlifyToken ?? ""), c.NetlifyAccount);
                 var now = Environment.TickCount64;
-                if (!cfg.ShowCloudUsage()) { _snap = []; _lastKeys = ""; }
+                // plan v2: the settings page's Overview shows the same counters, so with the new look a saved token is read too
+                if (!cfg.ShowCloudUsage() && !cfg.Feature("lookV2")) { _snap = []; _lastKeys = ""; }
                 else if (keys != _lastKeys || now >= _nextAt)
                 {
                     _lastKeys = keys;

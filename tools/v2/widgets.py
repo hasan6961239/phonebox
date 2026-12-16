@@ -22,7 +22,9 @@ WORK = 'AI & code'
 PC = 'Computer'
 HOME = 'Bedside'
 LIFE = 'Personal'
-CATEGORIES = {FAITH: 'الصلاة والقرآن', LIBYA: 'ليبيا', HOME: 'جنب السرير'}
+CATEGORIES = {FAITH: 'الصلاة والقرآن', LIBYA: 'ليبيا', HOME: 'جنب السرير',
+              # upstream's Arabic for these read 'employees', 'symbols' and 'computing': clearer names for this user
+              'Personal': 'شخصي', 'AI & code': 'الذكاء الاصطناعي والبرمجة', 'Computer': 'الكمبيوتر'}
 
 
 
@@ -201,3 +203,6 @@ WIDGETS = [
       ('Phone alarms', 'The next alarm on the phone, and a button that opens the Clock app.'),
       ('منبهات الجوال', 'المنبه الجاي في الجوال، وزر يفتح تطبيق الساعة.')),
 ]
+
+# The catalogue number of each widget (docs/plan-v2/CATALOG.md, أ-NN), shown on its card in the picker.
+NUMBERS = {'lb-next-prayer': 1, 'lb-ayah': 2, 'lb-adhkar': 3, 'lb-quran-radio': 4, 'lb-occasions': 5, 'lb-hijri': 6, 'lb-lyd': 7, 'lb-dust': 8, 'lb-sea': 9, 'lb-hourly': 10, 'lb-city': 11, 'lb-waiting': 12, 'lb-claude-cost': 13, 'lb-apk': 14, 'lb-deploys': 15, 'lb-git': 16, 'lb-domains': 17, 'lb-today': 18, 'lb-kuma': 19, 'lb-disk': 20, 'lb-laptop-battery': 21, 'lb-lan': 22, 'lb-speed': 23, 'lb-updates': 24, 'lb-gaming': 25, 'lb-fans': 26, 'lb-sysmini': 27, 'lb-cleanup': 28, 'lb-sleep-sounds': 29, 'lb-sleep-log': 30, 'lb-power-log': 31, 'lb-sunrise': 32, 'lb-brief': 33, 'lb-find': 34, 'lb-reminders': 35, 'lb-voice-notes': 36, 'lb-habits': 38, 'lb-expenses': 39, 'lb-qr': 40, 'lb-guest': 41, 'lb-football': 42, 'lb-clock-ar': 43, 'lb-data-cap': 44, 'lb-claude-steps': 45, 'lb-screenshot': 46, 'lb-net-quality': 47, 'lb-week': 48, 'lb-translate': 49, 'lb-phone-alarms': 50}

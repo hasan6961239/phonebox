@@ -233,7 +233,7 @@ test('a closed entry never states a secret', async ({ page }) => {
 });
 
 test('the index reads in Arabic and stays inside the window at phone width', async ({ page }) => {
-  await page.goto('/settings/');
+  await page.goto('/settings/#pages');
   await page.evaluate(async () => {
     const cfg = await (await fetch('/api/settings')).json();
     cfg.display = { ...cfg.display, language: 'ar' };
@@ -253,7 +253,7 @@ test('the index reads in Arabic and stays inside the window at phone width', asy
 });
 
 test('the index reads in Persian and stays inside the window at phone width', async ({ page }) => {
-  await page.goto('/settings/');
+  await page.goto('/settings/#pages');
   await page.evaluate(async () => {
     const cfg = await (await fetch('/api/settings')).json();
     cfg.display = { ...cfg.display, language: 'fa' };
@@ -518,7 +518,7 @@ test('opening a setting in a closed area shows it open for that visit only', asy
   await expect(layout).toHaveAttribute('aria-expanded', 'false');
   const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('pb-settings-index-collapsed') || '[]'));
   // plain /settings/ lands on the Pages editor, inside Layout
-  await page.goto('/settings/');
+  await page.goto('/settings/#pages');
   await expect(layout).toHaveAttribute('aria-expanded', 'true');
   expect(await stored()).toContain('layout');
   await page.goto('/settings/#s/device/display');
@@ -702,4 +702,23 @@ test('with the New look the index has the eight sections and keeps every address
   await expect(page.locator('#nav .idx-group[data-area="v2unused"] a[data-slug="klipper"]')).toHaveCount(1);
   await expect(page.locator('#nav .idx-group[data-area="v2unused"] .idx-links')).toBeHidden();
   await expect(page.locator('#nav a[data-slug="night"]')).toHaveClass(/on/);
+});
+
+test('with the new look, a visit with no address lands on the Overview, and the rail opens a section', async ({ page }) => {
+  await page.evaluate(() => {
+    const c = JSON.parse(localStorage.getItem('pb-demo-config'));
+    c.features = { lookV2: true };
+    localStorage.setItem('pb-demo-config', JSON.stringify(c));
+  });
+  await page.goto('/settings/');
+  await expect(page).toHaveURL(/#overview$/);
+  await expect(page.locator('#overview .v2-hero')).toBeVisible();
+  await expect(page.locator('#overview .v2-card')).toHaveCount(9);
+  await expect(page.locator('#v2rail button[data-sec="overview"]')).toHaveAttribute('aria-current', 'page');
+  await page.locator('#v2rail button[data-sec="v2modes"]').click();
+  await expect(page).not.toHaveURL(/#overview$/);
+  await expect(page.locator('#v2rail button[data-sec="v2modes"]')).toHaveAttribute('aria-current', 'page');
+  // the index shows only that section while nothing is typed in its filter
+  await expect(page.locator('#idxList > [data-area="v2modes"]')).toBeVisible();
+  await expect(page.locator('#idxList > [data-area="v2ai"]')).toBeHidden();
 });

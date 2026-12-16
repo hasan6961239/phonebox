@@ -24,10 +24,12 @@ test('widget catalog keeps fixed icon spacing in Arabic and preserves the Englis
   await expect(rows.first()).toBeVisible();
   await expect(page.locator('#palSearch')).toHaveCSS('text-align', 'right');
   await expect(page.locator('.pal-cat').first()).toHaveCSS('text-align', 'right');
+  // the fork's new look draws the picker as cards with a larger icon box (docs/plan-v2/mockups/settings-widgets.html)
+  const iconWidth = await page.evaluate(() => (document.documentElement.classList.contains('v2set') ? 40 : 28));
   for (const row of await rows.all().then(items => items.slice(0, 12))) {
     const icon = await row.locator('.pal-ico').boundingBox();
     const text = await row.locator('span:last-child').first().boundingBox();
-    expect(icon.width).toBe(28);
+    expect(icon.width).toBe(iconWidth);
     expect(icon.x).toBeGreaterThan(text.x);
     await expect(row.locator('small')).toHaveCSS('text-align', 'right');
   }
