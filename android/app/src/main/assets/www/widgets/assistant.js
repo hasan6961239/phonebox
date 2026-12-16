@@ -1,6 +1,7 @@
 import { api, bridge, cfg, curPage, h, haptic, icon, online, pages, t } from '../main.js';
 import { W } from '../registry.js';
 import { dictationErrors, dictationSessions } from './dictation-session.js';
+import { addReminder } from './v2.js';
 
 // ---------------------------------------------------------------- Assistant (hasan6961239 fork)
 // A chat with Claude from the panel. The agent answers (Assistant.cs) with Claude Code on the computer (the user's own
@@ -157,11 +158,14 @@ W.assistant = {
         if (m.timer && !seenTimers.has(m.id)) {
           seenTimers.add(m.id);
           try { bridge?.setClockTimer?.(m.timer.minutes * 60, m.timer.label || t('w.assist.title')); } catch (_) {}
+          addReminder(Date.now() + m.timer.minutes * 60_000, m.timer.label);
         }
         if (!spoken.has(m.id)) { spoken.add(m.id); if (!m.error) speak(m.text); }
         if (m.alarm && !seenAlarms.has(m.id)) {
           seenAlarms.add(m.id);
           try { bridge?.setClockAlarm?.(m.alarm.hour, m.alarm.minute, m.alarm.label || t('w.assist.title')); } catch (_) {}
+          const at = new Date(); at.setHours(m.alarm.hour, m.alarm.minute, 0, 0); if (at < new Date()) at.setDate(at.getDate() + 1);
+          addReminder(at.getTime(), m.alarm.label);
         }
       }
       firstLoad = false;

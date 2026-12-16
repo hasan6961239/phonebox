@@ -25,6 +25,7 @@ import './widgets/steam-library.js';
 import './widgets/lyrics.js';
 import './widgets/clipboard.js';
 import './widgets/prayer-times.js';
+import './widgets/v2.js';
 import { updateBedside, bedsideWantsWeather, bedsideShown, trackPower, trackNight } from './bedside.js';
 import './widgets/slack.js';
 import './widgets/trello.js';
@@ -3395,7 +3396,7 @@ export function openOverview() {
     const map = h('div', 'ov-map', p.widgets.flatMap((w) => {
       const at = landscapePlace(w) && placeWidget(w, g.cols, g.rows);
       if (!at) return [];
-      const b = h('span', null, emo(WIDGET_ICONS[w.type] || '◻'));
+      const b = h('span', null, emo(WIDGET_ICONS[w.type] || window.PB_FEATURES?.icons?.[w.type] || '◻'));
       b.style.gridArea = `${at.y + 1} / ${at.x + 1} / span ${at.h} / span ${at.w}`;
       return [b];
     }));

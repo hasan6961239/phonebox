@@ -197,6 +197,7 @@ AddMonitor<WebsiteMonitor>(builder.Services);
 AddMonitor<CloudUsage>(builder.Services);
 builder.Services.AddSingleton<AssistantSpend>(_ => new AssistantSpend());
 builder.Services.AddSingleton<Assistant>();
+builder.Services.AddSingleton<V2Data>();
 AddMonitor<TrelloMonitor>(builder.Services);
 AddMonitor<GiteaMonitor>(builder.Services);
 AddMonitor<MailMonitor>(builder.Services);
@@ -1095,6 +1096,34 @@ app.MapPost("/api/assistant/backend", (string backend, ConfigStore cfg) =>
     assistant["backend"] = backend is "api" or "auto" ? backend : "claude-code";
     var error = cfg.Save(node.ToJsonString());
     return error is null ? Results.Ok(new { ok = true, backend = cfg.Get().Assistant.Backend }) : Results.Json(new { error }, statusCode: 500);
+});
+// Plan v2 widgets (fork): computer and work readings, each behind its feature switch (V2Data.cs)
+app.MapGet("/api/v2/screenshot.jpg", (V2Data v2, HttpResponse res) =>
+{
+    res.Headers.CacheControl = "no-store";
+    return v2.Allowed("screenshot") && File.Exists(V2Data.ShotPath) ? Results.File(File.ReadAllBytes(V2Data.ShotPath), "image/jpeg") : Results.NotFound();
+});
+// a QR code as SVG for the QR code and APK build widgets: made here because the phone has no QR library
+app.MapGet("/api/v2/qr", (string? text, ConfigStore cfg) =>
+{
+    var c = cfg.Get();
+    if (!c.Feature("qrCode") && !c.Feature("apkBuild")) return Results.NotFound();
+    text = (text ?? "").Trim();
+    if (text.Length is 0 or > 1000) return Results.BadRequest();
+    using var generator = new QRCoder.QRCodeGenerator();
+    using var data = generator.CreateQrCode(text, QRCoder.QRCodeGenerator.ECCLevel.M);
+    return Results.Json(new { svg = new QRCoder.SvgQRCode(data).GetGraphic(8, "#000000", "#ffffff", drawQuietZones: true) });
+});
+app.MapGet("/api/v2/{kind}", async (string kind, string? arg, V2Data v2, HttpResponse res) =>
+{
+    res.Headers.CacheControl = "no-store";
+    return v2.Allowed(kind) ? Results.Json(await v2.Read(kind, arg)) : Results.NotFound();
+});
+app.MapPost("/api/v2/{kind}/{action}", async (string kind, string action, string? site, string? text, V2Data v2) =>
+{
+    if (!v2.Allowed(kind)) return Results.NotFound();
+    if (kind == "deploys") v2.PickRedeploy(site);
+    return Results.Json(await v2.Act(kind, action, text));
 });
 // Cloud usage widget (fork): the last Cloudflare / Netlify readings. The tokens stay on the computer.
 app.MapGet("/api/cloud-usage", (CloudUsage cloud, ConfigStore cfg, HttpResponse res) =>

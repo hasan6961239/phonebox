@@ -293,4 +293,58 @@ FEATURES = [
         'vi': ('Sao lưu cài đặt hằng ngày', 'Giữ một bản sao cài đặt mỗi ngày trong 14 ngày, trên máy tính này'),
         'pt-BR': ('Backup diário das configurações', 'Guarda uma cópia das configurações por dia, por 14 dias, neste computador'),
         'el': ('Ημερήσιο αντίγραφο ρυθμίσεων', 'Κρατά αντίγραφο των ρυθμίσεων κάθε μέρα για 14 μέρες, σε αυτόν τον υπολογιστή')}),
+    ('hijriCalendar', 'faith', True, '', {
+        'en': ('Hijri calendar widget', 'A month view of the Hijri calendar with the Gregorian dates'),
+        'ar': ('أداة التقويم الهجري', 'الشهر الهجري مع التاريخ الميلادي تحت كل يوم')}),
+    ('hourlyWeather', 'libya', True, '', {
+        'en': ('Weather by the hour', 'A 12-hour chart of the temperature and rain (Open-Meteo, from the phone)'),
+        'ar': ('الطقس بالساعة', 'رسم 12 ساعة للحرارة والمطر (Open-Meteo، من الجوال)')}),
+    ('cityStatus', 'libya', False, 'م-48', {
+        'en': ('City status (Libya Streets)', 'A card that opens the live map of fuel, power and cash reports in your city'),
+        'ar': ('حالة المدينة (شوارع ليبيا)', 'بطاقة تفتح خريطة بلاغات الوقود والكهرباء والكاش في مدينتك')}),
+    ('todaySummary', 'work', False, 'م-20', {
+        'en': ('Today’s work', 'The commits of the day in each project folder'),
+        'ar': ('ملخص الشغل اليوم', 'الـcommits متاع اليوم في كل مجلد مشروع')}),
+    ('uptimeKuma', 'work', False, '', {
+        'en': ('Uptime Kuma', 'Shows the monitors of an Uptime Kuma status page'),
+        'ar': ('Uptime Kuma', 'يعرض المراقبات من صفحة حالة Uptime Kuma')}),
+    ('claudeSteps', 'work', True, 'م-54', {
+        'en': ('Claude’s steps', 'The task list of the open Claude Code session'),
+        'ar': ('خطوات Claude', 'قائمة مهام جلسة Claude Code المفتوحة')}),
+    ('lanDevices', 'pc', False, 'م-29', {
+        'en': ('Devices on the Wi-Fi', 'The computer lists the devices it sees on the network (its ARP table)'),
+        'ar': ('الأجهزة على الواي فاي', 'الكمبيوتر يعرض الأجهزة اللي يشوفها على الشبكة (جدول ARP)')}),
+    ('speedTest', 'pc', False, 'م-30', {
+        'en': ('Internet speed test', 'Measures the download speed on request (about 10 MB from Cloudflare)'),
+        'ar': ('قياس سرعة الإنترنت', 'يقيس سرعة التحميل لما تطلب (حوالي 10 ميجا من Cloudflare)')}),
+    ('gaming', 'pc', False, 'م-33', {
+        'en': ('Gaming card', 'The graphics card’s load and temperature while you play'),
+        'ar': ('بطاقة الألعاب', 'حمل كرت الشاشة وحرارته وقت اللعب')}),
+    ('sysMini', 'pc', True, '', {
+        'en': ('System at a glance', 'A small system card for the bedside'),
+        'ar': ('النظام في بطاقة', 'بطاقة صغيرة للنظام لجنب السرير')}),
+    ('cleanup', 'pc', False, 'م-32', {
+        'en': ('One-tap cleanup', 'Empties the computer’s temporary folder when you tap (asks first)'),
+        'ar': ('تنظيف بضغطة', 'يفضي المجلد المؤقت في الكمبيوتر لما تضغط (يسألك قبل)')}),
+    ('screenshot', 'pc', False, 'م-55', {
+        'en': ('Screenshot from the phone', 'Takes a picture of the laptop’s screen when you tap; it stays on the computer'),
+        'ar': ('لقطة شاشة من الجوال', 'يصوّر شاشة اللابتوب لما تضغط؛ الصورة تقعد في الكمبيوتر')}),
+    ('weekGlance', 'look', True, '', {
+        'en': ('The week at a glance', 'Seven days of weather, appointments and Friday prayer'),
+        'ar': ('الأسبوع في نظرة', 'سبع أيام فيها الطقس والمواعيد وصلاة الجمعة')}),
+    ('habits', 'phone', False, '', {
+        'en': ('Daily habits', 'Tick habits each day; kept on the phone only'),
+        'ar': ('العادات اليومية', 'علّم على العادات كل يوم؛ تتسجل في الجوال بس')}),
+    ('expenses', 'phone', False, '', {
+        'en': ('Expenses', 'Note spending in dinars; kept on the phone only'),
+        'ar': ('المصاريف', 'سجّل المصروف بالدينار؛ يتسجل في الجوال بس')}),
+    ('qrCode', 'phone', True, 'م-37', {
+        'en': ('QR code', 'Shows a large QR code for a link or the Wi-Fi'),
+        'ar': ('رمز QR', 'يعرض رمز QR كبير لرابط ولا للواي فاي')}),
+    ('football', 'phone', False, '', {
+        'en': ('Football matches', 'Results and fixtures from football-data.org (needs a free key)'),
+        'ar': ('مباريات الكورة', 'النتايج والمواعيد من football-data.org (يحتاج مفتاح مجاني)')}),
+    ('phoneAlarms', 'phone', True, '', {
+        'en': ('Phone alarms', 'Shows the next alarm and opens the Clock app'),
+        'ar': ('منبهات الجوال', 'يعرض المنبه الجاي ويفتح تطبيق الساعة')}),
 ]

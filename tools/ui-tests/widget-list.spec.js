@@ -92,7 +92,8 @@ test('category chips narrow the list, count what the words found and are buttons
   expect(await chips.count()).toBeGreaterThan(9); // All, On this page, and the categories
   await expect(page.locator('#palChips')).toHaveAttribute('role', 'group');
   await expect(chip(page, 'All')).toHaveAttribute('aria-pressed', 'true');
-  const total = await page.evaluate(() => catalog.widgets.length);
+  // what the picker offers: the fork hides the widgets whose feature switch is off and the unused ones (paletteShows)
+  const total = await page.evaluate(() => catalog.widgets.filter((d) => paletteShows(d, new Map())).length);
   await expect(chip(page, 'All').locator('.pal-chip-n')).toHaveText(String(total));
 
   await chip(page, 'Time').click();

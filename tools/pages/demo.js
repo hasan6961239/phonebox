@@ -1229,6 +1229,38 @@
       { id: 3, role: 'user', text: 'ديرلي منبه الساعة 5', at: now() - 20000 },
       { id: 4, role: 'assistant', text: 'تمام، حطيتلك منبه الساعة 5:00.', at: now() - 15000, alarm: { hour: 17, minute: 0, label: 'منبه' } }] });
     if (path.startsWith('/api/assistant/')) return json({ ok: true });
+    // Plan v2 widgets (fork): made-up readings for /api/v2/* (V2Data.cs), never a real address or name
+    if (path === '/api/v2/qr') {
+      // a fixed made-up pattern stands in for the agent's QR code
+      return json({ svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7"><rect width="7" height="7" fill="#fff"/><path d="M0 0h3v3H0zM4 0h3v3H4zM0 4h3v3H0zM4 4h1v1H4zM6 6h1v1H6z"/></svg>' });
+    }
+    if (path.startsWith('/api/v2/') && method === 'POST') return json({ ok: true, freed: 734003200, last: { mbps: 18.4, at: now() } });
+    if (path.startsWith('/api/v2/')) {
+      const kind = path.slice(8), hour = 3_600_000;
+      const made = {
+        battery: { present: true, percent: 76, plugged: true, full: 41200, design: 50000 },
+        disks: { supported: true, disks: [{ name: 'NVMe SSD 512GB', health: 'Healthy', temp: 41, wear: 7 }, { name: 'HDD 1TB', health: 'Healthy', temp: 35, wear: null }] },
+        updates: { supported: true, checking: false, count: 2, reboot: true, at: now() },
+        fans: { available: true, fans: [{ name: 'CPU Fan', rpm: 1840 }, { name: 'GPU Fan', rpm: 1210 }] },
+        temp: { bytes: 2_147_483_648 },
+        git: { projects: [{ name: 'shop-site', branch: 'main', changed: 3, ahead: 1 }, { name: 'phonebox', branch: 'libya/theme-pack', changed: 0, ahead: 0 }] },
+        today: { projects: [{ name: 'shop-site', commits: ['Fix the cart total', 'Add the Arabic font'] }] },
+        certs: { domains: [{ domain: 'example.com', days: 12 }, { domain: 'example.org', days: 74 }] },
+        'claude-cost': { today: 3.42, week: 21.9, top: 'shop-site', topCost: 12.4 },
+        'claude-steps': { session: 'shop-site', todos: [{ text: 'Read the cart code', status: 'completed' }, { text: 'Fix the total', status: 'in_progress' }, { text: 'Run the tests', status: 'pending' }] },
+        apk: { configured: true, run: { name: 'build', number: 9, status: 'completed', conclusion: 'success', branch: 'libya/theme-pack', url: 'https://example.com/run/9', at: now() - hour } },
+        deploys: { configured: true, sites: [{ id: 'site-one-id', name: 'shop-site', state: 'ready', at: now() - 2 * hour }, { id: 'site-two-id', name: 'blog', state: 'error', at: now() - 26 * hour }] },
+        lan: { count: 6, devices: [{ ip: '192.168.1.23', mac: 'aa:bb:cc:…', isNew: true }] },
+        ping: { now: 48, loss: 0, points: Array.from({ length: 40 }, (_, i) => [now() - (40 - i) * 60_000, 40 + (i * 7) % 30, i === 30 ? 25 : 0]) },
+        speed: { last: { mbps: 18.4, at: now() - 3 * hour } },
+        traffic: { today: 1_610_612_736, month: 38_654_705_664 },
+        screenshot: { at: null },
+        kuma: { configured: true, monitors: [{ name: 'Shop', up: true, ms: 120 }, { name: 'API', up: false, ms: null }] },
+        football: { configured: true, matches: [{ league: 'PL', home: 'Arsenal', away: 'Chelsea', homeGoals: 2, awayGoals: 1, at: now() - 20 * hour }, { league: 'PD', home: 'Barça', away: 'Real Madrid', homeGoals: null, awayGoals: null, at: now() + 30 * hour }] },
+        notes: { notes: [{ at: '2026-12-15 21:40', text: 'Call the printer shop about the order' }] },
+      };
+      return made[kind] ? json(made[kind]) : new Response('', { status: 404 });
+    }
     // Cloud usage widget (fork): made-up Cloudflare and Netlify readings
     if (path === '/api/cloud-usage') {
       const day = new Date(); day.setUTCHours(24, 0, 0, 0);

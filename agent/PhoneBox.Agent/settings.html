@@ -1160,6 +1160,21 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
         <div class="field"><label for="cloudNfAccount" data-i18n="s.cloud.nfAccount">Netlify team (empty: the first team)</label><input id="cloudNfAccount" type="text" spellcheck="false" data-bind="cloud.netlifyAccount"></div>
       </div>
 
+      <div class="card" data-area="connections" id="v2DataCard">
+        <h3 data-i18n="v2.data.title">Data for the new widgets</h3>
+        <p class="hint" style="margin:0 0 12px" data-i18n="v2.data.hint">Used only by the widgets that need them, and only while their switch is on. The keys stay on this computer.</p>
+        <div class="field"><label for="v2Projects" data-i18n="v2.data.projects">Project folders (one per line): for Projects in git and Today’s work</label>
+          <textarea id="v2Projects" data-bind="cloud.projects" data-type="lines" rows="3" spellcheck="false" placeholder="C:\Users\me\code\my-app"></textarea></div>
+        <div class="field"><label for="v2Domains" data-i18n="v2.data.domains">Domains (one per line): for Domains and certificates</label>
+          <textarea id="v2Domains" data-bind="cloud.domains" data-type="lines" rows="3" spellcheck="false" placeholder="example.com"></textarea></div>
+        <div class="field"><label for="v2Repo" data-i18n="v2.data.repo">GitHub repository for the APK build widget (owner/name)</label><input id="v2Repo" type="text" spellcheck="false" data-bind="cloud.githubRepo" placeholder="owner/phonebox"></div>
+        <div class="field"><label for="v2GhToken" data-i18n="v2.data.ghToken">GitHub token (only for a private repository)</label><input id="v2GhToken" type="password" autocomplete="new-password" spellcheck="false">
+          <button class="btn sm" id="v2GhTokenRemove" data-i18n="s.cloud.remove" hidden>Remove the saved token</button></div>
+        <div class="field"><label for="v2Kuma" data-i18n="v2.data.kuma">Uptime Kuma status page (https://host/status/name)</label><input id="v2Kuma" type="text" spellcheck="false" data-bind="cloud.kumaUrl"></div>
+        <div class="field"><label for="v2FbToken" data-i18n="v2.data.football">football-data.org key (free, for Football matches)</label><input id="v2FbToken" type="password" autocomplete="new-password" spellcheck="false">
+          <button class="btn sm" id="v2FbTokenRemove" data-i18n="s.cloud.remove" hidden>Remove the saved token</button></div>
+      </div>
+
       <div class="card" data-status="websites.enabled" data-area="connections" id="websitesCard">
         <h3 data-i18n="s.websites.title">Website status</h3>
         <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="websites.enabled" aria-labelledby="websitesEnabledLabel"><span></span></label> <span id="websitesEnabledLabel" data-i18n="s.websites.enable">Check websites (for the Website status widget and the "a website is down" rule)</span></div>
@@ -3074,6 +3089,17 @@ function searchWidgets(list, query) {
   return { partial, list: (partial ? scored : all).sort((a, b) => b.hits - a.hits || a.score - b.score || a.order - b.order) };
 }
 
+// Plan v2: a fork widget shows in the picker only while its feature switch is on, and with "Hide unused widgets" on the
+// 22 widgets docs/plan-v2/README.md lists as of no use to this user are left out (unless a page already has one).
+const V2_UNUSED_WIDGETS = ['guba', 'codexbar', 'llama-swap', 'gitea', 'hermes-office', 'klipper', 'bambu', 'octoprint', 'jellyfin',
+  'plex-queue', 'plex-playlists', 'phone-queue', 'mqtt', 'ha', 'ha-voice', 'hadash', 'equalizer', 'apps', 'midi-pad', 'osc-pad',
+  'external-mixer', 'exchange'];
+function paletteShows(d, pagesWith) {
+  const feature = window.PB_FEATURES?.widgets?.[d.type];
+  if (feature && !window.pbFeature?.(cfg, feature)) return false;
+  if (window.pbFeature?.(cfg, 'hideUnusedWidgets') && V2_UNUSED_WIDGETS.includes(d.type) && !pagesWith?.has(d.type)) return false;
+  return true;
+}
 function renderPalette() {
   const box = $('palette');
   if (!box) return;
@@ -3084,7 +3110,8 @@ function renderPalette() {
   const categoryOf = (d) => d.category || 'Other';
   const categories = [...new Set(catalog.widgets.map(categoryOf))];
   if (palCat && palCat !== PAL_HERE && !categories.includes(palCat)) palCat = ''; // a plugin that was switched off took its category along
-  const { list: found, partial } = searchWidgets(catalog.widgets, palQuery);
+  const visible = catalog.widgets.filter((d) => paletteShows(d, pagesWith));
+  const { list: found, partial } = searchWidgets(visible, palQuery);
   const shown = found.filter(({ d }) => palCat === PAL_HERE ? here.has(d.type) : !palCat || categoryOf(d) === palCat);
   const filtered = !!(palQuery.trim() || palCat);
 
@@ -3149,7 +3176,7 @@ function renderPalette() {
     chip(PAL_HERE, t('s.js.palChipHere'), found.filter(({ d }) => here.has(d.type)).length),
     ...categories.map((c) => chip(c, c, found.filter(({ d }) => categoryOf(d) === c).length)));
   const count = $('palCount');
-  if (count) count.textContent = !filtered ? '' : partial ? t('s.js.palPartial', { shown: shown.length }) : t('s.js.palCount', { shown: shown.length, total: catalog.widgets.length });
+  if (count) count.textContent = !filtered ? '' : partial ? t('s.js.palPartial', { shown: shown.length }) : t('s.js.palCount', { shown: shown.length, total: visible.length });
 
   if (kept) {
     const next = kept.chip !== null ? [...(chips?.children || [])].find((c) => c.dataset.cat === kept.chip)
@@ -5157,14 +5184,14 @@ $('assistKey').oninput = () => {
 $('assistKeyRemove').onclick = () => { markRemoving(cfg.assistant); cfg.assistant.apiKey = ''; $('assistKey').value = ''; renderAssistKey(); changed(); };
 // Cloud usage (fork): the Cloudflare and Netlify tokens are write-only like the Ollama key ("…TokenSet" instead)
 function renderCloudTokens() {
-  for (const [field, key] of [['cloudCfToken', 'cloudflareToken'], ['cloudNfToken', 'netlifyToken']]) {
+  for (const [field, key] of [['cloudCfToken', 'cloudflareToken'], ['cloudNfToken', 'netlifyToken'], ['v2GhToken', 'githubToken'], ['v2FbToken', 'footballToken']]) {
     const saved = !!cfg.cloud[key + 'Set'] && cfg.cloud[key] !== '';
     $(field).value = typeof cfg.cloud[key] === 'string' ? cfg.cloud[key] : '';
     $(field).placeholder = saved ? '••••••••' : '';
     $(field + 'Remove').hidden = !saved;
   }
 }
-for (const [field, key] of [['cloudCfToken', 'cloudflareToken'], ['cloudNfToken', 'netlifyToken']]) {
+for (const [field, key] of [['cloudCfToken', 'cloudflareToken'], ['cloudNfToken', 'netlifyToken'], ['v2GhToken', 'githubToken'], ['v2FbToken', 'footballToken']]) {
   $(field).oninput = () => {
     if ($(field).value) cfg.cloud[key] = $(field).value;
     else if (cfg.cloud[key + 'Set'] && cfg.cloud['removing_' + key]) cfg.cloud[key] = '';
@@ -7650,14 +7677,14 @@ function renderFeatures() {
     ...list.filter((f) => f.group === g).map((f) => {
       const box = h('input', { type: 'checkbox', 'data-feature': f.id });
       box.checked = isOn(f);
-      box.onchange = () => { set(f, box.checked); refreshCount(); changed(); };
+      box.onchange = () => { set(f, box.checked); refreshCount(); changed(); renderPalette(); };
       return h('label', { class: 'check feat-row' }, box,
         h('span', { class: 'feat-text' },
           h('b', {}, t('s.feat.' + f.id)), f.cat ? h('span', { class: 'feat-cat', dir: 'rtl' }, f.cat) : '',
           h('small', { class: 'hint' }, t('s.feat.' + f.id + '.hint'))));
     })));
-  const allOn = h('button', { type: 'button', class: 'btn sm', onclick: () => { for (const f of list) set(f, true); renderFeatures(); changed(); } }, t('s.features.allOn'));
-  const defaults = h('button', { type: 'button', class: 'btn sm', onclick: () => { cfg.features = {}; renderFeatures(); changed(); } }, t('s.features.defaults'));
+  const allOn = h('button', { type: 'button', class: 'btn sm', onclick: () => { for (const f of list) set(f, true); renderFeatures(); changed(); renderPalette(); } }, t('s.features.allOn'));
+  const defaults = h('button', { type: 'button', class: 'btn sm', onclick: () => { cfg.features = {}; renderFeatures(); changed(); renderPalette(); } }, t('s.features.defaults'));
   root.replaceChildren(h('h3', {}, t('s.features.title')), h('p', { class: 'hint', style: 'margin:0 0 10px' }, t('s.features.hint')),
     h('div', { class: 'row feat-tools' }, count, allOn, defaults), ...groups);
   refreshCount();
@@ -9234,7 +9261,7 @@ const V2_SECTIONS = [
   { id: 'v2modes', key: 'v2.sec.modes', cards: ['night', 'display', 'oled', 'kiosk', 'battery', 'computerTime'], areas: ['device'] },
   { id: 'v2assistant', key: 'v2.sec.assistant', cards: ['assistant', 'phoneMic'] },
   { id: 'v2ai', key: 'v2.sec.ai', areas: ['ai'] },
-  { id: 'v2accounts', key: 'v2.sec.accounts', cards: ['cloud', 'websites', 'weather'], areas: ['data', 'connections'] },
+  { id: 'v2accounts', key: 'v2.sec.accounts', cards: ['cloud', 'v2Data', 'websites', 'weather'], areas: ['data', 'connections'] },
   { id: 'v2alerts', key: 'v2.sec.alerts', rows: ['rules', 'shortcuts'], cards: ['computerNotifications', 'bridge', 'deviceBatteries', 'control'] },
   { id: 'v2look', key: 'v2.sec.look', cards: ['appearance'] },
   { id: 'v2phone', key: 'v2.sec.phone', areas: ['system'] },

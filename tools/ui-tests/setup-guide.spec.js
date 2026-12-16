@@ -177,7 +177,8 @@ test('Skip lasts for the tab, Don\'t show again for the browser, and the index r
 });
 
 test('the index row is a plain row of Layout and leaves the Pages row alone', async ({ page }) => {
-  await open(page);
+  // the classic index (the fork's new look groups the settings in eight sections instead: settings-index.spec.js)
+  await open(page, { config: { features: { lookV2: false } } });
   await expect(page.locator('#idx-links-layout #idxGuide')).toHaveCount(1);
   await expect(page.locator('#nav a[href="#pages"]')).toHaveCount(1);
   await expect(page.locator('#nav a[aria-current]')).toHaveCount(1);

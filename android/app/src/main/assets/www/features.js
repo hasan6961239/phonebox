@@ -287,8 +287,218 @@ window.PB_FEATURES = {
    "group": "phone",
    "def": true,
    "cat": "م-50"
+  },
+  {
+   "id": "hijriCalendar",
+   "group": "faith",
+   "def": true,
+   "cat": ""
+  },
+  {
+   "id": "hourlyWeather",
+   "group": "libya",
+   "def": true,
+   "cat": ""
+  },
+  {
+   "id": "cityStatus",
+   "group": "libya",
+   "def": false,
+   "cat": "م-48"
+  },
+  {
+   "id": "todaySummary",
+   "group": "work",
+   "def": false,
+   "cat": "م-20"
+  },
+  {
+   "id": "uptimeKuma",
+   "group": "work",
+   "def": false,
+   "cat": ""
+  },
+  {
+   "id": "claudeSteps",
+   "group": "work",
+   "def": true,
+   "cat": "م-54"
+  },
+  {
+   "id": "lanDevices",
+   "group": "pc",
+   "def": false,
+   "cat": "م-29"
+  },
+  {
+   "id": "speedTest",
+   "group": "pc",
+   "def": false,
+   "cat": "م-30"
+  },
+  {
+   "id": "gaming",
+   "group": "pc",
+   "def": false,
+   "cat": "م-33"
+  },
+  {
+   "id": "sysMini",
+   "group": "pc",
+   "def": true,
+   "cat": ""
+  },
+  {
+   "id": "cleanup",
+   "group": "pc",
+   "def": false,
+   "cat": "م-32"
+  },
+  {
+   "id": "screenshot",
+   "group": "pc",
+   "def": false,
+   "cat": "م-55"
+  },
+  {
+   "id": "weekGlance",
+   "group": "look",
+   "def": true,
+   "cat": ""
+  },
+  {
+   "id": "habits",
+   "group": "phone",
+   "def": false,
+   "cat": ""
+  },
+  {
+   "id": "expenses",
+   "group": "phone",
+   "def": false,
+   "cat": ""
+  },
+  {
+   "id": "qrCode",
+   "group": "phone",
+   "def": true,
+   "cat": "م-37"
+  },
+  {
+   "id": "football",
+   "group": "phone",
+   "def": false,
+   "cat": ""
+  },
+  {
+   "id": "phoneAlarms",
+   "group": "phone",
+   "def": true,
+   "cat": ""
   }
- ]
+ ],
+ "widgets": {
+  "lb-next-prayer": "adhan",
+  "lb-ayah": "ayahOfDay",
+  "lb-adhkar": "adhkar",
+  "lb-quran-radio": "quranRadio",
+  "lb-occasions": "hijriEvents",
+  "lb-hijri": "hijriCalendar",
+  "lb-lyd": "lydRate",
+  "lb-dust": "dust",
+  "lb-sea": "sea",
+  "lb-hourly": "hourlyWeather",
+  "lb-city": "cityStatus",
+  "lb-waiting": "waitingList",
+  "lb-claude-cost": "claudeCost",
+  "lb-apk": "apkBuild",
+  "lb-deploys": "deploys",
+  "lb-git": "gitStatus",
+  "lb-domains": "sslExpiry",
+  "lb-today": "todaySummary",
+  "lb-kuma": "uptimeKuma",
+  "lb-claude-steps": "claudeSteps",
+  "lb-disk": "diskHealth",
+  "lb-laptop-battery": "laptopBattery",
+  "lb-lan": "lanDevices",
+  "lb-speed": "speedTest",
+  "lb-updates": "windowsUpdates",
+  "lb-gaming": "gaming",
+  "lb-fans": "fanSpeed",
+  "lb-sysmini": "sysMini",
+  "lb-cleanup": "cleanup",
+  "lb-net-quality": "netQuality",
+  "lb-data-cap": "dataUsage",
+  "lb-screenshot": "screenshot",
+  "lb-sleep-sounds": "sleepSounds",
+  "lb-sleep-log": "sleepLog",
+  "lb-power-log": "powerLog",
+  "lb-sunrise": "sunriseAlarm",
+  "lb-brief": "morningBrief",
+  "lb-find": "findPhone",
+  "lb-clock-ar": "easternDigits",
+  "lb-week": "weekGlance",
+  "lb-reminders": "voiceReminders",
+  "lb-voice-notes": "voiceNotes",
+  "lb-habits": "habits",
+  "lb-expenses": "expenses",
+  "lb-qr": "qrCode",
+  "lb-guest": "guestMode",
+  "lb-football": "football",
+  "lb-translate": "translate",
+  "lb-phone-alarms": "phoneAlarms"
+ },
+ "icons": {
+  "lb-next-prayer": "🕌",
+  "lb-ayah": "📖",
+  "lb-adhkar": "📿",
+  "lb-quran-radio": "📻",
+  "lb-occasions": "🌙",
+  "lb-hijri": "🗓️",
+  "lb-lyd": "💵",
+  "lb-dust": "🌫️",
+  "lb-sea": "🌊",
+  "lb-hourly": "🌡️",
+  "lb-city": "⛽",
+  "lb-waiting": "⏳",
+  "lb-claude-cost": "💲",
+  "lb-apk": "📦",
+  "lb-deploys": "🚀",
+  "lb-git": "🌿",
+  "lb-domains": "🔒",
+  "lb-today": "📝",
+  "lb-kuma": "🟢",
+  "lb-claude-steps": "☑️",
+  "lb-disk": "💽",
+  "lb-laptop-battery": "🔋",
+  "lb-lan": "📶",
+  "lb-speed": "⚡",
+  "lb-updates": "🪟",
+  "lb-gaming": "🎮",
+  "lb-fans": "🌀",
+  "lb-sysmini": "🖥️",
+  "lb-cleanup": "🧹",
+  "lb-net-quality": "📈",
+  "lb-data-cap": "📊",
+  "lb-screenshot": "📸",
+  "lb-sleep-sounds": "🌧️",
+  "lb-sleep-log": "😴",
+  "lb-power-log": "🔌",
+  "lb-sunrise": "🌅",
+  "lb-brief": "☀️",
+  "lb-find": "📍",
+  "lb-clock-ar": "🕰️",
+  "lb-week": "📅",
+  "lb-reminders": "⏰",
+  "lb-voice-notes": "🎙️",
+  "lb-habits": "✅",
+  "lb-expenses": "🧾",
+  "lb-qr": "🔳",
+  "lb-guest": "🙈",
+  "lb-football": "⚽",
+  "lb-translate": "🌐",
+  "lb-phone-alarms": "⏲️"
+ }
 };
 // Whether a feature is on: the saved switch, else its default (an unknown id is off).
 window.pbFeature = function (cfg, id) {

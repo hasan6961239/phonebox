@@ -101,7 +101,7 @@ test('the settings page shows no English left in Vietnamese, with every section 
     walk(document.body);
     // the hasan6961239 fork's own strings (window.PB_V2_KEYS) are English and Arabic only: see i18n.spec.js
     const en = (window.PhoneBoxI18n.STRINGS || {}).en || {};
-    const fork = (window.PB_V2_KEYS || []).map((k) => en[k]).filter(Boolean);
+    const fork = (window.PB_V2_KEYS || []).map((k) => en[k]).filter(Boolean).concat(window.PB_V2_CATALOG || []);
     return { texts: out, names: window.PhoneBoxI18n.LANGUAGES.map((lang) => lang.nativeName).concat(fork) };
   });
 
@@ -160,7 +160,8 @@ test('widget and template catalog entries are available in every interface langu
     const NOT_TRANSLATED = new Set(['TRY']);
     const missing = I18n.LANGUAGES.filter(({ code }) => code !== 'en').flatMap(({ code }) => {
       const dict = I18n.CATALOG[code] || {};
-      return [...wanted].filter((s) => !dict[s]?.trim() && !NOT_TRANSLATED.has(s) && !isValue(s))
+      // the hasan6961239 fork's widgets (window.PB_V2_CATALOG) are English and Arabic only: see i18n.spec.js
+      return [...wanted].filter((s) => !dict[s]?.trim() && !NOT_TRANSLATED.has(s) && !isValue(s) && !(code !== 'ar' && (window.PB_V2_CATALOG || []).includes(s)))
         .map((s) => `${code}: ${s}`);
     });
     return { widgets: widgets.length, missing };

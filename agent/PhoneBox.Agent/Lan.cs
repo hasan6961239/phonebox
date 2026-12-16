@@ -235,7 +235,7 @@ public static class Lan
         // conversation, question, back end switch and Clear (Program.cs answers only while an Assistant widget is on an
         // enabled page). /api/assistant/phone-key gives the paired phone the stored API key, only while the "Assistant
         // without the laptop" feature switch is on (Hasan chose to keep the key on the phone, within a monthly limit)
-        || path == "/api/cloud-usage" || path.StartsWithSegments("/api/assistant")
+        || path == "/api/cloud-usage" || path.StartsWithSegments("/api/assistant") || path.StartsWithSegments("/api/v2")
         // the Task board widget: card titles, due dates, board, list and label names (read-only; never the key, the token or a
         // link), and opening a card on the PC by id, which the agent checks against the widget's own option and its own list
         || path == "/api/trello" || path == "/api/trello/open"

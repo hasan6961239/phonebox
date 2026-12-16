@@ -63,7 +63,7 @@ const left = (ms) => {
   return h ? t('v2.bed.hm', { h, m }) : t('v2.bed.m', { m });
 };
 
-function nextAlarm() {
+export function nextAlarm() {
   if (!bridge?.nextAlarm) return null;
   try { const v = JSON.parse(bridge.nextAlarm() || 'null'); return v && Number.isFinite(v.at) ? new Date(v.at) : null; } catch (_) { return null; }
 }
@@ -236,9 +236,13 @@ function trackSleep(now) {
 // grows over the screen, above the night screen, and the screen brightness rises with it.
 const SUNRISE_MS = 15 * 60_000;
 let sunriseEl = null;
+let sunrisePreview = 0;
+/** The Sunrise alarm widget's "try the light": the whole 15 minutes in 20 seconds. */
+export function previewSunrise() { sunrisePreview = Date.now(); }
 function trackSunrise(now) {
-  const alarm = window.pbFeature?.(cfg, 'sunriseAlarm') ? nextAlarm() : null;
-  const ahead = alarm ? alarm.getTime() - now.getTime() : -1;
+  const preview = sunrisePreview && now.getTime() - sunrisePreview < 20_000;
+  const alarm = preview ? new Date(sunrisePreview + 20_000) : window.pbFeature?.(cfg, 'sunriseAlarm') ? nextAlarm() : null;
+  const ahead = !alarm ? -1 : preview ? (alarm.getTime() - now.getTime()) * (SUNRISE_MS / 20_000) : alarm.getTime() - now.getTime();
   const on = ahead > 0 && ahead <= SUNRISE_MS;
   if (!on) {
     if (sunriseEl && !sunriseEl.hidden) { sunriseEl.hidden = true; document.body.classList.remove('bs-sunrise'); }
@@ -258,7 +262,7 @@ function trackSunrise(now) {
 const BRIEF_KEY = 'pb-brief-day';
 let wasNight = null;
 let briefEl = null;
-function briefLines(now) {
+export function briefLines(now) {
   const lines = [];
   const w = D.weather;
   if (w && w.current) {
@@ -282,7 +286,7 @@ function briefLines(now) {
   if (sessions.length) lines.push(t('v2.brief.waiting', { n: sessions.length }));
   return lines;
 }
-function showBrief(now) {
+export function showBrief(now) {
   const lines = briefLines(now);
   if (!lines.length) return;
   if (!briefEl) {

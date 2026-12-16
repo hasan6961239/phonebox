@@ -150,7 +150,7 @@ test('Persian locale covers all keys and follows system tag fa-IR', async ({ pag
     const resolved = I18n.resolveLang('auto');
     // the hasan6961239 fork's own keys (locale-zz-v2.js) are in English and Arabic only, see i18n.spec.js
     const missS = Object.keys(I18n.STRINGS.ar).filter((k) => !I18n.STRINGS.fa?.[k] && !(window.PB_V2_KEYS || []).includes(k));
-    const missC = Object.keys(I18n.CATALOG.ar).filter((k) => !I18n.CATALOG.fa?.[k]);
+    const missC = Object.keys(I18n.CATALOG.ar).filter((k) => !I18n.CATALOG.fa?.[k] && !(window.PB_V2_CATALOG || []).includes(k));
     const missP = Object.keys(I18n.PANEL.ar).filter((k) => !I18n.PANEL.fa?.[k]);
     return { resolved, missS, missC, missP };
   });

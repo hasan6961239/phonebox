@@ -3131,6 +3131,18 @@ public sealed class CloudUsageConfig
     public string? NetlifyToken { get; set; }
     /// <summary>The Netlify team (slug, name or id); empty: the first team.</summary>
     public string? NetlifyAccount { get; set; }
+    /// <summary>Plan v2 widgets: project folders for git and today's work.</summary>
+    public List<string> Projects { get; set; } = [];
+    /// <summary>Plan v2 widgets: the domains whose HTTPS certificates are watched.</summary>
+    public List<string> Domains { get; set; } = [];
+    /// <summary>Plan v2 widgets: the GitHub repository (owner/name) of the APK build widget.</summary>
+    public string? GithubRepo { get; set; }
+    /// <summary>Plan v2 widgets: a GitHub token, only needed for a private repository (write-only).</summary>
+    public string? GithubToken { get; set; }
+    /// <summary>Plan v2 widgets: an Uptime Kuma status page address (https://host/status/slug).</summary>
+    public string? KumaUrl { get; set; }
+    /// <summary>Plan v2 widgets: a football-data.org key (write-only).</summary>
+    public string? FootballToken { get; set; }
 
     internal static CloudUsageConfig Normalized(CloudUsageConfig? c)
     {
@@ -3140,6 +3152,12 @@ public sealed class CloudUsageConfig
         c.CloudflareAccountId = Clean(c.CloudflareAccountId);
         c.NetlifyToken = Clean(c.NetlifyToken);
         c.NetlifyAccount = Clean(c.NetlifyAccount);
+        c.GithubRepo = Clean(c.GithubRepo);
+        c.GithubToken = Clean(c.GithubToken);
+        c.KumaUrl = Clean(c.KumaUrl);
+        c.FootballToken = Clean(c.FootballToken);
+        c.Projects = (c.Projects ?? []).Select(x => x?.Trim() ?? "").Where(x => x.Length > 0).Distinct().Take(20).ToList();
+        c.Domains = (c.Domains ?? []).Select(x => x?.Trim() ?? "").Where(x => x.Length > 0).Distinct().Take(20).ToList();
         c.CloudflareDailyRequests = Math.Clamp(c.CloudflareDailyRequests <= 0 ? 100_000 : c.CloudflareDailyRequests, 1, 1_000_000_000);
         return c;
     }
@@ -3148,7 +3166,7 @@ public sealed class CloudUsageConfig
     internal static void Redact(System.Text.Json.Nodes.JsonObject config)
     {
         if (config["cloud"] is not System.Text.Json.Nodes.JsonObject cloud) return;
-        foreach (var name in new[] { "cloudflareToken", "netlifyToken" })
+        foreach (var name in new[] { "cloudflareToken", "netlifyToken", "githubToken", "footballToken" })
         {
             var set = cloud[name] is System.Text.Json.Nodes.JsonValue v && v.TryGetValue<string>(out var k) && k.Length > 0;
             cloud.Remove(name);
@@ -3163,6 +3181,8 @@ public sealed class CloudUsageConfig
         var kept = false;
         if (p.CloudflareToken is null && stored.CloudflareToken is not null) { p.CloudflareToken = stored.CloudflareToken; kept = true; }
         if (p.NetlifyToken is null && stored.NetlifyToken is not null) { p.NetlifyToken = stored.NetlifyToken; kept = true; }
+        if (p.GithubToken is null && stored.GithubToken is not null) { p.GithubToken = stored.GithubToken; kept = true; }
+        if (p.FootballToken is null && stored.FootballToken is not null) { p.FootballToken = stored.FootballToken; kept = true; }
         return kept;
     }
 }

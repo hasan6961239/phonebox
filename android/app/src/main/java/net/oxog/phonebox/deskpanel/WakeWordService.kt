@@ -1,6 +1,7 @@
 package net.oxog.phonebox.deskpanel
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -94,6 +95,8 @@ class WakeWordService : Service() {
         return KeywordSpotter(assets, config)
     }
 
+    // the permission is checked on the first line (checkSelfPermissionCompat), and a SecurityException is caught below
+    @SuppressLint("MissingPermission")
     private fun listen() {
         if (checkSelfPermissionCompat() != PackageManager.PERMISSION_GRANTED) { Log.w(TAG, "no microphone permission"); stopSelf(); return }
         val kws = try { spotter() } catch (e: Throwable) { Log.w(TAG, "keyword spotter: ${e.message}"); stopSelf(); return }
@@ -108,7 +111,7 @@ class WakeWordService : Service() {
             val rec = try {
                 AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO,
                     AudioFormat.ENCODING_PCM_16BIT, maxOf(min, chunk * 4))
-            } catch (e: Exception) { null }
+            } catch (e: SecurityException) { null } catch (e: Exception) { null }
             if (rec == null || rec.state != AudioRecord.STATE_INITIALIZED) { rec?.release(); sleepQuietly(3000); continue }
             val stream = kws.createStream()
             var heard = false

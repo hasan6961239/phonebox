@@ -1,0 +1,88 @@
+/* The fork's new widgets (widgets/v2.js, tools/v2/widgets.py): one shared look, from the theme's own variables. */
+.w.lb { padding: 10px 13px; display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow: hidden; }
+html[dir="rtl"] .w.lb .w-title { letter-spacing: 0; }
+.lb-body { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 6px; }
+.lb-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.lb-row.lb-wrap { flex-wrap: wrap; }
+.lb-row.lb-fill { flex: 1; align-items: stretch; }
+.lb-row.lb-fill > * { flex: 1; }
+.lb-grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-big { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.lb-big b { font-size: clamp(20px, 7vh, 44px); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.lb-big small, .lb-sub, .lb-note { opacity: .7; font-size: .85em; }
+.lb-note { font-size: .75em; }
+.lb-cd { font-variant-numeric: tabular-nums; opacity: .8; }
+.lb-err { color: var(--bad, #e5484d); font-size: .85em; }
+.lb-bar { height: 6px; border-radius: 3px; background: color-mix(in srgb, currentColor 14%, transparent); overflow: hidden; }
+.lb-bar i { display: block; height: 100%; background: var(--accent, #2bb3a3); border-radius: inherit; }
+.lb-bar.lb-crit i { background: var(--bad, #e5484d); }
+.lb-btn { border: 0; border-radius: 12px; padding: 8px 12px; background: color-mix(in srgb, var(--accent, #2bb3a3) 18%, transparent); color: inherit; font: inherit; cursor: pointer; }
+.lb-btn.on { background: var(--accent, #2bb3a3); color: var(--on-accent, #fff); }
+.lb-btn:disabled { opacity: .5; }
+.lb-btn.lb-mini { padding: 4px 8px; }
+.lb-btn.lb-round { width: 48px; height: 48px; border-radius: 50%; font-size: 20px; }
+.lb-btn.lb-huge { font-size: clamp(16px, 4vh, 24px); padding: 12px; min-height: 64px; }
+.lb-tag { font-size: .75em; padding: 2px 8px; border-radius: 99px; background: color-mix(in srgb, currentColor 12%, transparent); white-space: nowrap; }
+.lb-tag.lb-warn, .lb-warnc { color: var(--warn, #f5a524); }
+.lb-tag.lb-ok { color: var(--good, #30a46c); }
+.lb-tag.lb-approval { color: var(--warn, #f5a524); }
+.lb-up { color: var(--good, #30a46c); }
+.lb-down { color: var(--bad, #e5484d); }
+.lb-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: currentColor; opacity: .5; }
+.lb-dot.lb-ok { background: var(--good, #30a46c); opacity: 1; }
+.lb-dot.lb-fail { background: var(--bad, #e5484d); opacity: 1; }
+.lb-dot.lb-running { background: var(--warn, #f5a524); opacity: 1; animation: lb-pulse 1.2s ease-in-out infinite; }
+@keyframes lb-pulse { 50% { opacity: .3; } }
+.lb-qr { width: min(100%, 40vh); aspect-ratio: 1; align-self: center; border-radius: 8px; background: #fff; image-rendering: pixelated; }
+.lb-qrw { align-items: center; justify-content: center; }
+.lb-qrw .lb-qr { width: auto; height: 85%; }
+.lb-ayah-text { font-family: "PB Arabic", serif; font-size: clamp(16px, 4.5vh, 26px); line-height: 1.8; direction: rtl; text-align: center; }
+.lb-dhikr { font-family: "PB Arabic", serif; font-size: clamp(15px, 4vh, 22px); text-align: center; direction: rtl; }
+.lb-tap { flex: 1; border: 0; border-radius: 16px; background: color-mix(in srgb, var(--accent, #2bb3a3) 16%, transparent); color: inherit; font: inherit; }
+.lb-count { font-size: clamp(22px, 8vh, 48px); font-variant-numeric: tabular-nums; }
+.lb-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.lb-cal-day { display: flex; flex-direction: column; align-items: center; border-radius: 6px; padding: 2px 0; }
+.lb-cal-day small { opacity: .55; font-size: .7em; }
+.lb-cal-day.on { background: var(--accent, #2bb3a3); color: var(--on-accent, #fff); }
+.lb-dust-low { color: var(--good, #30a46c); }
+.lb-dust-medium { color: var(--warn, #f5a524); }
+.lb-dust-high, .lb-dust-severe { color: var(--bad, #e5484d); }
+.lb-hours { display: flex; flex: 1; gap: 3px; align-items: stretch; min-height: 60px; }
+.lb-hour { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; font-size: .7em; }
+.lb-hour-t { width: 70%; background: var(--accent, #2bb3a3); border-radius: 4px 4px 0 0; opacity: .8; }
+.lb-hour-r { position: absolute; bottom: 1.4em; left: 15%; width: 70%; background: #3e8ed0; opacity: .5; }
+.lb-step { font-size: .9em; }
+.lb-step.lb-completed { opacity: .5; text-decoration: line-through; }
+.lb-step.lb-in_progress { font-weight: 600; }
+.lb-spark { display: flex; align-items: flex-end; gap: 1px; height: 40px; }
+.lb-spark i { flex: 1; background: var(--accent, #2bb3a3); opacity: .7; }
+.lb-spark i.lb-loss { background: var(--bad, #e5484d); }
+.lb-cells { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; height: 100%; align-items: center; }
+.lb-cell { display: flex; flex-direction: column; gap: 2px; }
+.lb-cell b { font-size: clamp(16px, 5vh, 28px); font-variant-numeric: tabular-nums; }
+.lb-shot { flex: 1; min-height: 0; object-fit: contain; border-radius: 8px; background: #0003; }
+.lb-clock-ar { align-items: center; justify-content: center; font-family: "PB Arabic", sans-serif; }
+.lb-clock-t { font-size: clamp(40px, 22vh, 140px); line-height: 1; font-variant-numeric: tabular-nums; }
+.lb-clock-d { opacity: .75; font-size: clamp(14px, 4vh, 24px); }
+.lb-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; height: 100%; }
+.lb-day { display: flex; flex-direction: column; gap: 2px; padding: 4px; border-radius: 8px; background: color-mix(in srgb, currentColor 6%, transparent); min-width: 0; overflow: hidden; }
+.lb-day.on { outline: 2px solid var(--accent, #2bb3a3); }
+.lb-day b { font-size: .8em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-day small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .7em; }
+.lb-friday { color: var(--accent, #2bb3a3); }
+.lb-line { margin: 0; }
+.lb-trans { font-size: 1.05em; }
+.lb-trans-out { font-size: 1.2em; margin-top: 4px; }
+.lb-note-row { font-size: .9em; }
+.lb-habit { flex: 1; text-align: start; }
+.lb-proj b { font-size: .9em; }
+.lb-find, .lb-guest { justify-content: center; }
+.lb-guest .lb-btn { width: 100%; }
+
+/* Guest mode (the Guest mode widget): the widgets that show private things are covered until it is turned off */
+body.v2-guest .w-mail, body.v2-guest .w-slack, body.v2-guest .w-discord-chat, body.v2-guest .w-discord-pings, body.v2-guest .w-inbox,
+body.v2-guest .w-assistant, body.v2-guest .w-sessions, body.v2-guest .w-note, body.v2-guest .w-clipboard, body.v2-guest .w-checklist,
+body.v2-guest .w-photos, body.v2-guest .w-agenda, body.v2-guest .w-calendar, body.v2-guest .w-lb-expenses, body.v2-guest .w-lb-voice-notes,
+body.v2-guest .w-lb-claude-cost, body.v2-guest .w-lb-screenshot, body.v2-guest .w-lb-waiting, body.v2-guest .w-lb-reminders, body.v2-guest .w-lb-habits {
+  filter: blur(14px); pointer-events: none;
+}
