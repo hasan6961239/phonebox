@@ -731,6 +731,9 @@ class MainActivity : Activity(), SensorEventListener {
         setIntent(intent)
         standbyNoteAgentWake(intent)
         handlePairingLink(intent)
+        // plan v2: the wake word was heard; the panel's Assistant widget opens its microphone
+        if (intent.action == WakeWordService.ACTION_WAKE && hasWeb)
+            web.evaluateJavascript("window.dispatchEvent(new Event('pb-wake'))", null)
     }
 
     /** A pairing link from the computer's QR code (Settings › Wi-Fi › Pair a phone over Wi-Fi): ask, then pair. */
@@ -1431,6 +1434,20 @@ class MainActivity : Activity(), SensorEventListener {
         fun setStandby(key: String, mode: String, graceSec: Int) {
             if (!ok(key)) return
             applyStandbySetting(mode, graceSec)
+        }
+
+        /** Plan v2 wake word: start or stop the listening service; asks for the microphone first when it may not record. */
+        @JavascriptInterface
+        fun setWakeWord(key: String, on: Boolean, sensitivity: Double) {
+            if (!ok(key)) return
+            runOnUiThread {
+                if (!on) { WakeWordService.stop(this@MainActivity); return@runOnUiThread }
+                if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), 7302)
+                    return@runOnUiThread
+                }
+                try { WakeWordService.start(this@MainActivity, sensitivity.toFloat()) } catch (_: Exception) { }
+            }
         }
 
         /** Plan v2 "Prompts over other apps": watch for new permission prompts while the panel is behind another app.

@@ -18,6 +18,8 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Dictation widget only: asked for the first time its microphone button is tapped -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- plan v2 wake word: the listening service is a microphone foreground service (Android 14+) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <!-- Next alarm widget only: opens the Clock app's screen for a new alarm (a normal permission, never asked) -->
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
     <!-- The app's own update over the paired link, for a phone whose USB port only charges (#1274): only when the update
@@ -168,6 +170,12 @@
             </intent-filter>
             <meta-data android:name="android.service.quicksettings.ACTIVE_TILE" android:value="false" />
         </service>
+
+        <!-- Plan v2 wake word ("Ya Claude"): runs only while its feature switch is on (MainActivity.setWakeWord) -->
+        <service
+            android:name=".WakeWordService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
 
         <service
             android:name=".ClipboardService"
