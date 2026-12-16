@@ -744,8 +744,8 @@ html.v2set[data-v2look="glass"] { --v2-shell: transparent; --v2-rail-ink: rgba(2
 html.v2set body { background: var(--v2-shell); padding-inline-start: var(--v2-rail); font-family: "PB Arabic", system-ui, -apple-system, "Segoe UI", sans-serif; }
 html.v2set[data-v2look="glass"] body { background: radial-gradient(120% 90% at 85% 0%, #1F5F66 0%, rgba(31,95,102,0) 60%), radial-gradient(90% 80% at 0% 100%, #123F4F 0%, rgba(18,63,79,0) 65%), #0B2730; background-attachment: fixed; }
 html.v2set[data-theme="pal-studio"]::after { display: none; }
-html.v2set #hdr { margin: 10px 10px 0; margin-inline-start: 0; border-radius: var(--v2-r) var(--v2-r) 0 0; background: var(--v2-panel); padding: 14px 26px; border-bottom: 1px solid var(--line); top: 0; }
-@media (min-width: 1101px) { html.v2set .layout { grid-template-columns: 240px minmax(0, 1fr); gap: 18px; padding: 20px; } }
+html.v2set #hdr { margin: 10px 10px 0; margin-inline-start: 0; border-radius: var(--v2-r) var(--v2-r) 0 0; background: var(--v2-panel); padding: 10px 22px; border-bottom: 1px solid var(--line); top: 0; }
+@media (min-width: 1101px) { html.v2set .layout { grid-template-columns: 240px minmax(0, 1fr); gap: 18px; padding: 14px 20px 20px; } }
 /* the rail takes room: below 1100 px the index goes above the settings, as it does on a narrow window */
 @media (max-width: 1100px) { html.v2set .layout { grid-template-columns: minmax(0, 1fr); padding: 16px; } html.v2set #nav { position: static; max-height: none; } }
 html.v2set .stack-row-name { min-width: 56px; }
@@ -762,6 +762,8 @@ html.v2set .card input:not([type=checkbox]):not([type=radio]):not([type=range]),
 html.v2set #nav a { border-radius: 12px; }
 html.v2set #nav a.on { background: var(--v2-soft-2); }
 html.v2set #idxList > .v2-cut { display: none; }
+/* on a short window the canvas and the widget search keep their place on the first screen: Pages' intro gives way */
+@media (max-height: 820px) and (min-width: 1101px) { html.v2set #pages > .lead { display: none; } }
 html.v2set #overview.on ~ section { display: none; }
 html.v2set .idx-filter { border-radius: 99px; background: var(--v2-soft); }
 /* the rail */
@@ -799,7 +801,7 @@ html.v2set:not([data-v2look^="calm"]) #v2rail button.on { color: #fff; }
 .v2-ov { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; align-items: start; }
 .v2-ov h3 { font-size: 14.5px; margin: 20px 0 10px; display: flex; gap: 8px; align-items: baseline; }
 .v2-ov h3 small { color: var(--muted); font-weight: 400; font-size: 12.5px; }
-.v2-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.v2-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr)); gap: 12px; }
 .v2-card { font: inherit; text-align: start; cursor: pointer; width: 100%; background: var(--v2-soft); border-radius: 20px; padding: 14px 15px; min-height: 128px; display: flex; flex-direction: column; color: inherit; text-decoration: none; transition: transform .18s cubic-bezier(.22,1,.36,1), background .18s; border: 1px solid transparent; }
 html.v2set[data-v2look="glass"] .v2-card { font: inherit; text-align: start; cursor: pointer; width: 100%; border-color: var(--line); }
 .v2-card:hover, .v2-card:focus-visible { transform: translateY(-2px); background: var(--v2-soft-2); }
@@ -839,8 +841,8 @@ html.v2set .feat-stats div { background: var(--v2-soft-2); border-radius: 16px; 
 html.v2set .feat-stats div.on b { color: var(--ok); }
 html.v2set .feat-stats b { display: block; font-size: 24px; font-weight: 500; }
 html.v2set .feat-stats span { font-size: 12px; color: var(--muted); }
-html.v2set .feat-search { display: block; margin-inline-start: auto; border-radius: 99px; padding: 8px 14px; border: 1px solid var(--line); background: var(--v2-panel); color: var(--text); min-width: 220px; }
-html.v2set .feat-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+html.v2set .feat-search { display: block; margin-inline-start: auto; border-radius: 99px; padding: 8px 14px; border: 1px solid var(--line); background: var(--v2-panel); color: var(--text); min-width: min(220px, 100%); }
+html.v2set .feat-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 14px; }
 html.v2set .feat-group { background: var(--v2-panel); border-radius: 20px; padding: 14px 16px; border: 1px solid var(--line); }
 html.v2set .feat-group h4 { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 6px; font-size: 14px; }
 html.v2set .feat-gcount { color: var(--muted); font-weight: 400; font-size: 12px; }
@@ -885,7 +887,7 @@ html.v2set[data-v2look="glass"] #v2rail button.on { background: rgba(255,255,255
 html.v2set .pal-v2 { display: inline-flex; gap: 6px; margin-inline-start: 8px; vertical-align: middle; }
 html.v2set .pal-v2 i { font-style: normal; font-size: 10.5px; font-weight: 600; padding: 1px 8px; border-radius: 99px; background: #E9A063; color: #fff; }
 html.v2set .pal-v2 em { font-style: normal; font-size: 10.5px; padding: 1px 7px; border-radius: 8px; background: var(--v2-soft-2); color: var(--accent); }
-html.v2set #palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+html.v2set #palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 10px; }
 html.v2set #palette .pal-cat { grid-column: 1 / -1; }
 html.v2set #palette .pal { border-radius: 18px; background: var(--v2-panel); border: 1px solid var(--line); padding: 12px; align-items: flex-start; transition: transform .18s cubic-bezier(.22,1,.36,1), border-color .18s; }
 html.v2set #palette .pal:hover { transform: translateY(-2px); border-color: var(--accent); }
@@ -893,7 +895,7 @@ html.v2set #palette .pal .pal-ico { width: 40px; height: 40px; border-radius: 12
 html.v2set .pal-chip { border-radius: 99px; }
 .v2-only { display: none; }
 html.v2set .v2-only { display: block; }
-html.v2set .v2-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 4px 0 14px; }
+html.v2set .v2-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 10px; margin: 4px 0 14px; }
 .v2-choice { text-align: start; border-radius: 18px; border: 1px solid var(--line); background: var(--v2-panel, var(--panel)); color: var(--text); padding: 12px 14px; cursor: pointer; display: flex; flex-direction: column; gap: 3px; font: inherit; }
 .v2-choice.on { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }
 .v2-ch-top { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
@@ -905,6 +907,7 @@ html.v2set .v2-choices { display: grid; grid-template-columns: repeat(auto-fill,
   html.v2set, html.v2set[data-v2look] { --v2-rail: 0px; }
   html.v2set body { padding-top: 60px; }
   html.v2set #v2rail, html.v2set[data-v2look] #v2rail { top: 0; bottom: auto; inset-inline: 0; width: auto; height: 60px; border-radius: 0; flex-direction: row; align-items: center; gap: 6px; padding: 0 10px; overflow-x: auto; overflow-y: hidden; background: var(--v2-shell); border: 0; }
+  html.v2set #v2rail { max-width: 100vw; contain: paint; }
   html.v2set #v2rail .v2r-logo { display: none; }
   html.v2set #v2rail button, html.v2set[data-v2look] #v2rail button { width: auto; flex: none; flex-direction: row; gap: 6px; padding: 7px 12px; border-radius: 99px; font-size: 12.5px; white-space: nowrap; }
   html.v2set #v2rail button .v2r-ic { width: auto; height: auto; background: none !important; color: inherit !important; }
@@ -914,7 +917,7 @@ html.v2set .v2-choices { display: grid; grid-template-columns: repeat(auto-fill,
   html.v2set #hdr, html.v2set .layout { margin-inline: 0; border-radius: 0; }
   html.v2set #hdr { margin-top: 0; }
 }
-.v2-log { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.v2-log { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 10px; }
 .v2-log > div { border: 1px solid var(--line); border-radius: 16px; padding: 10px 14px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 10px; }
 .v2-log svg { grid-row: span 2; width: 17px; height: 17px; color: var(--accent); }
 .v2-log b { font-size: 12.5px; font-weight: 500; }
