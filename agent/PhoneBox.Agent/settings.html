@@ -9925,7 +9925,8 @@ function v2Count(n) { return new Intl.NumberFormat(document.documentElement.lang
 /** What is missing for what is in use: each a line that links to the setting that fixes it. */
 function v2Todos() {
   const out = [];
-  const widgets = (cfg.pages || []).flatMap((p) => (p.widgets || []).map((w) => w.type));
+  // only the pages that are on: a widget left on a page switched off needs nothing set up
+  const widgets = (cfg.pages || []).filter((p) => p.enabled !== false).flatMap((p) => (p.widgets || []).map((w) => w.type));
   const has = (type) => widgets.includes(type);
   const c = cfg.cloud || {};
   if (!document.querySelector('#phone.on, #phone.ok')) out.push({ icon: 'phone', key: 'phone', href: '#pages' });
