@@ -93,6 +93,7 @@ class Dictation(private val activity: Activity, private val js: (String) -> Unit
         }
         recognizer = r
         session = request.id
+        WakeWordService.micBusy() // the wake word listener lets go of the microphone until end()
         val id = request.id
         r.setRecognitionListener(object : RecognitionListener {
             override fun onReadyForSpeech(params: Bundle?) = send("ready", "", id)
@@ -120,6 +121,7 @@ class Dictation(private val activity: Activity, private val js: (String) -> Unit
         recognizer?.let { it.cancel(); it.destroy() }
         recognizer = null
         session = 0
+        WakeWordService.micFree() // "Ya Claude" is heard again at once, also while Claude thinks
     }
 
     private fun first(b: Bundle?) = b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull() ?: ""

@@ -379,4 +379,7 @@ FEATURES = [
     ('heroClock', 'look', True, '', {
         'en': ('Home clock', 'The big clock card of the new Home screen'),
         'ar': ('ساعة الرئيسية', 'بطاقة الساعة الكبيرة متاع الرئيسية الجديدة')}),
+    ('phoneRadio', 'phone', True, '', {
+        'en': ('Radio on the phone', 'Live radio stations by country (radio-browser.info), played on the phone itself, like the Dandana app'),
+        'ar': ('الراديو على الجوال', 'إذاعات مباشرة حسب البلد (radio-browser.info) تشتغل على الجوال نفسه، زي تطبيق دندنة')}),
 ]

@@ -455,6 +455,12 @@ window.PB_FEATURES = {
    "group": "look",
    "def": true,
    "cat": ""
+  },
+  {
+   "id": "phoneRadio",
+   "group": "phone",
+   "def": true,
+   "cat": ""
   }
  ],
  "widgets": {
@@ -507,7 +513,8 @@ window.PB_FEATURES = {
   "lb-guest": "guestMode",
   "lb-football": "football",
   "lb-translate": "translate",
-  "lb-phone-alarms": "phoneAlarms"
+  "lb-phone-alarms": "phoneAlarms",
+  "lb-radio": "phoneRadio"
  },
  "icons": {
   "lb-next-prayer": "🕌",
@@ -559,7 +566,8 @@ window.PB_FEATURES = {
   "lb-guest": "🙈",
   "lb-football": "⚽",
   "lb-translate": "🌐",
-  "lb-phone-alarms": "⏲️"
+  "lb-phone-alarms": "⏲️",
+  "lb-radio": "📻"
  },
  "numbers": {
   "lb-next-prayer": 1,
@@ -610,7 +618,8 @@ window.PB_FEATURES = {
   "lb-net-quality": 47,
   "lb-week": 48,
   "lb-translate": 49,
-  "lb-phone-alarms": 50
+  "lb-phone-alarms": 50,
+  "lb-radio": 51
  }
 };
 // Whether a feature is on: the saved switch, else its default (an unknown id is off).

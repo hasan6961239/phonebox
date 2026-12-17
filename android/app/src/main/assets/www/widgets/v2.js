@@ -230,6 +230,102 @@ polled('lb-quran-radio', 'v2.w.quranRadio', 24 * 3_600_000,
   });
 let radioAudio = null;
 
+// ---------------------------------------------------------------- radio on the phone, by country (أ-51)
+// Like the Dandana app: the countries you choose as buttons, each with its most played live stations from the public
+// radio-browser.info directory (CC0, the list the computer's Internet radio imports from), played on the phone itself,
+// so it needs no computer. It shares the Quran radio's player: one radio plays at a time.
+const RADIO_HOSTS = ['de1', 'fi1', 'nl1'];
+let lbRadioAudio = null; // the player this widget started, to tell it from the Quran radio's
+const flagOf = (cc) => String(cc).toUpperCase().replace(/[A-Z]/g, (c) => String.fromCodePoint(0x1F1A5 + c.charCodeAt(0)));
+function countryName(cc) {
+  try { return new Intl.DisplayNames([LOCALE], { type: 'region' }).of(cc) || cc; } catch (_) { return cc; }
+}
+/** A country's live stations, most played first: name and stream address (no HLS, which <audio> may not play). */
+export async function radioStations(cc) {
+  let error = null;
+  for (const host of RADIO_HOSTS) {
+    try {
+      const list = await ext(`https://${host}.api.radio-browser.info/json/stations/bycountrycodeexact/${encodeURIComponent(cc)}` +
+        '?hidebroken=true&order=clickcount&reverse=true&limit=40', 24 * 60);
+      if (!Array.isArray(list)) throw new Error('radio list');
+      const seen = new Set();
+      return list
+        .filter((s) => s && s.lastcheckok !== 0 && !s.hls && /^https?:\/\//.test(s.url_resolved || s.url || ''))
+        .map((s) => ({ name: String(s.name || '').trim() || '—', url: s.url_resolved || s.url }))
+        .filter((s) => !seen.has(s.url) && seen.add(s.url))
+        .slice(0, 30);
+    } catch (e) { error = e; }
+  }
+  throw error || new Error('radio');
+}
+
+W['lb-radio'] = {
+  needs: [],
+  create(box, ctx) {
+    const o = ctx?.o || {};
+    const body = frame(box, 'v2.w.radio', 'lb-radio');
+    const codes = String(o.countries || 'LY, EG, TN, SA, DZ, MA, AE, JO').toUpperCase().split(/[\s,]+/)
+      .filter((c) => /^[A-Z]{2}$/.test(c)).slice(0, 12);
+    if (!codes.length) codes.push('LY');
+    let cc = codes.includes(store.get('lb-radio-cc', '')) ? store.get('lb-radio-cc', '') : codes[0];
+    let stations = [], loading = true, status = '', alive = true;
+    const chips = h('div', 'lb-row lb-radio-cc');
+    const now = h('div', 'lb-grow');
+    const play = button('▶', () => toggle(), 'lb-round');
+    const next = button('⏭', () => step(1), 'lb-round');
+    const list = h('div', 'lb-radio-list');
+    body.append(chips, h('div', 'lb-row', play, next, now), list);
+
+    const current = () => stations.findIndex((s) => s.url === store.get('lb-radio-url', ''));
+    const playing = () => !!(radioAudio && radioAudio === lbRadioAudio && !radioAudio.paused);
+    const draw = () => {
+      if (!alive) return;
+      chips.replaceChildren(...codes.map((c) => button(flagOf(c) + ' ' + countryName(c), () => pick(c), 'lb-mini' + (c === cc ? ' on' : ''))));
+      const i = current();
+      play.textContent = playing() ? '⏸' : '▶';
+      put(now, h('div', 'lb-grow', i >= 0 ? stations[i].name : store.get('lb-radio-name', '') || t('v2.w.radioPick')),
+        status ? h('div', 'lb-err', status) : null);
+      list.replaceChildren(...(stations.length
+        ? stations.map((s, k) => button(s.name, () => start(s), 'lb-radio-st' + (k === i ? ' on' : '')))
+        : [empty(loading ? 'w.loading' : status ? 'v2.w.unavailable' : 'v2.w.none')]));
+    };
+    const start = (s) => {
+      try { radioAudio?.pause(); } catch (_) {}
+      store.set('lb-radio-url', s.url);
+      store.set('lb-radio-name', s.name);
+      status = '';
+      const a = new Audio(s.url);
+      const failedToPlay = () => { if (radioAudio === a) { status = t('v2.w.radioFailed'); draw(); } };
+      a.addEventListener('error', failedToPlay);
+      a.addEventListener('playing', draw);
+      a.addEventListener('pause', draw);
+      radioAudio = lbRadioAudio = a;
+      a.play().catch(failedToPlay);
+      draw();
+    };
+    const toggle = () => {
+      if (playing()) { radioAudio.pause(); draw(); return; }
+      const i = current();
+      if (stations.length) start(stations[i >= 0 ? i : 0]);
+    };
+    const step = (d) => {
+      if (!stations.length) return;
+      const i = current();
+      start(stations[i < 0 ? 0 : (i + d + stations.length) % stations.length]);
+    };
+    const pick = async (c) => {
+      cc = c;
+      store.set('lb-radio-cc', c);
+      stations = []; loading = true; status = '';
+      draw();
+      try { const s = await radioStations(c); if (cc === c) stations = s; } catch (_) { if (cc === c) status = t('v2.w.unavailable'); }
+      if (cc === c) { loading = false; draw(); }
+    };
+    pick(cc);
+    return { destroy() { alive = false; } };
+  },
+};
+
 /** The Hijri date parts of a day (Umm al-Qura), or null where the WebView has no Islamic calendar. */
 export function hijriParts(date) {
   try {

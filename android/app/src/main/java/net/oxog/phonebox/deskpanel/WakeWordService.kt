@@ -107,6 +107,8 @@ class WakeWordService : Service() {
         while (running) {
             // a call or a voice chat has the microphone: wait, then try again
             if (audio.mode != AudioManager.MODE_NORMAL) { sleepQuietly(2000); continue }
+            // the panel's speech recognizer has the microphone (or is about to, just after a wake): wait for it
+            if (holding()) { waitForMic(); continue }
             val min = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
             val rec = try {
                 AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO,
@@ -117,7 +119,7 @@ class WakeWordService : Service() {
             var heard = false
             try {
                 rec.startRecording()
-                while (running && !heard && audio.mode == AudioManager.MODE_NORMAL) {
+                while (running && !heard && audio.mode == AudioManager.MODE_NORMAL && !holding()) {
                     val n = rec.read(pcm, 0, chunk)
                     if (n <= 0) { sleepQuietly(50); continue }
                     for (i in 0 until n) samples[i] = pcm[i] / 32768f
@@ -135,8 +137,11 @@ class WakeWordService : Service() {
                 stream.release()
             }
             if (heard) {
+                // the panel's speech recognizer takes the microphone now. Listen again as soon as it is done
+                // (micFree), not after a fixed pause: "Ya Claude" said again while Claude thinks went unheard.
+                // The pause stays as the limit for a wake that opened no recognizer (no Assistant on the panel).
+                holdUntil = System.currentTimeMillis() + PAUSE_AFTER_WAKE_MS
                 wake()
-                sleepQuietly(PAUSE_AFTER_WAKE_MS) // the panel's speech recognizer has the microphone now
             }
         }
         kws.release()
@@ -154,6 +159,9 @@ class WakeWordService : Service() {
 
     private fun sleepQuietly(ms: Long) { try { Thread.sleep(ms) } catch (_: InterruptedException) {} }
 
+    /** A short wait before looking again: [micFree] is noticed within a tenth of a second. */
+    private fun waitForMic() = sleepQuietly(100)
+
     companion object {
         private const val TAG = "WakeWord"
         private const val CHANNEL = "wake"
@@ -168,6 +176,22 @@ class WakeWordService : Service() {
         const val DECODER = "decoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx"
         const val JOINER = "joiner-epoch-12-avg-2-chunk-16-left-64.int8.onnx"
         @Volatile var sensitivity = 0.5f
+
+        @Volatile private var dictatingSince = 0L // when the panel's speech recognizer took the microphone, 0 = it has not
+        @Volatile private var holdUntil = 0L      // just after a wake: wait this long for the recognizer to start
+        private const val DICTATION_MAX_MS = 70_000L // Dictation stops itself after 60 s; never wait for good
+
+        /** The panel's speech recognizer (Dictation) is taking the microphone: stop listening for the wake word. */
+        fun micBusy() { dictatingSince = System.currentTimeMillis() }
+
+        /** The recognizer gave the microphone back: listen for the wake word again at once. */
+        fun micFree() { dictatingSince = 0L; holdUntil = 0L }
+
+        private fun holding(): Boolean {
+            val now = System.currentTimeMillis()
+            val since = dictatingSince
+            return (since > 0 && now - since < DICTATION_MAX_MS) || now < holdUntil
+        }
 
         /** 0 (needs a clear phrase close by) to 1 (hears from afar, wakes by mistake more often) → the spotter's threshold. */
         fun thresholdFor(sensitivity: Float): Float = (0.45f - 0.35f * sensitivity.coerceIn(0f, 1f))

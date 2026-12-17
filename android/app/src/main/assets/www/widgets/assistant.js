@@ -109,7 +109,10 @@ W.assistant = {
   create(box, { o, page }) {
     box.classList.add('as');
     const lang = String(o.language || '').trim();
-    const speak = (text) => { if (o.speak !== false && bridge?.speakHaVoice && text) try { bridge.speakHaVoice(text.slice(0, 600), lang); } catch (_) {} };
+    // With no language set the phone reads in its own language: an Arabic reply on a phone set to English came out
+    // silent or garbled, so a reply in Arabic script asks for an Arabic voice (Android falls back when none is installed)
+    const voiceFor = (text) => lang || (/[؀-ۿ]/.test(text) ? 'ar' : '');
+    const speak = (text) => { if (o.speak !== false && bridge?.speakHaVoice && text) try { bridge.speakHaVoice(text.slice(0, 600), voiceFor(text)); } catch (_) {} };
     const pillCode = h('button', 'as-pill', t('w.assist.code'));
     const pillApi = h('button', 'as-pill', t('w.assist.api'));
     const pillAuto = h('button', 'as-pill', t('v2.assist.pillAuto'));
@@ -126,6 +129,8 @@ W.assistant = {
     let state = null, last = '', next = 0, firstLoad = true, session = 0, alive = true;
     // the minutes the computer is away: answered from the phone, kept here (plan v2)
     let local = [], localBusy = false, localId = 1e12;
+    // the last message id the computer had when this widget sent it a question (-1: no question waiting for its answer)
+    let askedAfter = -1, askedText = '';
     const away = () => online === false && feature('assistantApi') && (state?.backend === 'auto' || state?.backend === 'api' || !state);
     const startsDone = new Set(); // proposed new sessions answered here (started or not)
     const render = () => {
@@ -172,6 +177,12 @@ W.assistant = {
           try { bridge?.setClockTimer?.(m.timer.minutes * 60, m.timer.label || t('w.assist.title')); } catch (_) {}
           addReminder(Date.now() + m.timer.minutes * 60_000, m.timer.label);
         }
+        // the computer's answer to the question asked here: an error (no internet there, Claude Code failing) is handed
+        // to the phone, which asks Claude itself with its own key
+        if (askedAfter >= 0 && !m.phone && m.id > askedAfter) {
+          askedAfter = -1;
+          if (m.error) { const q = askedText; setTimeout(() => fallBack(q)); }
+        }
         if (!spoken.has(m.id)) { spoken.add(m.id); if (!m.error) speak(m.text); }
         if (m.alarm && !seenAlarms.has(m.id)) {
           seenAlarms.add(m.id);
@@ -196,6 +207,21 @@ W.assistant = {
       clearTimeout(chaseTimer);
       if (!alive || left <= 0) return;
       chaseTimer = setTimeout(() => { if (alive) load().then(() => { if (state?.busy) chase(left - 1); }); }, 1500);
+    };
+    // The computer is there but could not answer (it has no internet, or Claude Code failed): the phone asks Claude itself,
+    // as it does while the computer is away, when the API key switch is on and the phone holds the key. If the phone has
+    // no internet either, the computer's error stays on screen.
+    const fallBack = async (question) => {
+      if (!alive || !question || !feature('assistantApi') || !phoneKey()?.key) return;
+      localBusy = true; last = ''; render();
+      try {
+        // the question goes last: earlier answers given on the phone sit after the computer's messages in `local`
+        const past = [...(state?.messages || []), ...local].filter((m) => !m.error && !(m.role === 'user' && m.text === question));
+        const history = [...past.slice(-19), { role: 'user', text: question }];
+        const r = takeLines(await askFromPhone(history));
+        local.push({ id: localId++, role: 'assistant', text: r.text, alarm: r.alarm, timer: r.timer, phone: true });
+      } catch (_) {}
+      localBusy = false; last = ''; render();
     };
     const ask = async (text) => {
       text = String(text || '').trim();
@@ -225,11 +251,20 @@ W.assistant = {
         localBusy = false; last = ''; render();
         return;
       }
+      askedAfter = (state?.messages || []).reduce((n, m) => (m.id > n && m.id < 1e12 ? m.id : n), 0);
+      askedText = text;
       state = { ...(state || {}), busy: true, messages: [...(state?.messages || []), { id: -Date.now(), role: 'user', text }] };
       render();
-      try { await api('/assistant/ask?text=' + encodeURIComponent(text), 'POST', 8000); } catch (_) {}
+      let sent = true;
+      try { await api('/assistant/ask?text=' + encodeURIComponent(text), 'POST', 8000); } catch (_) { sent = false; }
       next = 0;
-      chase();
+      if (sent) { chase(); return; }
+      // the computer did not take the question: the phone answers it (kept with the phone's messages, as the computer's
+      // next list will not have it)
+      askedAfter = -1;
+      state = { ...state, busy: false, messages: (state.messages || []).filter((m) => m.id >= 0) };
+      local.push({ id: localId++, role: 'user', text });
+      fallBack(text);
     };
     send.onclick = () => ask(input.value);
     input.onkeydown = (e) => { if (e.key === 'Enter') ask(input.value); };

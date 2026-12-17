@@ -119,3 +119,8 @@ html[data-palette] .w-assistant .as-mic.on::before, html[data-palette] .w-assist
 html[data-palette] .w-assistant .as-mic.on::after { animation-delay: .8s; }
 @keyframes lb-ring { from { transform: scale(.85); opacity: .7; } to { transform: scale(1.5); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { html[data-palette] .w-assistant .as-mic.on::before, html[data-palette] .w-assistant .as-mic.on::after { animation: none; } }
+/* أ-51 radio on the phone by country: the country buttons scroll sideways, the stations down */
+.lb-radio-cc { flex: none; overflow-x: auto; scrollbar-width: none; }
+.lb-radio-cc .lb-btn { flex: none; white-space: nowrap; }
+.lb-radio-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+.lb-radio-st { flex: none; text-align: start; padding: 6px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

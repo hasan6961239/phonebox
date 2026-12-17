@@ -80,5 +80,6 @@ public static partial class FeatureSwitches
         ["bootStart"] = true,
         ["batteryHeat"] = true,
         ["heroClock"] = true,
+        ["phoneRadio"] = true,
     };
 }
