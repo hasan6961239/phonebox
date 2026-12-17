@@ -231,33 +231,52 @@ polled('lb-quran-radio', 'v2.w.quranRadio', 24 * 3_600_000,
 let radioAudio = null;
 
 // ---------------------------------------------------------------- radio on the phone, by country (أ-51)
-// Like the Dandana app: the countries you choose as buttons, each with its most played live stations from the public
-// radio-browser.info directory (CC0, the list the computer's Internet radio imports from), played on the phone itself,
-// so it needs no computer. It shares the Quran radio's player: one radio plays at a time.
+// Like the Dandana app: your own stations (⭐, kept on this phone), a search by name, and the countries you choose as
+// buttons, each with its most played live stations from the public radio-browser.info directory (CC0, the list the
+// computer's Internet radio imports from), played on the phone itself, so it needs no computer. It shares the Quran
+// radio's player: one radio plays at a time.
 const RADIO_HOSTS = ['de1', 'fi1', 'nl1'];
+const RADIO_FAVS = 'lb-radio-favs';
+// what "My stations" holds until the user changes it
+const DEFAULT_FAVS = [
+  { name: 'HIT RADIO 🇲🇦', url: 'https://hitradio-maroc.ice.infomaniak.ch/hitradio-maroc-128.mp3' },
+  { name: 'Libyana Hits FM 🇱🇾', url: 'http://proxima.shoutca.st:8946/stream' },
+  { name: 'Almunir Radio – Tripoli 🇱🇾', url: 'https://live.munir.ly/proxy/almunirtip/stream' },
+];
 let lbRadioAudio = null; // the player this widget started, to tell it from the Quran radio's
 const flagOf = (cc) => String(cc).toUpperCase().replace(/[A-Z]/g, (c) => String.fromCodePoint(0x1F1A5 + c.charCodeAt(0)));
 function countryName(cc) {
   try { return new Intl.DisplayNames([LOCALE], { type: 'region' }).of(cc) || cc; } catch (_) { return cc; }
 }
-/** A country's live stations, most played first: name and stream address (no HLS, which <audio> may not play). */
-export async function radioStations(cc) {
+export function radioFavs() {
+  const f = store.get(RADIO_FAVS, null);
+  return Array.isArray(f) ? f.filter((s) => s && s.url) : DEFAULT_FAVS.slice();
+}
+/** Live stations from the directory, most played first: name and stream address (no HLS, which <audio> may not play).
+ *  ttlMin 0: not kept (searches, which would fill the phone's storage). */
+async function radioQuery(path, ttlMin) {
   let error = null;
   for (const host of RADIO_HOSTS) {
     try {
-      const list = await ext(`https://${host}.api.radio-browser.info/json/stations/bycountrycodeexact/${encodeURIComponent(cc)}` +
-        '?hidebroken=true&order=clickcount&reverse=true&limit=40', 24 * 60);
+      const url = `https://${host}.api.radio-browser.info/json/stations/${path}`;
+      let list;
+      if (ttlMin) list = await ext(url, ttlMin);
+      else { const r = await safeFetch(url); if (!r.ok) throw new Error('HTTP ' + r.status); list = await r.json(); }
       if (!Array.isArray(list)) throw new Error('radio list');
       const seen = new Set();
       return list
         .filter((s) => s && s.lastcheckok !== 0 && !s.hls && /^https?:\/\//.test(s.url_resolved || s.url || ''))
-        .map((s) => ({ name: String(s.name || '').trim() || '—', url: s.url_resolved || s.url }))
+        .map((s) => ({ name: String(s.name || '').trim() + (s.countrycode ? ' ' + flagOf(s.countrycode) : ''), url: s.url_resolved || s.url }))
         .filter((s) => !seen.has(s.url) && seen.add(s.url))
         .slice(0, 30);
     } catch (e) { error = e; }
   }
   throw error || new Error('radio');
 }
+export const radioStations = (cc) =>
+  radioQuery(`bycountrycodeexact/${encodeURIComponent(cc)}?hidebroken=true&order=clickcount&reverse=true&limit=40`, 24 * 60);
+export const radioSearch = (name) =>
+  radioQuery(`search?name=${encodeURIComponent(name)}&hidebroken=true&order=clickcount&reverse=true&limit=40`, 0);
 
 W['lb-radio'] = {
   needs: [],
@@ -266,28 +285,50 @@ W['lb-radio'] = {
     const body = frame(box, 'v2.w.radio', 'lb-radio');
     const codes = String(o.countries || 'LY, EG, TN, SA, DZ, MA, AE, JO').toUpperCase().split(/[\s,]+/)
       .filter((c) => /^[A-Z]{2}$/.test(c)).slice(0, 12);
-    if (!codes.length) codes.push('LY');
-    let cc = codes.includes(store.get('lb-radio-cc', '')) ? store.get('lb-radio-cc', '') : codes[0];
-    let stations = [], loading = true, status = '', alive = true;
+    const tabs = ['favs', 'search', ...codes];
+    let tab = tabs.includes(store.get('lb-radio-cc', '')) ? store.get('lb-radio-cc', '') : 'favs';
+    let stations = [], loading = false, status = '', alive = true, searchTimer = 0, searchSeq = 0;
     const chips = h('div', 'lb-row lb-radio-cc');
     const now = h('div', 'lb-grow');
     const play = button('▶', () => toggle(), 'lb-round');
     const next = button('⏭', () => step(1), 'lb-round');
+    const search = h('input', 'lb-radio-q');
+    search.type = 'search';
+    search.enterKeyHint = 'search';
+    search.placeholder = t('v2.w.radioSearch');
+    search.value = store.get('lb-radio-q', '');
+    search.addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => find(search.value), 700); });
+    search.addEventListener('keydown', (e) => { if (e.key === 'Enter') { clearTimeout(searchTimer); find(search.value); } });
     const list = h('div', 'lb-radio-list');
-    body.append(chips, h('div', 'lb-row', play, next, now), list);
+    body.append(chips, h('div', 'lb-row', play, next, now), search, list);
 
     const current = () => stations.findIndex((s) => s.url === store.get('lb-radio-url', ''));
     const playing = () => !!(radioAudio && radioAudio === lbRadioAudio && !radioAudio.paused);
+    const isFav = (s) => radioFavs().some((f) => f.url === s.url);
+    const toggleFav = (s) => {
+      const f = radioFavs();
+      const i = f.findIndex((x) => x.url === s.url);
+      if (i >= 0) f.splice(i, 1); else f.push({ name: s.name, url: s.url });
+      store.set(RADIO_FAVS, f.slice(0, 50));
+      if (tab === 'favs') stations = radioFavs();
+      draw();
+    };
+    const label = (c) => (c === 'favs' ? '⭐ ' + t('v2.w.radioFavs') : c === 'search' ? '🔍 ' + t('v2.w.radioFind') : flagOf(c) + ' ' + countryName(c));
+    const hint = () => (loading ? 'w.loading' : status ? 'v2.w.unavailable'
+      : tab === 'favs' ? 'v2.w.radioNoFavs' : tab === 'search' ? 'v2.w.radioSearchHint' : 'v2.w.none');
     const draw = () => {
       if (!alive) return;
-      chips.replaceChildren(...codes.map((c) => button(flagOf(c) + ' ' + countryName(c), () => pick(c), 'lb-mini' + (c === cc ? ' on' : ''))));
+      chips.replaceChildren(...tabs.map((c) => button(label(c), () => pick(c), 'lb-mini' + (c === tab ? ' on' : ''))));
+      search.hidden = tab !== 'search';
       const i = current();
       play.textContent = playing() ? '⏸' : '▶';
       put(now, h('div', 'lb-grow', i >= 0 ? stations[i].name : store.get('lb-radio-name', '') || t('v2.w.radioPick')),
         status ? h('div', 'lb-err', status) : null);
       list.replaceChildren(...(stations.length
-        ? stations.map((s, k) => button(s.name, () => start(s), 'lb-radio-st' + (k === i ? ' on' : '')))
-        : [empty(loading ? 'w.loading' : status ? 'v2.w.unavailable' : 'v2.w.none')]));
+        ? stations.map((s, k) => h('div', 'lb-radio-row',
+          button(s.name, () => start(s), 'lb-radio-st' + (k === i ? ' on' : '')),
+          button(isFav(s) ? '★' : '☆', () => toggleFav(s), 'lb-mini lb-radio-fav' + (isFav(s) ? ' on' : ''))))
+        : [empty(hint())]));
     };
     const start = (s) => {
       try { radioAudio?.pause(); } catch (_) {}
@@ -313,16 +354,36 @@ W['lb-radio'] = {
       const i = current();
       start(stations[i < 0 ? 0 : (i + d + stations.length) % stations.length]);
     };
-    const pick = async (c) => {
-      cc = c;
-      store.set('lb-radio-cc', c);
-      stations = []; loading = true; status = '';
+    const find = async (q) => {
+      q = String(q || '').trim();
+      store.set('lb-radio-q', q);
+      if (tab !== 'search') return;
+      const ask = ++searchSeq;
+      if (q.length < 2) { stations = []; loading = false; status = ''; draw(); return; }
+      loading = true; status = '';
       draw();
-      try { const s = await radioStations(c); if (cc === c) stations = s; } catch (_) { if (cc === c) status = t('v2.w.unavailable'); }
-      if (cc === c) { loading = false; draw(); }
+      try {
+        // "medi 1" finds nothing where the directory writes "Medi1": try again without the spaces
+        let s = await radioSearch(q);
+        if (!s.length && /\s/.test(q) && ask === searchSeq) s = await radioSearch(q.replace(/\s+/g, ''));
+        if (ask === searchSeq && tab === 'search') stations = s;
+      } catch (_) { if (ask === searchSeq) status = t('v2.w.unavailable'); }
+      if (ask === searchSeq) { loading = false; draw(); }
     };
-    pick(cc);
-    return { destroy() { alive = false; } };
+    const pick = async (c) => {
+      tab = c;
+      store.set('lb-radio-cc', c);
+      status = '';
+      searchSeq++;
+      if (c === 'favs') { stations = radioFavs(); loading = false; draw(); return; }
+      if (c === 'search') { stations = []; draw(); try { search.focus(); } catch (_) {} find(search.value); return; }
+      stations = []; loading = true;
+      draw();
+      try { const s = await radioStations(c); if (tab === c) stations = s; } catch (_) { if (tab === c) status = t('v2.w.unavailable'); }
+      if (tab === c) { loading = false; draw(); }
+    };
+    pick(tab);
+    return { destroy() { alive = false; clearTimeout(searchTimer); } };
   },
 };
 
@@ -399,24 +460,59 @@ W['lb-hijri'] = {
 };
 
 // ---------------------------------------------------------------- Libya and weather
-polled('lb-lyd', 'v2.w.lyd', 3_600_000,
+// The dinar on the parallel (free) market, the rate people actually pay, as the user asked: halga.ly, read several
+// times a day from the public Telegram rate channels (@lydollar, @suqalmushir), else prices.ly while its reading is
+// under a day and a half old. Both answer the phone directly (Access-Control-Allow-Origin: *). Only when neither does,
+// the official rate (open.er-api.com), labelled as such.
+export async function lydMarket() {
+  try {
+    const d = await ext('https://halga.ly/data.json', 20);
+    const usd = parseFloat(d?.usdCash), eur = parseFloat(d?.euro), chk = parseFloat(d?.usdChecks);
+    if (usd > 0) return { USD: usd, EUR: eur > 0 ? eur : null, checks: chk > 0 ? chk : null, at: Date.parse(d.updatedAt) || null, source: 'halga.ly' };
+  } catch (_) {}
+  try {
+    const d = (await ext('https://api.prices.ly/api/prices/today', 20))?.data;
+    const at = Number(d?.timestamp) * 1000;
+    const usd = Number(d?.usd_tripoli), eur = Number(d?.euro_tripoli), chk = Number(d?.usd_check);
+    if (usd > 0 && at && Date.now() - at < 36 * 3_600_000) return { USD: usd, EUR: eur > 0 ? eur : null, checks: chk > 0 ? chk : null, at, source: 'prices.ly' };
+  } catch (_) {}
+  return null;
+}
+polled('lb-lyd', 'v2.w.lyd', 1_800_000,
   async () => {
+    const today = new Date().toDateString();
+    const market = await lydMarket();
+    if (market) {
+      // yesterday's last reading, for the arrow
+      const day = store.get('lb-lyd-market', null);
+      if (!day || day.date !== today) store.set('lb-lyd-market', { date: today, before: day?.last || null, last: market });
+      else store.set('lb-lyd-market', { ...day, last: market });
+      return { market, before: store.get('lb-lyd-market', {}).before };
+    }
     const d = await ext('https://open.er-api.com/v6/latest/LYD', 6 * 60);
     const day = store.get('lb-lyd-yesterday', null);
-    const today = new Date().toDateString();
     if (!day || day.date !== today) store.set('lb-lyd-yesterday', { date: today, rates: day?.date && day.date !== today ? day.today : d.rates, today: d.rates });
     return { rates: d.rates, before: store.get('lb-lyd-yesterday', {}).rates };
   },
   (d, o) => {
+    const line = (sym, lyd, was, big) => {
+      const ch = was ? lyd - was : 0;
+      return rowOf(h('span', null, sym), h(big ? 'b' : 'span', big ? 'lb-lyd-big' : null, nf(2).format(lyd) + ' ' + t('v2.w.dinar')),
+        h('small', ch > 0 ? 'lb-up' : ch < 0 ? 'lb-down' : '', ch ? (ch > 0 ? '▲' : '▼') + nf(2).format(Math.abs(ch)) : ''));
+    };
+    if (d?.market) {
+      const m = d.market, b = d.before || {};
+      return [
+        line('💵 ' + t('v2.w.usd'), m.USD, b.USD, true),
+        m.EUR ? line('💶 ' + t('v2.w.eur'), m.EUR, b.EUR) : null,
+        m.checks ? line('🧾 ' + t('v2.w.usdChecks'), m.checks, b.checks) : null,
+        h('div', 'lb-note', t('v2.w.parallel') + (m.at ? ' · ' + fmtHM(new Date(m.at)) : '') + ' · ' + m.source),
+      ].filter(Boolean);
+    }
     if (failed(d) || !d?.rates) return empty('v2.w.unavailable');
     const symbols = String(o.symbols || 'USD, EUR').split(',').map((x) => x.trim().toUpperCase()).filter((x) => d.rates[x]).slice(0, 6);
-    return symbols.map((s) => {
-      const lyd = 1 / d.rates[s];
-      const was = d.before?.[s] ? 1 / d.before[s] : lyd;
-      const ch = lyd - was;
-      return rowOf(h('span', null, s), h('b', null, nf(3).format(lyd) + ' ' + t('v2.w.dinar')),
-        h('small', ch > 0 ? 'lb-up' : ch < 0 ? 'lb-down' : '', ch ? (ch > 0 ? '▲' : '▼') + nf(3).format(Math.abs(ch)) : ''));
-    }).concat(h('div', 'lb-note', t('v2.w.official')));
+    return symbols.map((s) => line(s, 1 / d.rates[s], d.before?.[s] ? 1 / d.before[s] : 0, s === 'USD'))
+      .concat(h('div', 'lb-note', t('v2.w.official')));
   });
 
 /** Dust (µg/m³) as a level: the WHO's daily guide is 45 for PM10. */

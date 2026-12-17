@@ -260,8 +260,8 @@ FEATURES = [
         'pt-BR': ('O mar hoje', 'Altura das ondas hoje e amanhã (Open-Meteo)'),
         'el': ('Η θάλασσα σήμερα', 'Ύψος κύματος σήμερα και αύριο (Open-Meteo)')}),
     ('lydRate', 'libya', True, 'م-47', {
-        'en': ('Dinar exchange rate', 'The official US dollar and euro rates against the Libyan dinar, once a day'),
-        'ar': ('سعر الدينار', 'السعر الرسمي للدولار واليورو مقابل الدينار، مرة في اليوم'),
+        'en': ('Dinar exchange rate', 'The US dollar and euro against the Libyan dinar on the parallel market, several times a day'),
+        'ar': ('سعر الدينار', 'الدولار واليورو مقابل الدينار في السوق الموازي، كذا مرة في اليوم'),
         'vi': ('Tỷ giá dinar', 'Tỷ giá chính thức đô la Mỹ và euro so với dinar Libya, mỗi ngày một lần'),
         'pt-BR': ('Câmbio do dinar', 'As cotações oficiais do dólar e do euro frente ao dinar líbio, uma vez por dia'),
         'el': ('Ισοτιμία δηναρίου', 'Οι επίσημες ισοτιμίες δολαρίου και ευρώ προς το λιβυκό δηνάριο, μία φορά τη μέρα')}),

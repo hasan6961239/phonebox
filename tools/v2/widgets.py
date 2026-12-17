@@ -58,8 +58,8 @@ WIDGETS = [
       ('التقويم الهجري', 'الشهر الهجري مع التاريخ الميلادي تحت كل يوم، واليوم مضوي.')),
     # ---------------------------------------------------------------- Libya and weather
     w('lb-lyd', 'lydRate', LIBYA, '💵', (4, 2, 2, 2),
-      ('Libyan dinar rate', 'The dollar, euro and other currencies against the dinar (the official rate), and today’s change.'),
-      ('سعر الدينار', 'الدولار واليورو وغيرهم مقابل الدينار (السعر الرسمي)، وتغيّر اليوم.'),
+      ('Libyan dinar rate', 'The dollar and the euro on the parallel market (halga.ly, prices.ly), with the change since yesterday; the official rate only when those cannot be read.'),
+      ('سعر الدينار', 'الدولار واليورو في السوق الموازي (halga.ly وprices.ly) وتغيّرهم من أمس؛ السعر الرسمي بس لو ما وصلناش للموازي.'),
       [o('symbols', 'text', 'USD, EUR, GBP, TND, EGP', 'Currencies, separated by commas', 'العملات، بينهم فاصلة')]),
     w('lb-dust', 'dust', LIBYA, '🌫️', (4, 2, 2, 2),
       ('Dust and ghibli', 'The dust level today and tomorrow in colours, from the Copernicus forecast.'),

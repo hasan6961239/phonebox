@@ -9998,7 +9998,8 @@ function v2Overview() {
   fetch('/api/cloud-usage', { cache: 'no-store' }).then((r) => r.json()).then((d) => {
     const box = cloud.querySelector('.v2-meters');
     const services = (d.services || []).filter((x) => x && (x.meters || []).length || x?.error);
-    if (!d.cloudflare && !d.netlify) { box.replaceChildren(h('a', { href: '#s/connections/cloud', class: 'hint' }, t('v2.ov.cloudSet'))); return; }
+    // neither Cloudflare nor Netlify is set up: the card goes away rather than asking for them (most homes use neither)
+    if (!d.cloudflare && !d.netlify) { cloud.remove(); return; }
     if (!services.length) { box.replaceChildren(h('small', { class: 'hint' }, t('v2.ov.cloudWait'))); return; }
     const nf = new Intl.NumberFormat(document.documentElement.lang || undefined, { maximumFractionDigits: 0 });
     const kinds = { 'workers-requests': 'v2.ov.cloud.requests', 'build-minutes': 'v2.ov.cloud.minutes', sites: 'v2.ov.cloud.sites' };
